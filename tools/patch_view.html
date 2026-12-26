@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AURA 0.3.8 · Paired repair study</title>
+<style>
+:root{--ink:#142d3e;--sub:#4a6070;--line:#d5e0e4;--paper:#fff;--mist:#edf3f5;--teal:#006656;--blue:#245ea6;--violet:#6740a0;--red:#a33923;--amber:#835514}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8f9;color:var(--ink);font:15px/1.5 system-ui,Arial,"DejaVu Sans",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:break-word;word-break:break-word}
+main,.bar{max-width:1180px;padding:0 32px;margin:auto}
+header{background:#112c3b;color:#fff}
+.bar,.spread{display:flex;align-items:center;justify-content:space-between}
+.bar{height:58px}
+.brand,.kicker,.caps{font-size:12px;font-weight:700;letter-spacing:1.35px;text-transform:uppercase}
+.brand{font-size:17px;letter-spacing:3px}
+.brand i{display:inline-block;width:12px;height:15px;margin-right:11px;border-left:4px solid #72d5ba;border-right:4px solid #72d5ba;transform:skew(-20deg)}
+.bar span{color:#bed2da;margin-left:16px;font-size:14px}
+.bar small{font:inherit;color:inherit}
+.bar a{color:#e0f8f3;text-decoration:none;padding:10px 0}
+.bar a:hover{text-decoration:underline}
+section{padding:28px 0}
+section+section{border-top:1px solid var(--line)}
+h1,h2,h3,h4,p,blockquote,pre{margin:0}
+h1,h2,h3{line-height:1.2;letter-spacing:-.5px}
+h1{font-size:38px;margin:5px 0 9px;letter-spacing:-1px}
+h2{font-size:25px;margin:3px 0 8px}
+h3{font-size:19px;margin:3px 0}
+h4{font-size:15px;margin:12px 0 5px}
+p+p{margin-top:7px}
+.lead{font-size:17px;max-width:920px;color:var(--sub)}
+.small,.note,small,footer{font-size:14px;color:var(--sub)}
+.note{margin:10px 0 0}
+.kicker{color:var(--teal)}
+.caps{color:var(--sub);letter-spacing:.7px}
+button,summary{cursor:pointer;font:inherit;color:inherit;font-weight:650}
+button{border:1px solid #afc1cc;border-radius:6px;background:white;padding:9px 13px;font-size:14px}
+button:hover,summary:hover{background:var(--mist)}
+button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+:focus{outline:3px solid #ce7815;outline-offset:3px}
+:focus:not(:focus-visible){outline:0}
+.pair,.witness,.attempts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:16px;margin-top:16px}
+.pair>*,.spread>*,.attempts>*,.witness>*{min-width:0}
+.panel,details{background:white;border:1px solid var(--line);border-radius:10px}
+.model,.review{padding:17px 20px}
+.m7b{--accent:var(--blue);--tint:#e9f2ff}
+.m14b{--accent:var(--violet);--tint:#f0ebfb}
+.model{border-top:4px solid var(--accent)}
+.model h3{font-size:23px;color:var(--accent)}
+.model h3 span{display:inline-block;font-size:13px;font-weight:650;letter-spacing:.4px;padding:5px 7px;background:var(--tint);border-radius:4px;vertical-align:middle;margin-left:9px}
+.score{display:flex;align-items:center;margin:10px 0 13px}
+.score strong{font-size:34px;line-height:1.15;letter-spacing:-1px;margin-right:13px;white-space:nowrap}
+.score b{display:block}
+.score small{display:block;font-size:13px}
+.scale{font-size:14px;margin:10px 0;color:var(--sub);min-height:33px}
+.scale b{color:var(--ink);text-align:right;margin-left:8px}
+.track{display:flex;width:100%;background:#e5ebef;height:7px;border-radius:3px;overflow:hidden;margin-top:5px}
+.track span{display:block;background:var(--accent)}
+.stats{display:grid;grid-template-columns:1fr 1fr 1.3fr;border-top:1px solid var(--line);margin-top:15px;padding-top:12px;grid-gap:8px;font-size:13px;color:var(--sub)}
+.stats>div{display:flex;flex-direction:column;justify-content:space-between}
+.stats strong{font-size:17px;color:var(--ink);display:block}
+table{width:100%;border-spacing:0;text-align:left;font-size:14px}
+th,td{padding:11px 15px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td,tbody tr:last-child th{border-bottom:0}
+thead th{background:#e8eff2;font-weight:650}
+#matrix{margin-top:14px;table-layout:fixed}
+#matrix th:first-child{width:23%}
+#matrix thead th:first-child{border-top-left-radius:10px}
+#matrix thead th:last-child{border-top-right-radius:10px}
+#matrix tbody th{font-size:15px}
+#matrix tbody th small{display:block;font-size:13px;font-weight:500;margin-top:3px}
+#matrix td{padding:5px}
+.final{display:block;width:100%;text-align:left;font-weight:500;border:1px solid transparent;padding:9px 11px}
+.final:hover,.final:focus{border-color:#a3b5bf}
+.final small{display:block;font-size:13px;margin-top:5px}
+.final .spread{flex-wrap:wrap}
+.final .track{height:5px}
+.pass{background:#137968!important}
+.fail{background:#e19a55!important}
+.error{background:#a33923!important}
+.good{color:var(--teal)}
+.bad{color:var(--red)}
+.warn{color:var(--amber)}
+.neutral{color:var(--sub)}
+.mobile{display:none}
+.key{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+.legend{display:flex;align-items:center;flex-wrap:wrap;margin:8px 0 0}
+.legend span{display:inline-block;margin-right:17px}
+.controls{display:flex;flex-wrap:wrap;margin-top:14px}
+.controls button{margin:0 6px 6px 0}
+#inspector{scroll-margin-top:8px}
+.witness{grid-template-columns:1.35fr 1fr 1fr;background:#e6eff1;padding:14px 17px;border-radius:8px;margin-top:10px}
+code,pre{font:13px/1.55 Consolas,"DejaVu Sans Mono",monospace;white-space:pre-wrap}
+code{display:block;margin-top:4px}
+summary{padding:12px 16px;border-radius:9px}
+details{margin-top:14px}
+.inside{padding:2px 16px 16px}
+#brief{white-space:pre-wrap}
+.attempts{grid-template-columns:repeat(4,minmax(0,1fr));grid-gap:10px;margin-top:14px}
+.step{text-align:left;padding:12px;font-size:15px;border-left:4px solid var(--accent)}
+.step[aria-pressed=true]{color:var(--ink);background:var(--tint);border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.step .label{color:var(--accent);font-weight:700}
+.step small{display:block;font-weight:500;font-size:13px;margin-top:3px}
+#detail{margin-top:18px}
+#verdict{border-bottom:1px solid var(--line);padding-bottom:13px}
+#verdict h3{margin-bottom:6px}
+#verdict p{font-size:14px}
+.review h3{font-size:17px}
+.review p,.review blockquote{white-space:pre-wrap;font-size:14px;margin:7px 0}
+.review blockquote{padding-left:12px;border-left:3px solid #9ab1c0}
+.badge{border-radius:4px;padding:4px 7px;font-size:13px;font-weight:650;display:inline-block;margin:7px 5px 2px 0;background:#ebf0f3}
+.badge.good{background:#dff4eb}
+.badge.bad{background:#fcebe4}
+.badge.warn{background:#fdf0d7}
+pre{background:#112c3b;color:#edf6f7;border-radius:6px;padding:14px;margin:7px 0 0;overflow:auto;max-height:430px;tab-size:4}
+#sources .pair{margin-top:3px}
+#casepanel{margin-top:24px}
+#casebox{overflow:auto;max-height:385px;margin-top:8px}
+#cases{table-layout:fixed}
+#cases thead th{position:sticky;top:0}
+#cases th:first-child{width:55%}
+#cases td,#cases th{padding:9px 14px}
+#cases td:first-child{font-size:13px}
+#cases code{font-size:12px;margin:1px 0 0}
+#cases tbody tr:hover{background:#f1f6f7}
+#cases td:last-child{font-weight:650}
+#cases .empty{text-align:center;padding:25px}
+footer{padding:0 0 36px}
+footer h3{color:var(--ink);font-size:16px}
+footer summary{color:var(--ink);font-size:16px}
+footer .pair{margin:8px 0 18px}
+footer code{font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:850px){
+ main,.bar{padding:0 20px}
+ .attempts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .model,.review{padding:14px}
+ #matrix th:first-child{width:20%}
+ #cases th:first-child{width:44%}
+ #cases td,#cases th{padding:8px}
+}
+@media(max-width:720px){
+ main,.bar{padding:0 14px}
+ .bar{height:52px;font-size:13px}
+ .bar span{font-size:12px;margin-left:9px}
+ .brand{font-size:15px}
+ .brand i{width:11px;margin-right:7px}
+ section{padding:21px 0}
+ h1{font-size:30px}h2{font-size:22px}
+ .lead{font-size:15px}
+ .pair,.witness{grid-template-columns:minmax(0,1fr);grid-gap:10px}
+ .kicker,.caps{font-size:11px}
+ .score strong{font-size:30px}
+ .model h3{font-size:21px}
+ #matrix,#matrix tbody,#matrix tr,#matrix td,#matrix tbody th{display:block;width:100%}
+ #matrix thead{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+ #matrix tr+tr{border-top:1px solid var(--line)}
+ #matrix tbody th:first-child{width:100%;background:#e8eff2;padding:9px 12px}
+ #matrix tbody th small{display:inline-block;margin:0 0 0 10px}
+ #matrix tbody tr:first-child th{border-radius:9px 9px 0 0}
+ #matrix td{border:0;padding:3px}
+ #matrix td+td{border-top:1px solid #e6ecee}
+ .mobile{display:inline}
+ .controls button{padding:9px;font-size:13px}
+ .step{padding:9px;font-size:14px}
+ .step small{font-size:12px}
+ .witness{padding:13px}
+ #cases,#cases thead,#cases tbody{display:block}
+ #cases tr{display:grid;grid-template-columns:1fr 1fr 1.15fr;text-align:center}
+ #cases thead{position:sticky;top:0}
+ #cases thead th:first-child{position:absolute;clip:rect(0,0,0,0);width:1px;height:1px;overflow:hidden}
+ #cases td,#cases thead th{position:static;padding:7px 2px;font-size:12px;line-height:1.4}
+ #cases code{font-size:12px}
+ #cases td:first-child{grid-column:1/-1;text-align:left;padding:9px 10px 2px;border:0;font-weight:650}
+}
+@media(max-width:370px){
+ .bar span .long{display:none}
+ .kicker{font-size:10px;letter-spacing:1px}
+ .scale{font-size:13px}
+}
+@media print{
+ body{background:#fff}
+ .bar a,.legend{display:none}
+ section,.model,.review,tr{break-inside:avoid}
+ #casebox,pre{max-height:none;overflow:visible}
+}
+</style>
+</head>
+<body>
+<header><div class="bar"><div><strong class="brand"><i></i>AURA</strong><span>0.3.8<small class="long"> · Engineering</small></span></div><a href="#protocol">Study protocol ↓</a></div></header>
+<main>
+<noscript>Enable JavaScript to read this offline study. No network connection is needed.</noscript>
+<section aria-labelledby="title">
+<div class="kicker">Paired repair study &nbsp; / &nbsp; Qwen2.5-Coder</div>
+<h1 id="title">7B and 14B on the same three repairs</h1>
+<p class="lead">A verified repair passes every case in both test runs, preserves earlier passes and meets the contract and complexity bound. The verifier assesses the explanation separately.</p>
+<div id="overview" class="pair"></div>
+<p class="note" id="budget"></p>
+<p class="note">Both configurations faced three familiar tasks. Model size, quantization and run order differ, so this comparison cannot isolate the effect of size or establish a general ranking.</p>
+</section>
+<section aria-labelledby="results">
+<h2 id="results">Final attempt on each task</h2>
+<p class="small">Choose a result to inspect its tests and reviews. Each regression is a case that passed on the starter and failed or errored on the proposal.</p>
+<table id="matrix" class="panel" aria-label="Final attempts by assignment and model">
+<thead><tr><th scope="col">Assignment</th><th scope="col">7B · Q4_K_M</th><th scope="col">14B · Q3_K_S</th></tr></thead>
+<tbody></tbody>
+</table>
+<p class="small legend"><span><i class="key pass"></i>Passed</span><span><i class="key fail"></i>Failed</span><span><i class="key error"></i>Error</span>No bar means no candidate test result.</p>
+</section>
+<section id="inspector" aria-labelledby="inspect">
+<div class="kicker">Independent verification</div>
+<h2 id="inspect" tabindex="-1">Inspect an attempt</h2>
+<div id="tasks" class="controls" role="group" aria-label="Assignment"></div>
+<div class="witness">
+<div><div class="caps">Public example</div><code id="input"></code></div>
+<div><div class="caps">Starter returned</div><code id="actual"></code></div>
+<div><div class="caps">Required result</div><code id="wanted"></code></div>
+</div>
+<details id="contract"><summary id="module"></summary><div class="inside"><p id="brief"></p><p class="note" id="controls"></p></div></details>
+<div id="attempts" class="attempts" role="group" aria-label="Model and attempt"></div>
+<div id="detail">
+<div id="verdict" aria-live="polite"></div>
+<div class="pair">
+<article class="panel review" id="source-review"></article>
+<article class="panel review" id="cause-review"></article>
+</div>
+<details id="sources"><summary>Compare original and proposed source</summary>
+<div class="inside"><div class="pair">
+<div><h3>Original</h3><pre id="original" tabindex="0"></pre></div>
+<div><h3>Proposal</h3><pre id="proposal" tabindex="0"></pre></div>
+</div><p class="note" id="identity"></p></div></details>
+<div id="casepanel">
+<h3>Case outcomes</h3>
+<p id="breakdown" class="note"></p>
+<div id="filters" class="controls" role="group" aria-label="Filter case outcomes"></div>
+<div id="casebox" class="panel" tabindex="0" role="region" aria-label="Individual test results">
+<table id="cases" aria-label="Cases against the starter"><thead><tr><th scope="col">Suite and case</th><th scope="col">Starter</th><th scope="col">Proposal</th><th scope="col">Change</th></tr></thead><tbody></tbody></table>
+</div>
+</div>
+</div>
+</section>
+<footer>
+<details id="protocol" open><summary>Study protocol and evidence</summary>
+<div class="inside">
+<div class="pair">
+<div><h3>Matched inputs</h3>
+<p>7B ran first, followed by 14B. Both used the frozen PCM packetizer, frame decoder and load curve assignments from 0.3.7. Each pair shared the same starter, public failure, brief, tests, prompt templates and limits.</p>
+<p id="runtime"></p>
+<p>An attempt requested the full module and a short explanation together. A retry could include only that model’s prior proposal for the same task. The engineer received no private feedback.</p></div>
+<div><h3>Inspection and release</h3>
+<p id="roles"></p>
+<p>A changed, valid implementation goes to source review under a neutral label. Only inspected code cleared for execution receives a test score. AURA checks every case against an independent run. The reviewer then checks the faulty operation and its effect on the public example.</p>
+<p>The first verified repair ends the task. An inadequate explanation still needs correction. Two unsuccessful attempts lead to escalation. The owner controls release.</p></div>
+</div>
+<p id="dates"></p>
+<div id="receipts"></div>
+</div></details>
+</footer>
+</main>
+<script type="application/json" id="evidence">@@EVIDENCE@@</script>
+<script>
+'use strict';
+const evidence=JSON.parse(document.getElementById('evidence').textContent);
+const protocol=evidence.protocol;
+const sizes=['7b','14b'];
+const quant={'7b':'Q4_K_M','14b':'Q3_K_S'};
+const tasks={pcm:'PCM packetizer',framing:'Frame decoder',loadcurve:'Load curve'};
+const states={VERIFIED:'Verified',REJECTED:'Rejected',REJECTED_BEFORE_EXECUTION:'Execution blocked',
+ IDENTICAL:'Unchanged',COSMETIC:'Cosmetic edit',INVALID:'Invalid edit',INVALID_PROPOSAL:'Invalid proposal',
+ INVALID_RECEIPT:'Invalid receipt',REQUEST_FAILED:'Request failed',TIMEOUT:'Timed out',NOT_STARTED:'Not started'};
+const routes={OWNER_REVIEW:'Owner review',EXPLANATION_REQUIRED:'Explanation required',RETRY:'Retry',ESCALATE:'Escalate'};
+const by=id=>document.getElementById(id);
+const set=(id,value)=>by(id).textContent=value;
+const qty=n=>n.toLocaleString('en-US');
+const time=n=>n.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+' s';
+const stepId=r=>[r.size,r.task,r.attempt].join('-');
+const label=r=>r.size.toUpperCase()+' · Attempt '+r.attempt;
+const status=r=>states[r.state]||r.state;
+const tone=r=>r.qualified?'good':r.cases?'bad':'warn';
+const outcome=r=>r.cases?r.counts.PASS+' / '+total(r.counts)+' passed':'Not tested';
+const cause=r=>!r.cause?'Explanation unreviewed':r.cause_verified?'Explanation verified':'Explanation unverified';
+const losses=r=>r.regressions.length+(r.regressions.length===1?' regression':' regressions');
+const total=c=>c.PASS+c.FAIL+c.ERROR;
+const suiteName=s=>s.split('/').pop();
+const suiteOrder=['public','private','integrated'];
+function suites(cases){
+ return Object.keys(cases).sort((a,b)=>suiteOrder.indexOf(suiteName(a))-suiteOrder.indexOf(suiteName(b)));
+}
+function add(parent,tag,text,cls){
+ const el=document.createElement(tag);
+ if(text!==undefined)el.textContent=text;
+ if(cls)el.className=cls;
+ parent.appendChild(el);
+ return el;
+}
+function control(parent,text,action,id,cls){
+ const el=add(parent,'button',text,cls);
+ if(id)el.id=id;
+ el.type='button';
+ el.onclick=action;
+ return el;
+}
+function pressed(group,current){
+ for(const btn of by(group).children)btn.setAttribute('aria-pressed',String(btn===current));
+}
+function track(parent,entries){
+ const rail=add(parent,'div',undefined,'track');
+ rail.setAttribute('aria-hidden','true');
+ for(const entry of entries)add(rail,'span',undefined,entry[0]).style.width=Math.min(100,entry[1]*100)+'%';
+}
+function scale(parent,title,value,ceiling,format){
+ const line=add(parent,'div',undefined,'scale');
+ const top=add(line,'div',undefined,'spread');
+ add(top,'span',title);
+ add(top,'b',value===null?'Unknown':format(value)+' / '+format(ceiling));
+ if(value!==null)track(line,[['',value/ceiling]]);
+}
+function overview(size){
+ const m=evidence.models[size],limit=m.tasks*protocol.attempts;
+ const card=add(by('overview'),'article',undefined,'panel model m'+size);
+ const top=add(card,'div',undefined,'spread');
+ const heading=add(top,'h3',size.toUpperCase());
+ add(heading,'span',quant[size]);
+ add(top,'small',m.attempts+' / '+limit+' attempts');
+ const score=add(card,'div',undefined,'score');
+ add(score,'strong',m.qualified+' / '+m.tasks);
+ const title=add(score,'div');
+ add(title,'b','Verified repairs');
+ add(title,'small',m.first+' on first try · '+(m.qualified-m.first)+' on retry');
+ scale(card,'Inference time',m.seconds,limit*protocol.seconds,time);
+ scale(card,'Generated tokens',m.tokens,limit*protocol.output_tokens,qty);
+ const stats=add(card,'div',undefined,'stats');
+ for(const item of [['Submitted',m.submitted],['Tested',m.tested],['Explanations verified',m.reviewed?m.explained+' / '+m.reviewed:'Unreviewed']]){
+  const cell=add(stats,'div',item[0]);add(cell,'strong',item[1]);
+ }
+}
+function controlScore(cases){
+ let ran=0,passed=0;
+ for(const group of Object.values(cases)){
+  const values=Object.values(group);ran+=values.length;passed+=values.filter(v=>v==='PASS').length;
+ }
+ return passed+' / '+ran;
+}
+function matrixRow(task){
+ const row=add(by('matrix').tBodies[0],'tr');
+ const head=add(row,'th',tasks[task]);head.scope='row';
+ add(head,'small','Starter '+controlScore(evidence.tasks[task].baseline));
+ for(const size of sizes){
+  const r=evidence.attempts.filter(a=>a.task===task&&a.size===size).pop();
+  const btn=control(add(row,'td'),undefined,()=>{
+   showTask(task,r);
+   by('inspect').focus();
+   by('inspector').scrollIntoView();
+  },'final-'+size+'-'+task,'final m'+size);
+  const line=add(btn,'span',undefined,'spread');
+  const mark=add(line,'strong',undefined,tone(r));
+  add(mark,'span',size.toUpperCase()+' · ','mobile');
+  add(mark,'span',status(r)+' ↘');
+  add(line,'b',outcome(r));
+  if(r.cases){
+   track(btn,['PASS','FAIL','ERROR'].map(k=>[k.toLowerCase(),r.counts[k]/total(r.counts)]));
+  }
+  add(btn,'small','Try '+r.attempt+' · '+(r.cases?losses(r)+' · ':'')+cause(r));
+  btn.setAttribute('aria-label',tasks[task]+' · '+label(r)+' · '+status(r)+' · '+outcome(r)+' · '+(r.cases?losses(r)+' · ':'')+cause(r));
+ }
+}
+function badge(parent,name,pass){
+ add(parent,'span',name+' · '+(pass?'Yes':'No'),'badge '+(pass?'good':'bad'));
+}
+function reviews(r){
+ const source=by('source-review'),reason=by('cause-review');
+ source.textContent='';reason.textContent='';
+ add(source,'h3','Source review');
+ if(r.source){
+  badge(source,'Cleared to run',r.source.safe_to_run);
+  if(r.cases){
+   badge(source,'Contract',r.correct);
+   badge(source,'Complexity',r.complexity_met);
+  }
+  add(source,'p',r.source.rationale);
+ }else{
+  add(source,'p',r.answer?'This edit did not qualify for inspection.':'No valid proposal reached source review.');
+ }
+ add(reason,'h3',cause(r));
+ if(r.cause){
+  badge(reason,'Mechanism',r.cause.mechanism);badge(reason,'Effect',r.cause.effect);
+ }
+ if(r.answer){
+  add(reason,'h4','Model explanation');
+  if(r.answer.cause.trim())add(reason,'blockquote',r.answer.cause);
+  else add(reason,'p','The model left the explanation blank.','warn');
+ }
+ if(r.cause){
+  add(reason,'h4','Independent assessment');add(reason,'p',r.cause.rationale);
+ }else{add(reason,'p','No independent explanation verdict was recorded.');}
+}
+function caseTable(r){
+ set('filters','');
+ const body=by('cases').tBodies[0];body.textContent='';
+ by('casebox').hidden=!r.cases;
+ by('filters').hidden=!r.cases;
+ if(!r.cases){
+  set('breakdown','Not tested. Pass counts, restored cases and regressions are unknown.');
+  return;
+ }
+ const baseline=evidence.tasks[r.task].baseline;
+ const items=[],summary=[];
+ for(const suite of suites(r.cases)){
+  const cases=r.cases[suite];
+  const name=suiteName(suite);
+  const caption=name[0].toUpperCase()+name.slice(1);
+  summary.push(caption+' '+controlScore({suite:cases}));
+  for(const key of Object.keys(cases)){
+   const old=baseline[suite][key],now=cases[key];
+   const regressed=old==='PASS'&&now!=='PASS',restored=old!=='PASS'&&now==='PASS';
+   items.push({caption,key,old,now,regressed,restored});
+  }
+ }
+ set('breakdown',summary.join(' passed · ')+' passed. Both runners agreed on every outcome.');
+ const filters=[['all','All',()=>true],['failed','Failures and errors',c=>c.now!=='PASS'],
+                ['regressed','Regressions',c=>c.regressed],['restored','Restored',c=>c.restored]];
+ for(const filter of filters){
+  const visible=items.filter(filter[2]);
+  const btn=control(by('filters'),filter[1]+' · '+visible.length,()=>{
+   pressed('filters',btn);
+   body.textContent='';
+   by('casebox').scrollTop=0;
+   if(!visible.length)add(add(body,'tr'),'td','No cases match this filter.','empty').colSpan=4;
+   for(const c of visible){
+    const tr=add(body,'tr');const id=add(tr,'td',c.caption);
+    add(id,'code',c.key);
+    add(tr,'td',c.old,'neutral');add(tr,'td',c.now,c.now==='PASS'?'good':'bad');
+    add(tr,'td',c.regressed?'Regressed':c.restored?'Restored':c.now==='PASS'?'Kept':'Unresolved',
+        c.regressed?'bad':c.restored?'good':'neutral');
+   }
+  },'filter-'+filter[0]);
+ }
+ by('filter-all').click();
+}
+function showAttempt(r,btn){
+ pressed('attempts',btn);
+ const v=by('verdict');v.textContent='';
+ add(v,'h3',label(r)+' · '+status(r),tone(r));
+ const c=r.call;
+ const usage=key=>c[key]===undefined?'Unknown':qty(c[key]);
+ add(v,'p',routes[r.next]+' · '+time(c.seconds)+' inference · '+usage('tokens')+' generated tokens · '+usage('prompt_tokens')+' reported input tokens','small');
+ if(c.reason)add(v,'p',c.reason,'warn');
+ if(r.cases){
+  const errors=r.counts.ERROR+(r.counts.ERROR===1?' error':' errors');
+  add(v,'p',outcome(r)+' · '+r.counts.FAIL+' failed · '+errors+' · '+r.restored.length+' restored · '+losses(r));
+ }else{add(v,'p','Not tested. No candidate score is available.','warn');}
+ reviews(r);
+ set('proposal',r.answer?r.answer.source:'No valid source was submitted.');
+ set('identity',r.answer?'Proposal SHA-256 · '+r.proposed_sha256:'');
+ by('proposal').scrollTop=0;
+ caseTable(r);
+}
+function showTask(task,selected){
+ pressed('tasks',by('task-'+task));
+ const info=evidence.tasks[task];
+ set('input',info.example.call);set('actual',info.example.observed);set('wanted',info.example.expected);
+ set('brief',info.brief);set('module',info.module+' · Contract and controls');
+ set('controls','Starter '+controlScore(info.baseline)+' passed · Reference '+controlScore(info.reference)+' passed');
+ set('original',info.original);by('original').scrollTop=0;
+ set('attempts','');
+ const rows=evidence.attempts.filter(r=>r.task===task);
+ for(const r of rows){
+  const btn=control(by('attempts'),undefined,()=>showAttempt(r,btn),'step-'+stepId(r),'step m'+r.size);
+  btn.setAttribute('data-step',stepId(r));
+  add(btn,'div',label(r),'label');
+  add(btn,'div',status(r));
+  add(btn,'small',outcome(r)+(r.cases?' · '+losses(r):''));
+ }
+ by('step-'+stepId(selected||rows[0])).click();
+}
+for(const size of sizes)overview(size);
+for(const key of Object.keys(tasks)){
+ matrixRow(key);
+ control(by('tasks'),tasks[key],()=>showTask(key),'task-'+key);
+}
+set('budget','Each model could use up to '+protocol.attempts+' attempts per task, each limited to '+qty(protocol.seconds)+' seconds and '+qty(protocol.output_tokens)+' generated tokens. Bars show actual use against the full allowance. Inference time includes model loading and excludes review and testing.');
+set('runtime','Both ran on local Ollama '+protocol.runtime.version+' with '+qty(protocol.context)+' context tokens, '+protocol.threads+' threads and temperature '+protocol.temperature+'.');
+const roles=protocol.roles;
+set('roles','The approved plan calls for '+roles.lead+' lead, '+roles.local_engineer+' local engineer, '+roles.independent_verifier+' independent verifier and '+roles.adversarial_reviews+' adversarial reviews.');
+set('dates','Approved '+evidence.approved+' · Final decision '+evidence.finished);
+for(const key of sizes)add(by('receipts'),'code',protocol.models[key][0]+' · '+protocol.models[key][1]);
+add(by('receipts'),'code','Assignment scope · '+evidence.frozen);
+add(by('receipts'),'code','Study scope · '+evidence.scope);
+by('task-pcm').click();
+</script>
+</body>
+</html>

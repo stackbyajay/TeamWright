@@ -1,0 +1,19 @@
+{
+  "outcome": "Read board telemetry, combine capture windows and report count, minimum, maximum and sum for included readings.",
+  "acceptance": [
+    "Reject invalid input. Keep the last reading per tick and preserve the half-open boundaries of merged windows.",
+    "Count each included reading once. Scan the validated outputs in linear time and handle an empty capture.",
+    "Pass the isolated public and private tests and the combined field report tests."
+  ],
+  "constraints": [
+    "Use only the Python standard library. No device, network or file access by the submitted modules.",
+    "Do not modify inputs or import another project module.",
+    "Use a separate verifier. Start the summary after both inputs pass verification."
+  ],
+  "questions": {},
+  "cap": 2,
+  "approval": "confirm",
+  "work_minutes": {"a": [8, 16], "b": [8, 16], "c": [10, 20]},
+  "review_minutes": [2, 4],
+  "integration_minutes": [4, 8]
+}

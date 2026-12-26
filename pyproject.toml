@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aura-engineering-fresh"
+version = "0.4.0"
+authors = [{name = "Ajay Kumar Nandam"}]
+description = "A local engineering workbench for trusted Python and C exercises"
+requires-python = ">=3.11"
+dependencies = []
+readme = "README.md"
+
+[project.scripts]
+aura = "aura.__main__:cli"
+
+[tool.setuptools]
+packages = ["aura", "aura.skills", "aura.examples", "aura.evidence"]
+package-dir = {"aura.skills" = "skills", "aura.examples" = "examples", "aura.evidence" = "evidence"}
+include-package-data = false
+
+[tool.setuptools.package-data]
+aura = ["native.mk", "profiles.toml"]
+"aura.skills" = ["*/*.md"]
+"aura.examples" = ["pcm/*.md", "pcm/mission.json", "pcm/scope.json", "pcm/base/*.py", "pcm/public/*.py", "pcm/private/*.py"]
+"aura.evidence" = ["pcm/candidate/*.py"]

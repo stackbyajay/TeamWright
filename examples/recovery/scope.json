@@ -1,0 +1,19 @@
+{
+  "outcome": "Parse check results, compute the build status and render one line with the status and all three counts.",
+  "acceptance": [
+    "Keep repeated results in order and reject unknown labels.",
+    "Report FAIL for any failure and BLOCKED when no checks ran, including logs with only skipped checks.",
+    "Pass isolated public and private tests and the combined log-to-report suite."
+  ],
+  "constraints": [
+    "Use only the Python standard library and fixed local inputs. No provider calls or deployment.",
+    "Start the parser and renderer independently. Verify the parser before assigning the status calculation.",
+    "Use two worker slots and one independent verifier."
+  ],
+  "questions": {},
+  "cap": 2,
+  "approval": "confirm",
+  "work_minutes": {"a": [6, 12], "b": [6, 12], "c": [4, 8]},
+  "review_minutes": [2, 4],
+  "integration_minutes": [4, 8]
+}

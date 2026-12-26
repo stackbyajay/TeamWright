@@ -1,0 +1,4 @@
+{
+  "goal": "Repair the offline calculation of a factory's aggregate machine load from weighted job intervals.",
+  "tasks": [{"id": "loadcurve", "module": "loadcurve", "needs": []}]
+}

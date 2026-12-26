@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+runs/
+.venv/
+*.sqlite*
+dist/
+build/
+*.egg-info/
+.aura-venv/
+providers.toml
+!aura/profiles.toml
+.env

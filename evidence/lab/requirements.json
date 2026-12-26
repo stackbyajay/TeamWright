@@ -1,0 +1,260 @@
+{
+  "goal": "Build an offline engineering test-results page and a numerical solver for heat flow along a rod. Verify the page interactively and the solver against an exact solution.",
+  "restatement": "Deliver an interactive, responsive results explorer and accurate 1D heat-flow code with reproducible checks.",
+  "status": "ACCEPTED",
+  "questions": {},
+  "approval_reasons": [
+    "Confirm the goal, assignments and estimate before starting."
+  ],
+  "acceptance": [
+    "Exercise page filters, sorting, failed checks and responsive layout in a browser.",
+    "Verify heat evolution against a known analytical solution and a grid refinement."
+  ],
+  "constraints": [
+    "One lead covers coordination, programme management and engineering lead duties. Use two separate engineers and an independent verifier.",
+    "Local execution only. No paid inference or deployment. Use Python standard library for the deliverables."
+  ],
+  "decisions": {},
+  "answers": {},
+  "budget_minutes": null,
+  "requested_budget_minutes": null,
+  "work": {
+    "web": {
+      "builder": "engineer-web",
+      "manager": "engineering",
+      "reviewer": "quality",
+      "needs": [],
+      "files": [
+        "evidence_page.py"
+      ],
+      "build_minutes": [
+        4,
+        12
+      ]
+    },
+    "math": {
+      "builder": "engineer-math",
+      "manager": "engineering",
+      "reviewer": "quality",
+      "needs": [],
+      "files": [
+        "heat_rod.py"
+      ],
+      "build_minutes": [
+        4,
+        12
+      ]
+    }
+  },
+  "staffing": {
+    "managers": 3,
+    "manager_roles": {
+      "coordinator": 1,
+      "programme-manager": 1,
+      "engineering-lead": 1,
+      "domain-lead": 0
+    },
+    "engineers": 2,
+    "reviewers": 1,
+    "cap": 2,
+    "peak_builders": 2
+  },
+  "low": {
+    "elapsed_minutes": 8,
+    "effort_minutes": 12,
+    "critical_path_minutes": 7,
+    "critical_path": [
+      "web"
+    ],
+    "peak_builders": 2,
+    "schedule": {
+      "web": {
+        "start": 0,
+        "submit": 4,
+        "review": 4,
+        "verified": 5
+      },
+      "math": {
+        "start": 0,
+        "submit": 4,
+        "review": 5,
+        "verified": 6
+      }
+    },
+    "integration_start": 6
+  },
+  "high": {
+    "elapsed_minutes": 22,
+    "effort_minutes": 34,
+    "critical_path_minutes": 19,
+    "critical_path": [
+      "web"
+    ],
+    "peak_builders": 2,
+    "schedule": {
+      "web": {
+        "start": 0,
+        "submit": 12,
+        "review": 12,
+        "verified": 15
+      },
+      "math": {
+        "start": 0,
+        "submit": 12,
+        "review": 15,
+        "verified": 18
+      }
+    },
+    "integration_start": 18
+  },
+  "assumptions": [
+    "Counts represent assigned roles. Peak builders count simultaneous builds.",
+    "Use the first eligible tasks in mission order. Hold each slot through verification.",
+    "One independent reviewer takes earliest submissions first. Dispatch order breaks ties.",
+    "Elapsed and effort include final integration. The dependency bound ignores resource waits.",
+    "Assume one successful pass within leases. Exclude staffing, coordination, retries and approval.",
+    "Low and high describe input durations. Changes to review order can change elapsed time."
+  ],
+  "scope_id": "ff1d1753f273644a0b0faf2234faad05c6e1a016692b8b8f374be1bf092ac866",
+  "approval": "explicit",
+  "agreement": {
+    "turns": [
+      {
+        "turn": 1,
+        "at": "2026-12-26T10:05:50.548515+00:00",
+        "action": "present",
+        "text": "",
+        "presentation": {
+          "goal": "Build an offline engineering test-results page and a numerical solver for heat flow along a rod. Verify the page interactively and the solver against an exact solution.",
+          "restatement": "Deliver an interactive, responsive results explorer and accurate 1D heat-flow code with reproducible checks.",
+          "status": "AWAITING_CONFIRMATION",
+          "questions": {},
+          "approval_reasons": [
+            "Confirm the goal, assignments and estimate before starting."
+          ],
+          "acceptance": [
+            "Exercise page filters, sorting, failed checks and responsive layout in a browser.",
+            "Verify heat evolution against a known analytical solution and a grid refinement."
+          ],
+          "constraints": [
+            "One lead covers coordination, programme management and engineering lead duties. Use two separate engineers and an independent verifier.",
+            "Local execution only. No paid inference or deployment. Use Python standard library for the deliverables."
+          ],
+          "decisions": {},
+          "answers": {},
+          "budget_minutes": null,
+          "requested_budget_minutes": null,
+          "work": {
+            "web": {
+              "builder": "engineer-web",
+              "manager": "engineering",
+              "reviewer": "quality",
+              "needs": [],
+              "files": [
+                "evidence_page.py"
+              ],
+              "build_minutes": [
+                4,
+                12
+              ]
+            },
+            "math": {
+              "builder": "engineer-math",
+              "manager": "engineering",
+              "reviewer": "quality",
+              "needs": [],
+              "files": [
+                "heat_rod.py"
+              ],
+              "build_minutes": [
+                4,
+                12
+              ]
+            }
+          },
+          "staffing": {
+            "managers": 3,
+            "manager_roles": {
+              "coordinator": 1,
+              "programme-manager": 1,
+              "engineering-lead": 1,
+              "domain-lead": 0
+            },
+            "engineers": 2,
+            "reviewers": 1,
+            "cap": 2,
+            "peak_builders": 2
+          },
+          "low": {
+            "elapsed_minutes": 8,
+            "effort_minutes": 12,
+            "critical_path_minutes": 7,
+            "critical_path": [
+              "web"
+            ],
+            "peak_builders": 2,
+            "schedule": {
+              "web": {
+                "start": 0,
+                "submit": 4,
+                "review": 4,
+                "verified": 5
+              },
+              "math": {
+                "start": 0,
+                "submit": 4,
+                "review": 5,
+                "verified": 6
+              }
+            },
+            "integration_start": 6
+          },
+          "high": {
+            "elapsed_minutes": 22,
+            "effort_minutes": 34,
+            "critical_path_minutes": 19,
+            "critical_path": [
+              "web"
+            ],
+            "peak_builders": 2,
+            "schedule": {
+              "web": {
+                "start": 0,
+                "submit": 12,
+                "review": 12,
+                "verified": 15
+              },
+              "math": {
+                "start": 0,
+                "submit": 12,
+                "review": 15,
+                "verified": 18
+              }
+            },
+            "integration_start": 18
+          },
+          "assumptions": [
+            "Counts represent assigned roles. Peak builders count simultaneous builds.",
+            "Use the first eligible tasks in mission order. Hold each slot through verification.",
+            "One independent reviewer takes earliest submissions first. Dispatch order breaks ties.",
+            "Elapsed and effort include final integration. The dependency bound ignores resource waits.",
+            "Assume one successful pass within leases. Exclude staffing, coordination, retries and approval.",
+            "Low and high describe input durations. Changes to review order can change elapsed time."
+          ],
+          "scope_id": "ff1d1753f273644a0b0faf2234faad05c6e1a016692b8b8f374be1bf092ac866",
+          "prompt": "Does this goal, staffing, timing and acceptance plan match your intent? Reply yes to lock and start, no to pause, or type a correction."
+        },
+        "options": {
+          "cap": 2,
+          "budget": null,
+          "answers": {}
+        }
+      }
+    ],
+    "turn": 1,
+    "reply": "yes",
+    "at": "2026-12-26T10:05:51.548515+00:00",
+    "presentation_id": "9859fb6b3bfe3228289754be522ad6110c73836e57643563df807b8c6452753c",
+    "source": "demo_replay"
+  }
+}

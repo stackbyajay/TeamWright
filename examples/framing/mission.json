@@ -1,0 +1,4 @@
+{
+  "goal": "Repair the decoder for length-prefixed frames in a local binary stream so reads can end at any byte.",
+  "tasks": [{"id": "frames", "module": "frames", "needs": []}]
+}

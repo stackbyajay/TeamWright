@@ -1,0 +1,8 @@
+{
+  "goal": "Recover reordered 24-bit PCM packets into a WAV file and report channel levels without counting concealed frames as observed audio.",
+  "tasks": [
+    {"id": "restore", "module": "capture_restore", "needs": []},
+    {"id": "measure", "module": "capture_metrics", "needs": []},
+    {"id": "render", "module": "capture_wave", "needs": ["restore"]}
+  ]
+}

@@ -1,0 +1,1114 @@
+{
+  "id": "40fab530fc1a364f6af15540",
+  "protocol": 2,
+  "plan": {
+    "goal": "Summarize an offline build log without reporting success when no checks ran.",
+    "jobs": {
+      "a": {
+        "files": {
+          "build_log.py": "def parse_results(text):\n    return tuple(text.splitlines())\n"
+        },
+        "brief": "# A · Parse the build log\n\nRepair only `parse_results(text)` in `build_log.py`. Read one result per\nline of a string. Use `splitlines()`, strip surrounding whitespace and\nignore blank lines. Accept only `PASS`, `FAIL` and `SKIP`. Raise\n`ValueError` on any other label. Return a tuple of labels in input order,\nincluding repeats. Use no other project modules.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [],
+        "public": {
+          "test_build_log.py": "import unittest\n\nfrom build_log import parse_results\n\n\nclass BuildLog(unittest.TestCase):\n    def test_whitespace(self):\n        self.assertEqual(parse_results(\" PASS \\n\\nFAIL\\nSKIP\\n\"), (\"PASS\", \"FAIL\", \"SKIP\"))\n\n    def test_unknown_label(self):\n        with self.assertRaises(ValueError):\n            parse_results(\"ERROR\")\n"
+        },
+        "private": {
+          "test_build_log.py": "import unittest\n\nfrom build_log import parse_results\n\n\nclass LogBoundaries(unittest.TestCase):\n    def test_order_and_repeats(self):\n        self.assertEqual(parse_results(\"FAIL\\r\\nSKIP\\r\\nFAIL\"), (\"FAIL\", \"SKIP\", \"FAIL\"))\n\n    def test_blank(self):\n        self.assertEqual(parse_results(\" \\n\\t\\r\\n\"), ())\n\n    def test_invalid_after_failure(self):\n        with self.assertRaises(ValueError):\n            parse_results(\"FAIL\\npass\")\n"
+        }
+      },
+      "b": {
+        "files": {
+          "build_status.py": "def summarize(results):\n    passed = results.count(\"PASS\")\n    failed = results.count(\"FAIL\")\n    return (\"FAIL\" if failed else \"PASS\", passed, failed, results.count(\"SKIP\"))\n"
+        },
+        "brief": "# B · Compute the build status\n\nRepair only `summarize(results)` in `build_status.py`. Given a tuple of\n`PASS`, `FAIL` and `SKIP` labels, return a tuple\n`(status, passed, failed, skipped)` with integer counts. Any failure means\n`FAIL`. Otherwise return `PASS` if at least one check passed, or `BLOCKED`\nif none ran. The parser validates the labels. Do not import it.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [
+          "a"
+        ],
+        "public": {
+          "test_build_status.py": "import unittest\n\nfrom build_status import summarize\n\n\nclass BuildStatus(unittest.TestCase):\n    def test_failed_check(self):\n        self.assertEqual(summarize((\"PASS\", \"FAIL\")), (\"FAIL\", 1, 1, 0))\n\n    def test_empty(self):\n        self.assertEqual(summarize(()), (\"BLOCKED\", 0, 0, 0))\n"
+        },
+        "private": {
+          "test_build_status.py": "import unittest\n\nfrom build_status import summarize\n\n\nclass StatusBoundaries(unittest.TestCase):\n    def test_skipped_only(self):\n        self.assertEqual(summarize((\"SKIP\", \"SKIP\")), (\"BLOCKED\", 0, 0, 2))\n\n    def test_some_ran(self):\n        self.assertEqual(summarize((\"SKIP\", \"PASS\", \"PASS\")), (\"PASS\", 2, 0, 1))\n\n    def test_failure_dominates(self):\n        self.assertEqual(summarize((\"FAIL\", \"SKIP\", \"FAIL\", \"PASS\")), (\"FAIL\", 1, 2, 1))\n"
+        }
+      },
+      "c": {
+        "files": {
+          "build_report.py": "def render(summary):\n    status, passed, failed, skipped = summary\n    return f\"{status} passed={passed} failed={failed}\"\n"
+        },
+        "brief": "# C · Render the report\n\nRepair only `render(summary)` in `build_report.py`. Given a valid tuple\n`(status, passed, failed, skipped)`, preserve the supplied status\n(`PASS`, `FAIL` or `BLOCKED`) and display each count as a decimal integer.\nReturn a single string such as `FAIL passed=3 failed=1 skipped=0` with no\ntrailing newline. Use no other project modules.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [],
+        "public": {
+          "test_build_report.py": "import unittest\n\nfrom build_report import render\n\n\nclass ReportFormat(unittest.TestCase):\n    def test_passing(self):\n        self.assertEqual(render((\"PASS\", 2, 0, 1)), \"PASS passed=2 failed=0 skipped=1\")\n\n    def test_failing(self):\n        self.assertEqual(render((\"FAIL\", 3, 1, 0)), \"FAIL passed=3 failed=1 skipped=0\")\n"
+        },
+        "private": {
+          "test_build_report.py": "import unittest\n\nfrom build_report import render\n\n\nclass ReportBoundaries(unittest.TestCase):\n    def test_empty(self):\n        self.assertEqual(render((\"BLOCKED\", 0, 0, 0)), \"BLOCKED passed=0 failed=0 skipped=0\")\n\n    def test_large_counts(self):\n        self.assertEqual(render((\"FAIL\", 100, 12, 34)), \"FAIL passed=100 failed=12 skipped=34\")\n"
+        }
+      }
+    },
+    "final": {
+      "test_integrated.py": "import unittest\n\nfrom build_log import parse_results\nfrom build_report import render\nfrom build_status import summarize\n\n\ndef report(text):\n    return render(summarize(parse_results(text)))\n\n\nclass BuildReport(unittest.TestCase):\n    def test_success(self):\n        self.assertEqual(report(\"PASS\\nSKIP\\nPASS\"), \"PASS passed=2 failed=0 skipped=1\")\n\n    def test_late_failure(self):\n        self.assertEqual(report(\"PASS\\r\\n\\r\\n FAIL \"), \"FAIL passed=1 failed=1 skipped=0\")\n\n    def test_empty(self):\n        self.assertEqual(report(\"\"), \"BLOCKED passed=0 failed=0 skipped=0\")\n\n    def test_skipped_only(self):\n        self.assertEqual(report(\" SKIP \\nSKIP\\n\"), \"BLOCKED passed=0 failed=0 skipped=2\")\n"
+    },
+    "organisation": {
+      "people": {
+        "chief": {
+          "role": "coordinator",
+          "manager": null
+        },
+        "programme": {
+          "role": "programme-manager",
+          "manager": "chief"
+        },
+        "quality": {
+          "role": "verification-lead",
+          "manager": "chief"
+        },
+        "engineering": {
+          "role": "engineering-lead",
+          "manager": "chief"
+        },
+        "engineer-a": {
+          "role": "engineer",
+          "manager": "engineering"
+        },
+        "engineer-b": {
+          "role": "engineer",
+          "manager": "engineering"
+        },
+        "engineer-c": {
+          "role": "engineer",
+          "manager": "engineering"
+        }
+      },
+      "assignments": {
+        "a": {
+          "builder": "engineer-a",
+          "manager": "engineering",
+          "reviewer": "quality"
+        },
+        "b": {
+          "builder": "engineer-b",
+          "manager": "engineering",
+          "reviewer": "quality"
+        },
+        "c": {
+          "builder": "engineer-c",
+          "manager": "engineering",
+          "reviewer": "quality"
+        }
+      },
+      "integration_reviewer": "quality"
+    },
+    "scope": {
+      "goal": "Summarize an offline build log without reporting success when no checks ran.",
+      "restatement": "Parse check results, compute the build status and render one line with the status and all three counts.",
+      "status": "ACCEPTED",
+      "questions": {},
+      "approval_reasons": [
+        "Confirm the goal, assignments and estimate before starting."
+      ],
+      "acceptance": [
+        "Keep repeated results in order and reject unknown labels.",
+        "Report FAIL for any failure and BLOCKED when no checks ran, including logs with only skipped checks.",
+        "Pass isolated public and private tests and the combined log-to-report suite."
+      ],
+      "constraints": [
+        "Use only the Python standard library and fixed local inputs. No provider calls or deployment.",
+        "Start the parser and renderer independently. Verify the parser before assigning the status calculation.",
+        "Use two worker slots and one independent verifier."
+      ],
+      "decisions": {},
+      "answers": {},
+      "budget_minutes": null,
+      "requested_budget_minutes": null,
+      "work": {
+        "a": {
+          "builder": "engineer-a",
+          "manager": "engineering",
+          "reviewer": "quality",
+          "needs": [],
+          "files": [
+            "build_log.py"
+          ],
+          "build_minutes": [
+            6,
+            12
+          ]
+        },
+        "b": {
+          "builder": "engineer-b",
+          "manager": "engineering",
+          "reviewer": "quality",
+          "needs": [
+            "a"
+          ],
+          "files": [
+            "build_status.py"
+          ],
+          "build_minutes": [
+            6,
+            12
+          ]
+        },
+        "c": {
+          "builder": "engineer-c",
+          "manager": "engineering",
+          "reviewer": "quality",
+          "needs": [],
+          "files": [
+            "build_report.py"
+          ],
+          "build_minutes": [
+            4,
+            8
+          ]
+        }
+      },
+      "staffing": {
+        "managers": 3,
+        "manager_roles": {
+          "coordinator": 1,
+          "programme-manager": 1,
+          "engineering-lead": 1,
+          "domain-lead": 0
+        },
+        "engineers": 3,
+        "reviewers": 1,
+        "cap": 2,
+        "peak_builders": 2
+      },
+      "low": {
+        "elapsed_minutes": 20,
+        "effort_minutes": 26,
+        "critical_path_minutes": 20,
+        "critical_path": [
+          "a",
+          "b"
+        ],
+        "peak_builders": 2,
+        "schedule": {
+          "a": {
+            "start": 0,
+            "submit": 6,
+            "review": 6,
+            "verified": 8
+          },
+          "c": {
+            "start": 0,
+            "submit": 4,
+            "review": 4,
+            "verified": 6
+          },
+          "b": {
+            "start": 8,
+            "submit": 14,
+            "review": 14,
+            "verified": 16
+          }
+        },
+        "integration_start": 16
+      },
+      "high": {
+        "elapsed_minutes": 40,
+        "effort_minutes": 52,
+        "critical_path_minutes": 40,
+        "critical_path": [
+          "a",
+          "b"
+        ],
+        "peak_builders": 2,
+        "schedule": {
+          "a": {
+            "start": 0,
+            "submit": 12,
+            "review": 12,
+            "verified": 16
+          },
+          "c": {
+            "start": 0,
+            "submit": 8,
+            "review": 8,
+            "verified": 12
+          },
+          "b": {
+            "start": 16,
+            "submit": 28,
+            "review": 28,
+            "verified": 32
+          }
+        },
+        "integration_start": 32
+      },
+      "assumptions": [
+        "Counts represent assigned roles. Peak builders count simultaneous builds.",
+        "Use the first eligible tasks in mission order. Hold each slot through verification.",
+        "One independent reviewer takes earliest submissions first. Dispatch order breaks ties.",
+        "Elapsed and effort include final integration. The dependency bound ignores resource waits.",
+        "Assume one successful pass within leases. Exclude staffing, coordination, retries and approval.",
+        "Low and high describe input durations. Changes to review order can change elapsed time."
+      ],
+      "scope_id": "0a3616d4b0d2f28d27b58751ebbd7fd6ee756e5a9ac308dd3dec2d8454be44ca",
+      "approval": "explicit",
+      "agreement": {
+        "turns": [
+          {
+            "turn": 1,
+            "at": "2026-12-26T17:14:30.894342+00:00",
+            "action": "present",
+            "text": "",
+            "presentation": {
+              "goal": "Summarize an offline build log without reporting success when no checks ran.",
+              "restatement": "Parse check results, compute the build status and render one line with the status and all three counts.",
+              "status": "AWAITING_CONFIRMATION",
+              "questions": {},
+              "approval_reasons": [
+                "Confirm the goal, assignments and estimate before starting."
+              ],
+              "acceptance": [
+                "Keep repeated results in order and reject unknown labels.",
+                "Report FAIL for any failure and BLOCKED when no checks ran, including logs with only skipped checks.",
+                "Pass isolated public and private tests and the combined log-to-report suite."
+              ],
+              "constraints": [
+                "Use only the Python standard library and fixed local inputs. No provider calls or deployment.",
+                "Start the parser and renderer independently. Verify the parser before assigning the status calculation.",
+                "Use two worker slots and one independent verifier."
+              ],
+              "decisions": {},
+              "answers": {},
+              "budget_minutes": null,
+              "requested_budget_minutes": null,
+              "work": {
+                "a": {
+                  "builder": "engineer-a",
+                  "manager": "engineering",
+                  "reviewer": "quality",
+                  "needs": [],
+                  "files": [
+                    "build_log.py"
+                  ],
+                  "build_minutes": [
+                    6,
+                    12
+                  ]
+                },
+                "b": {
+                  "builder": "engineer-b",
+                  "manager": "engineering",
+                  "reviewer": "quality",
+                  "needs": [
+                    "a"
+                  ],
+                  "files": [
+                    "build_status.py"
+                  ],
+                  "build_minutes": [
+                    6,
+                    12
+                  ]
+                },
+                "c": {
+                  "builder": "engineer-c",
+                  "manager": "engineering",
+                  "reviewer": "quality",
+                  "needs": [],
+                  "files": [
+                    "build_report.py"
+                  ],
+                  "build_minutes": [
+                    4,
+                    8
+                  ]
+                }
+              },
+              "staffing": {
+                "managers": 3,
+                "manager_roles": {
+                  "coordinator": 1,
+                  "programme-manager": 1,
+                  "engineering-lead": 1,
+                  "domain-lead": 0
+                },
+                "engineers": 3,
+                "reviewers": 1,
+                "cap": 2,
+                "peak_builders": 2
+              },
+              "low": {
+                "elapsed_minutes": 20,
+                "effort_minutes": 26,
+                "critical_path_minutes": 20,
+                "critical_path": [
+                  "a",
+                  "b"
+                ],
+                "peak_builders": 2,
+                "schedule": {
+                  "a": {
+                    "start": 0,
+                    "submit": 6,
+                    "review": 6,
+                    "verified": 8
+                  },
+                  "c": {
+                    "start": 0,
+                    "submit": 4,
+                    "review": 4,
+                    "verified": 6
+                  },
+                  "b": {
+                    "start": 8,
+                    "submit": 14,
+                    "review": 14,
+                    "verified": 16
+                  }
+                },
+                "integration_start": 16
+              },
+              "high": {
+                "elapsed_minutes": 40,
+                "effort_minutes": 52,
+                "critical_path_minutes": 40,
+                "critical_path": [
+                  "a",
+                  "b"
+                ],
+                "peak_builders": 2,
+                "schedule": {
+                  "a": {
+                    "start": 0,
+                    "submit": 12,
+                    "review": 12,
+                    "verified": 16
+                  },
+                  "c": {
+                    "start": 0,
+                    "submit": 8,
+                    "review": 8,
+                    "verified": 12
+                  },
+                  "b": {
+                    "start": 16,
+                    "submit": 28,
+                    "review": 28,
+                    "verified": 32
+                  }
+                },
+                "integration_start": 32
+              },
+              "assumptions": [
+                "Counts represent assigned roles. Peak builders count simultaneous builds.",
+                "Use the first eligible tasks in mission order. Hold each slot through verification.",
+                "One independent reviewer takes earliest submissions first. Dispatch order breaks ties.",
+                "Elapsed and effort include final integration. The dependency bound ignores resource waits.",
+                "Assume one successful pass within leases. Exclude staffing, coordination, retries and approval.",
+                "Low and high describe input durations. Changes to review order can change elapsed time."
+              ],
+              "scope_id": "0a3616d4b0d2f28d27b58751ebbd7fd6ee756e5a9ac308dd3dec2d8454be44ca",
+              "prompt": "Does this goal, staffing, timing and acceptance plan match your intent? Reply yes to lock and start, no to pause, or type a correction."
+            },
+            "options": {
+              "cap": null,
+              "budget": null,
+              "answers": {}
+            }
+          }
+        ],
+        "turn": 1,
+        "reply": "yes",
+        "at": "2026-12-26T17:14:30.897481+00:00",
+        "attempt_limit": 2,
+        "presentation_id": "6ea884177394e4d967f6562534681a359f658611619c3390e05ebea52a5d01b1",
+        "source": "demo_replay"
+      }
+    }
+  },
+  "plan_id": "47f1d48ab335251f9d3e27c7a875129765529b73e7ac06e4df8db73e5fd886dd",
+  "state": "BLOCKED",
+  "tasks": {
+    "a": {
+      "state": "VERIFIED",
+      "attempt": 2,
+      "history": [
+        {
+          "ticket": "383c37af86931f2c91461bb8c0e3a662",
+          "builder": "engineer-a",
+          "reviewer": "quality",
+          "candidate": "f2610dbd417e525c2924bd245e1f89416e614d940aeb012bc597fea73265e7bf",
+          "baseline": {
+            "source": "7bb6d21bd95149e3bdeee39752eaa6895f889a033b3ea6a7b1f54df9505d378b",
+            "suite": "55f0c82999b35a3d753d2423a7bdf2484362cea5f0185cd848b863293407594f",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_log.BuildLog.test_unknown_label",
+              "test_build_log.BuildLog.test_whitespace"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_build_log.BuildLog.test_unknown_label",
+              "test_build_log.BuildLog.test_whitespace"
+            ],
+            "error_ids": [],
+            "ran": 2,
+            "failures": 2,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "f2610dbd417e525c2924bd245e1f89416e614d940aeb012bc597fea73265e7bf",
+            "suite": "55f0c82999b35a3d753d2423a7bdf2484362cea5f0185cd848b863293407594f",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_log.BuildLog.test_unknown_label",
+              "test_build_log.BuildLog.test_whitespace"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "f2610dbd417e525c2924bd245e1f89416e614d940aeb012bc597fea73265e7bf",
+            "suite": "d1e244ffd4b7643d49b30aa23864d014866315443cd67134f09ed98b1f584b05",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_log.LogBoundaries.test_blank",
+              "test_build_log.LogBoundaries.test_invalid_after_failure",
+              "test_build_log.LogBoundaries.test_order_and_repeats"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "7bb6d21bd95149e3bdeee39752eaa6895f889a033b3ea6a7b1f54df9505d378b",
+            "suite": "d1e244ffd4b7643d49b30aa23864d014866315443cd67134f09ed98b1f584b05",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_log.LogBoundaries.test_blank",
+              "test_build_log.LogBoundaries.test_invalid_after_failure",
+              "test_build_log.LogBoundaries.test_order_and_repeats"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_build_log.LogBoundaries.test_blank",
+              "test_build_log.LogBoundaries.test_invalid_after_failure"
+            ],
+            "error_ids": [],
+            "ran": 3,
+            "failures": 2,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-a"
+      ],
+      "ticket": "383c37af86931f2c91461bb8c0e3a662",
+      "until": null,
+      "builder": "engineer-a",
+      "worker": "worker-a-2",
+      "proposal": {
+        "ticket": "383c37af86931f2c91461bb8c0e3a662",
+        "files": {
+          "build_log.py": "def parse_results(text):\n    results = []\n    for line in text.splitlines():\n        label = line.strip()\n        if not label:\n            continue\n        if label not in (\"PASS\", \"FAIL\", \"SKIP\"):\n            raise ValueError(\"unknown check result\")\n        results.append(label)\n    return tuple(results)\n"
+        }
+      },
+      "checks": 1,
+      "check_token": "3fd2b4da2e1915500ce315584bbe95d0"
+    },
+    "b": {
+      "state": "VERIFIED",
+      "attempt": 1,
+      "history": [
+        {
+          "ticket": "081f06762952e4b2793ea5bc22a7097d",
+          "builder": "engineer-b",
+          "reviewer": "quality",
+          "candidate": "03ba2661143e82ea38bf2ac4ff639dbe81f61ebc2df6f2f787d3463989be48d1",
+          "baseline": {
+            "source": "3ccd489a31d0d0f9a36a0150f0f4be55dee9cff936fe3302634b9feb49044de1",
+            "suite": "b48c8928fae8725d7bff579312cdbc0e3d7c22b68d23f33c2d3e6f16a79d86d8",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_status.BuildStatus.test_empty",
+              "test_build_status.BuildStatus.test_failed_check"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_build_status.BuildStatus.test_empty"
+            ],
+            "error_ids": [],
+            "ran": 2,
+            "failures": 1,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "03ba2661143e82ea38bf2ac4ff639dbe81f61ebc2df6f2f787d3463989be48d1",
+            "suite": "b48c8928fae8725d7bff579312cdbc0e3d7c22b68d23f33c2d3e6f16a79d86d8",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_status.BuildStatus.test_empty",
+              "test_build_status.BuildStatus.test_failed_check"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "03ba2661143e82ea38bf2ac4ff639dbe81f61ebc2df6f2f787d3463989be48d1",
+            "suite": "747246403734bd63bf265030d53a1d95cb621d81a0348633a5d76550ba3aac7f",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_status.StatusBoundaries.test_failure_dominates",
+              "test_build_status.StatusBoundaries.test_skipped_only",
+              "test_build_status.StatusBoundaries.test_some_ran"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "3ccd489a31d0d0f9a36a0150f0f4be55dee9cff936fe3302634b9feb49044de1",
+            "suite": "747246403734bd63bf265030d53a1d95cb621d81a0348633a5d76550ba3aac7f",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_status.StatusBoundaries.test_failure_dominates",
+              "test_build_status.StatusBoundaries.test_skipped_only",
+              "test_build_status.StatusBoundaries.test_some_ran"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_build_status.StatusBoundaries.test_skipped_only"
+            ],
+            "error_ids": [],
+            "ran": 3,
+            "failures": 1,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-b"
+      ],
+      "ticket": "081f06762952e4b2793ea5bc22a7097d",
+      "until": null,
+      "builder": "engineer-b",
+      "worker": "worker-b-1",
+      "proposal": {
+        "ticket": "081f06762952e4b2793ea5bc22a7097d",
+        "files": {
+          "build_status.py": "def summarize(results):\n    passed = results.count(\"PASS\")\n    failed = results.count(\"FAIL\")\n    status = \"FAIL\" if failed else \"PASS\" if passed else \"BLOCKED\"\n    return status, passed, failed, results.count(\"SKIP\")\n"
+        }
+      },
+      "checks": 1,
+      "check_token": "56de97dc84f28cdbd2316376618fc166"
+    },
+    "c": {
+      "state": "VERIFIED",
+      "attempt": 1,
+      "history": [
+        {
+          "ticket": "5f4ddb1aa80d6fcf74cf9304714a13e2",
+          "builder": "engineer-c",
+          "reviewer": "quality",
+          "candidate": "a9e3374d507952c8366884c077ec71db4134a4ce24b87e0bab06f45663a26e0a",
+          "baseline": {
+            "source": "6ba7306d5350810f957167de4def7c354d778771887aaacea9afea300e791ca0",
+            "suite": "da109fc890af2bceb97b38c12d32eedf9c34f64336ff2d7d7d4e886cb56a289f",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_report.ReportFormat.test_failing",
+              "test_build_report.ReportFormat.test_passing"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_build_report.ReportFormat.test_failing",
+              "test_build_report.ReportFormat.test_passing"
+            ],
+            "error_ids": [],
+            "ran": 2,
+            "failures": 2,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "a9e3374d507952c8366884c077ec71db4134a4ce24b87e0bab06f45663a26e0a",
+            "suite": "da109fc890af2bceb97b38c12d32eedf9c34f64336ff2d7d7d4e886cb56a289f",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_report.ReportFormat.test_failing",
+              "test_build_report.ReportFormat.test_passing"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "a9e3374d507952c8366884c077ec71db4134a4ce24b87e0bab06f45663a26e0a",
+            "suite": "2ced6cd9008f73dcaadb193316141ba42455dce5cf818beb6c8f436d9b7d3486",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_report.ReportBoundaries.test_empty",
+              "test_build_report.ReportBoundaries.test_large_counts"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "6ba7306d5350810f957167de4def7c354d778771887aaacea9afea300e791ca0",
+            "suite": "2ced6cd9008f73dcaadb193316141ba42455dce5cf818beb6c8f436d9b7d3486",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_report.ReportBoundaries.test_empty",
+              "test_build_report.ReportBoundaries.test_large_counts"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_build_report.ReportBoundaries.test_empty",
+              "test_build_report.ReportBoundaries.test_large_counts"
+            ],
+            "error_ids": [],
+            "ran": 2,
+            "failures": 2,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-c"
+      ],
+      "ticket": "5f4ddb1aa80d6fcf74cf9304714a13e2",
+      "until": null,
+      "builder": "engineer-c",
+      "worker": "worker-c-1",
+      "proposal": {
+        "ticket": "5f4ddb1aa80d6fcf74cf9304714a13e2",
+        "files": {
+          "build_report.py": "def render(summary):\n    # Deliberate defect. A nonempty log can consist entirely of skipped checks.\n    _, passed, failed, skipped = summary\n    total = passed + failed + skipped\n    status = \"FAIL\" if failed else \"PASS\" if total else \"BLOCKED\"\n    return f\"{status} passed={passed} failed={failed} skipped={skipped}\"\n"
+        }
+      },
+      "checks": 1,
+      "check_token": "87a5801fd72929dddbf964e3e49cb838"
+    }
+  },
+  "cap": 2,
+  "attempt_limit": 2,
+  "joins": 1,
+  "events": [
+    {
+      "at": 1798305270.9007032,
+      "action": "CREATED",
+      "plan": "47f1d48ab335251f9d3e27c7a875129765529b73e7ac06e4df8db73e5fd886dd"
+    },
+    {
+      "at": 1798305270.9167948,
+      "action": "CLAIM",
+      "task": "a",
+      "builder": "engineer-a",
+      "attempt": 1,
+      "ticket": "9872dfc5ad618553e3d664f78ba29bd1",
+      "until": 1798306290.9167948
+    },
+    {
+      "at": 1798305270.9245584,
+      "action": "CLAIM",
+      "task": "c",
+      "builder": "engineer-c",
+      "attempt": 1,
+      "ticket": "5f4ddb1aa80d6fcf74cf9304714a13e2",
+      "until": 1798306170.9245584
+    },
+    {
+      "at": 1798305271.0536358,
+      "action": "PICKUP",
+      "worker": "worker-a-1",
+      "ticket": "9872dfc5ad618553e3d664f78ba29bd1",
+      "task": "a",
+      "builder": "engineer-a",
+      "until": 1798305279.0536358,
+      "attempt": 1
+    },
+    {
+      "at": 1798305271.4247925,
+      "action": "PICKUP",
+      "worker": "worker-c-1",
+      "ticket": "5f4ddb1aa80d6fcf74cf9304714a13e2",
+      "task": "c",
+      "builder": "engineer-c",
+      "until": 1798306170.9245584,
+      "attempt": 1
+    },
+    {
+      "at": 1798305271.4482164,
+      "action": "SUBMIT",
+      "task": "c",
+      "candidate": "a9e3374d507952c8366884c077ec71db4134a4ce24b87e0bab06f45663a26e0a",
+      "worker": "worker-c-1"
+    },
+    {
+      "at": 1798305271.9180303,
+      "action": "CHECK",
+      "task": "c",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798305272.6749382,
+      "action": "CHECKED",
+      "task": "c",
+      "status": "PASS"
+    },
+    {
+      "at": 1798305279.077812,
+      "action": "EXPIRED",
+      "task": "a",
+      "attempt": 1,
+      "stage": "BUILDING"
+    },
+    {
+      "at": 1798305279.0873296,
+      "action": "CLAIM",
+      "task": "a",
+      "builder": "engineer-a",
+      "attempt": 2,
+      "ticket": "383c37af86931f2c91461bb8c0e3a662",
+      "until": 1798306299.0873296
+    },
+    {
+      "at": 1798305279.348913,
+      "action": "PICKUP",
+      "worker": "worker-a-2",
+      "ticket": "383c37af86931f2c91461bb8c0e3a662",
+      "task": "a",
+      "builder": "engineer-a",
+      "until": 1798306299.0873296,
+      "attempt": 2
+    },
+    {
+      "at": 1798305279.360647,
+      "action": "SUBMIT",
+      "task": "a",
+      "candidate": "f2610dbd417e525c2924bd245e1f89416e614d940aeb012bc597fea73265e7bf",
+      "worker": "worker-a-2"
+    },
+    {
+      "at": 1798305279.6865697,
+      "action": "CHECK",
+      "task": "a",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798305280.232818,
+      "action": "CHECKED",
+      "task": "a",
+      "status": "PASS"
+    },
+    {
+      "at": 1798305280.2834055,
+      "action": "CLAIM",
+      "task": "b",
+      "builder": "engineer-b",
+      "attempt": 1,
+      "ticket": "081f06762952e4b2793ea5bc22a7097d",
+      "until": 1798306300.2834055
+    },
+    {
+      "at": 1798305280.5690625,
+      "action": "PICKUP",
+      "worker": "worker-b-1",
+      "ticket": "081f06762952e4b2793ea5bc22a7097d",
+      "task": "b",
+      "builder": "engineer-b",
+      "until": 1798306300.2834055,
+      "attempt": 1
+    },
+    {
+      "at": 1798305280.5874996,
+      "action": "SUBMIT",
+      "task": "b",
+      "candidate": "03ba2661143e82ea38bf2ac4ff639dbe81f61ebc2df6f2f787d3463989be48d1",
+      "worker": "worker-b-1"
+    },
+    {
+      "at": 1798305280.9709628,
+      "action": "CHECK",
+      "task": "b",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798305281.8772202,
+      "action": "CHECKED",
+      "task": "b",
+      "status": "PASS"
+    },
+    {
+      "at": 1798305282.2478487,
+      "action": "JOIN",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798305285.6975017,
+      "action": "JOINED",
+      "status": "FAIL",
+      "candidate": "9115f7ae5858a34ebcbd7899835e58fcae35cb341920dae858151c4f0863a96e"
+    }
+  ],
+  "join_token": "26dbf48bf33b8e087fb7e6b8700e5f8f",
+  "join_until": 1798306182.2478487,
+  "integration": {
+    "candidate": "9115f7ae5858a34ebcbd7899835e58fcae35cb341920dae858151c4f0863a96e",
+    "suites": {
+      "a/public": {
+        "source": "9115f7ae5858a34ebcbd7899835e58fcae35cb341920dae858151c4f0863a96e",
+        "suite": "55f0c82999b35a3d753d2423a7bdf2484362cea5f0185cd848b863293407594f",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_build_log.BuildLog.test_unknown_label",
+          "test_build_log.BuildLog.test_whitespace"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_build_log.BuildLog.test_unknown_label",
+          "test_build_log.BuildLog.test_whitespace"
+        ],
+        "baseline_subtests": []
+      },
+      "a/private": {
+        "source": "9115f7ae5858a34ebcbd7899835e58fcae35cb341920dae858151c4f0863a96e",
+        "suite": "d1e244ffd4b7643d49b30aa23864d014866315443cd67134f09ed98b1f584b05",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_build_log.LogBoundaries.test_blank",
+          "test_build_log.LogBoundaries.test_invalid_after_failure",
+          "test_build_log.LogBoundaries.test_order_and_repeats"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_build_log.LogBoundaries.test_blank",
+          "test_build_log.LogBoundaries.test_invalid_after_failure",
+          "test_build_log.LogBoundaries.test_order_and_repeats"
+        ],
+        "baseline_subtests": []
+      },
+      "b/public": {
+        "source": "9115f7ae5858a34ebcbd7899835e58fcae35cb341920dae858151c4f0863a96e",
+        "suite": "b48c8928fae8725d7bff579312cdbc0e3d7c22b68d23f33c2d3e6f16a79d86d8",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_build_status.BuildStatus.test_empty",
+          "test_build_status.BuildStatus.test_failed_check"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_build_status.BuildStatus.test_empty",
+          "test_build_status.BuildStatus.test_failed_check"
+        ],
+        "baseline_subtests": []
+      },
+      "b/private": {
+        "source": "9115f7ae5858a34ebcbd7899835e58fcae35cb341920dae858151c4f0863a96e",
+        "suite": "747246403734bd63bf265030d53a1d95cb621d81a0348633a5d76550ba3aac7f",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_build_status.StatusBoundaries.test_failure_dominates",
+          "test_build_status.StatusBoundaries.test_skipped_only",
+          "test_build_status.StatusBoundaries.test_some_ran"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_build_status.StatusBoundaries.test_failure_dominates",
+          "test_build_status.StatusBoundaries.test_skipped_only",
+          "test_build_status.StatusBoundaries.test_some_ran"
+        ],
+        "baseline_subtests": []
+      },
+      "c/public": {
+        "source": "9115f7ae5858a34ebcbd7899835e58fcae35cb341920dae858151c4f0863a96e",
+        "suite": "da109fc890af2bceb97b38c12d32eedf9c34f64336ff2d7d7d4e886cb56a289f",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_build_report.ReportFormat.test_failing",
+          "test_build_report.ReportFormat.test_passing"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_build_report.ReportFormat.test_failing",
+          "test_build_report.ReportFormat.test_passing"
+        ],
+        "baseline_subtests": []
+      },
+      "c/private": {
+        "source": "9115f7ae5858a34ebcbd7899835e58fcae35cb341920dae858151c4f0863a96e",
+        "suite": "2ced6cd9008f73dcaadb193316141ba42455dce5cf818beb6c8f436d9b7d3486",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_build_report.ReportBoundaries.test_empty",
+          "test_build_report.ReportBoundaries.test_large_counts"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_build_report.ReportBoundaries.test_empty",
+          "test_build_report.ReportBoundaries.test_large_counts"
+        ],
+        "baseline_subtests": []
+      },
+      "integrated": {
+        "source": "9115f7ae5858a34ebcbd7899835e58fcae35cb341920dae858151c4f0863a96e",
+        "suite": "e019ff940cee94d69b634d9ed32cdb83223ed56403f26ce6354bd8a31fb88795",
+        "status": "FAIL",
+        "runner_exit": 0,
+        "ids": [
+          "test_integrated.BuildReport.test_empty",
+          "test_integrated.BuildReport.test_late_failure",
+          "test_integrated.BuildReport.test_skipped_only",
+          "test_integrated.BuildReport.test_success"
+        ],
+        "subtests": [],
+        "failed_ids": [
+          "test_integrated.BuildReport.test_skipped_only"
+        ],
+        "error_ids": [],
+        "ran": 4,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_integrated.BuildReport.test_empty",
+          "test_integrated.BuildReport.test_late_failure",
+          "test_integrated.BuildReport.test_skipped_only",
+          "test_integrated.BuildReport.test_success"
+        ],
+        "baseline_subtests": []
+      }
+    },
+    "status": "FAIL",
+    "reason": "integrated",
+    "reviewer": "quality"
+  }
+}

@@ -1,0 +1,882 @@
+{
+  "id": "635f52bfa62c623e8fda66d1",
+  "plan": {
+    "goal": "Keep review summaries honest when dashboard events arrive late, the provider reviews a different patch, or no builds run.",
+    "jobs": {
+      "rate": {
+        "files": {
+          "build_rate.py": "\"\"\"Dashboard build metric.\"\"\"\n\n\ndef success_percent(passed, attempted):\n    if not attempted:\n        return 100\n    return round(100 * passed / attempted)\n"
+        },
+        "brief": "# Report the share of successful build attempts\n\nRepair `success_percent(passed, attempted)` in `build_rate.py`. Callers already\nexclude builds that never started. Return the whole percentage of attempts\nthat passed, always rounding down. Never round an incomplete run up to 100.\nWhen no builds ran, return `None` so the dashboard can display N/A.\n\nBoth counts must be built-in integers, excluding booleans. Require\n`0 <= passed <= attempted`. Raise `ValueError` for every invalid input, including\npositive passes with zero attempts. Return a plain integer for nonzero attempts.\nSupport arbitrary-size integers using exact arithmetic.\n\nKeep the function name and parameters. Edit only `build_rate.py`. Use only\nthe Python standard library and remain independent of other project modules.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [],
+        "public": {
+          "test_build_rate.py": "import unittest\n\nfrom build_rate import success_percent\n\n\nclass BuildExamples(unittest.TestCase):\n    def test_no_attempts(self):\n        self.assertIsNone(success_percent(0, 0))\n\n    def test_fractional_percentage(self):\n        self.assertEqual(success_percent(2, 3), 66)\n\n    def test_all_attempts_successful(self):\n        self.assertEqual(success_percent(5, 5), 100)\n\n    def test_more_passes_than_attempts(self):\n        with self.assertRaises(ValueError):\n            success_percent(4, 3)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        },
+        "private": {
+          "test_build_rate.py": "import unittest\n\nfrom build_rate import success_percent\n\n\nclass SuccessRatioChecks(unittest.TestCase):\n    def test_large_close_to_complete(self):\n        count = 10**400\n        self.assertEqual(success_percent(passed=count - 1, attempted=count), 99)\n\n    def test_floor_interval(self):\n        for total in range(1, 64):\n            for passed in range(total + 1):\n                value = success_percent(passed, total)\n                self.assertIs(type(value), int)\n                self.assertLessEqual(value * total, passed * 100)\n                self.assertLess(passed * 100, (value + 1) * total)\n\n    def test_bad_ranges(self):\n        for pair in [(-1, 1), (0, -1), (-1, -1), (1, 0), (2, 1)]:\n            with self.subTest(pair=pair):\n                with self.assertRaises(ValueError):\n                    success_percent(*pair)\n\n    def test_bad_types(self):\n        class Count(int):\n            pass\n\n        for pair in [(False, 0), (0, False), (True, 2), (0.0, 1),\n                     (1, 2.0), (Count(0), 1), (0, None)]:\n            with self.subTest(pair=pair):\n                with self.assertRaises(ValueError):\n                    success_percent(*pair)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      },
+      "verdict": {
+        "files": {
+          "check_verdict.py": "\"\"\"Review dashboard headline.\"\"\"\n\n\ndef summarise(statuses):\n    if \"FAIL\" in statuses:\n        return \"FAIL\"\n    return \"PASS\"\n"
+        },
+        "brief": "# Summarise required checks without hiding incomplete work\n\nRepair `summarise(statuses)` in `check_verdict.py`. Given the status of each\nrequired check, return the highest-priority status present according to this\ndashboard's display policy, from highest to lowest priority.\n\n1. ERROR\n2. TIMEOUT\n3. FAIL\n4. BLOCKED\n5. NOT_TESTED\n6. SKIPPED\n7. PASS\n\nReturn `NOT_TESTED` for an empty collection. The order of incoming reports\nand duplicate statuses must not change the verdict. Accept only a built-in\nlist or tuple of built-in strings with the exact uppercase labels above.\nValidate every member even if an earlier label has the highest priority.\nRaise `ValueError` for any invalid input and never modify the collection.\n\nKeep the function name and parameters. Edit only `check_verdict.py`. Use only\nthe Python standard library and remain independent of other project modules.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [],
+        "public": {
+          "test_check_verdict.py": "import unittest\n\nfrom check_verdict import summarise\n\n\nclass VerdictExamples(unittest.TestCase):\n    def test_failed_check(self):\n        self.assertEqual(summarise([\"PASS\", \"FAIL\"]), \"FAIL\")\n\n    def test_missing_check(self):\n        self.assertEqual(summarise([\"PASS\", \"NOT_TESTED\"]), \"NOT_TESTED\")\n\n    def test_priority(self):\n        self.assertEqual(summarise((\"FAIL\", \"TIMEOUT\")), \"TIMEOUT\")\n\n    def test_empty(self):\n        self.assertEqual(summarise([]), \"NOT_TESTED\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        },
+        "private": {
+          "test_check_verdict.py": "import unittest\nfrom itertools import product\n\nfrom check_verdict import summarise\n\n\nclass SummaryChecks(unittest.TestCase):\n    def test_all_pairs(self):\n        levels = (\"ERROR\", \"TIMEOUT\", \"FAIL\", \"BLOCKED\", \"NOT_TESTED\", \"SKIPPED\", \"PASS\")\n        for first, second in product(levels, repeat=2):\n            with self.subTest(pair=(first, second)):\n                observed = summarise((first, second, first))\n                self.assertEqual(observed, levels[min(levels.index(first), levels.index(second))])\n\n    def test_no_mutation(self):\n        values = [\"SKIPPED\", \"PASS\", \"TIMEOUT\", \"BLOCKED\", \"ERROR\"]\n        saved = values.copy()\n        observed = summarise(statuses=values)\n        self.assertEqual(values, saved)\n        self.assertEqual(observed, \"ERROR\")\n\n    def test_invalid_labels_despite_other_errors(self):\n        class Label(str):\n            pass\n\n        for label in [Label(\"FAIL\"), \"fail\", \"PASS \", \"N/A\", \"\", None, False, []]:\n            with self.subTest(label=label):\n                with self.assertRaises(ValueError):\n                    summarise([\"ERROR\", \"FAIL\", label])\n\n    def test_invalid_containers(self):\n        for values in [\"PASS\", {\"FAIL\"}, {\"FAIL\": 1}]:\n            with self.subTest(values=values):\n                with self.assertRaises(ValueError):\n                    summarise(values)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      },
+      "identity": {
+        "files": {
+          "patch_identity.py": "\"\"\"Compare a provider record with the request.\"\"\"\n\n\ndef same_patch(requested, reported):\n    return requested[:2] == reported[:2]\n"
+        },
+        "brief": "# Match a provider result to the exact requested patch\n\nRepair `same_patch(requested, reported)` in `patch_identity.py`. A provider\nresult must belong to the same email, revision and position in the series.\nEach identity must be a built-in tuple of exactly four fields in this order.\n\n- A bare Message-ID as a built-in string, containing exactly one @ with\n  nonempty text on both sides, no whitespace and no angle brackets.\n- Revision as a positive built-in integer.\n- Position as a positive built-in integer, at most the series length.\n- Series length as a positive built-in integer.\n\nReturn the boolean `True` only for two valid identities matching exactly on\nevery field, including case. Reject booleans as numbers. Return `False` for\nall mismatches and malformed records, even two identical malformed records.\nDo not strip or normalise values. This deliberately narrow exercise assumes\na separate email parser has already extracted the bare ID.\n\nKeep the function name and parameters. Edit only `patch_identity.py`. Use only\nthe Python standard library and remain independent of other project modules.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [],
+        "public": {
+          "test_patch_identity.py": "import unittest\n\nfrom patch_identity import same_patch\n\n\nclass MatchingExamples(unittest.TestCase):\n    def test_same_record(self):\n        record = (\"patch.1@example.org\", 2, 1, 3)\n        self.assertIs(same_patch(record, record), True)\n\n    def test_wrong_position(self):\n        self.assertIs(same_patch((\"a@b\", 2, 1, 3), (\"a@b\", 2, 2, 3)), False)\n\n    def test_different_total(self):\n        self.assertIs(same_patch((\"a@b\", 2, 1, 3), (\"a@b\", 2, 1, 2)), False)\n\n    def test_cover_letter(self):\n        record = (\"cover@example.org\", 1, 0, 3)\n        self.assertIs(same_patch(record, record), False)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        },
+        "private": {
+          "test_patch_identity.py": "import unittest\n\nfrom patch_identity import same_patch\n\n\nclass ProviderIdentityChecks(unittest.TestCase):\n    def test_valid_and_cross_revision(self):\n        target = (\"x+y@mail.org\", 4, 3, 3)\n        self.assertIs(same_patch(requested=target, reported=tuple(list(target))), True)\n        for variant in [(\"X+y@mail.org\", 4, 3, 3), (\"x+y@mail.org\", 3, 3, 3),\n                        (\"x+y@mail.org\", 4, 2, 3), (\"x+y@mail.org\", 4, 3, 4)]:\n            with self.subTest(variant=variant):\n                self.assertIs(same_patch(target, variant), False)\n                self.assertIs(same_patch(variant, target), False)\n\n    def test_bad_message_ids(self):\n        class Alias(str):\n            pass\n\n        for name in [None, \"\", \"a\", \"a@\", \"@b\", \"a@@b\", \"a@b c\", \"a\\tb@c\",\n                     \"<a@b>\", \"a@b>\", \"a@b\\n\", Alias(\"a@b\")]:\n            record = (name, 1, 1, 1)\n            with self.subTest(name=name):\n                self.assertIs(same_patch(record, record), False)\n\n    def test_invalid_position_and_types(self):\n        for numbers in [(0, 1, 1), (-1, 1, 1), (1, 2, 1), (1, 1, 0),\n                        (True, 1, 1), (1, True, 1), (1, 1, True), (1.0, 1, 1),\n                        (\"1\", 1, 1), (1, None, 1), (1, 1, 1.0)]:\n            record = (\"id@example\", *numbers)\n            with self.subTest(numbers=numbers):\n                self.assertIs(same_patch(record, record), False)\n\n    def test_wrong_shape(self):\n        target = (\"a@b\", 1, 1, 1)\n        for record in [(), target[:3], target + (\"extra\",), list(target), \"a@b\"]:\n            with self.subTest(record=record):\n                self.assertIs(same_patch(record, record), False)\n                self.assertIs(same_patch(target, record), False)\n                self.assertIs(same_patch(record, target), False)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      },
+      "latest": {
+        "files": {
+          "job_status.py": "\"\"\"Latest job state as shown in the review queue.\"\"\"\n\n\ndef latest_status(job_id, events):\n    result = None\n    for source, sequence, status in events:\n        if source == job_id:\n            result = status\n    return result\n"
+        },
+        "brief": "# Reconcile out-of-order review events\n\nRepair `latest_status(job_id, events)` in `job_status.py`. Each event is a\nbuilt-in tuple of exactly three fields, in this order.\n\n- Job ID, a nonempty built-in string containing no whitespace.\n- Sequence number, a nonnegative built-in integer excluding booleans.\n- Status, a built-in string equal to one of QUEUED, RUNNING, PASS, FAIL,\n  ERROR, TIMEOUT, BLOCKED, SKIPPED or NOT_TESTED.\n\nRequire the requested job ID to obey the same ID rule. Accept only a built-in\nlist or tuple of events. Validate every event, including unrelated jobs.\nRaise `ValueError` for any malformed input. Compare job IDs case-sensitively.\n\nFor the requested job only, return the status at the greatest sequence\nnumber, regardless of arrival order. Return `None` if no matching events\nexist. Ignore exact duplicate events. For the requested job, conflicting\nstatuses at the same sequence number must raise `ValueError` even at an\nolder sequence. Conflicts in other jobs do not affect this job.\nDo not mutate the collection.\n\nKeep the function name and parameters. Edit only `job_status.py`. Use only\nthe Python standard library and remain independent of other project modules.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [],
+        "public": {
+          "test_job_status.py": "import unittest\n\nfrom job_status import latest_status\n\n\nclass EventExamples(unittest.TestCase):\n    def test_late_update(self):\n        events = [(\"J1\", 2, \"FAIL\"), (\"J1\", 1, \"RUNNING\")]\n        self.assertEqual(latest_status(\"J1\", events), \"FAIL\")\n\n    def test_other_jobs(self):\n        self.assertIsNone(latest_status(\"J2\", [(\"J1\", 0, \"QUEUED\")]))\n\n    def test_duplicate(self):\n        event = (\"J1\", 0, \"QUEUED\")\n        self.assertEqual(latest_status(\"J1\", [event, event]), \"QUEUED\")\n\n    def test_conflict(self):\n        with self.assertRaises(ValueError):\n            latest_status(\"J1\", [(\"J1\", 1, \"FAIL\"), (\"J1\", 1, \"PASS\")])\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        },
+        "private": {
+          "test_job_status.py": "import unittest\nfrom itertools import permutations\n\nfrom job_status import latest_status\n\n\nclass ReconciliationChecks(unittest.TestCase):\n    def test_all_arrival_orders(self):\n        stream = ((\"q\", 8, \"PASS\"), (\"Q\", 20, \"ERROR\"), (\"q\", 7, \"RUNNING\"),\n                  (\"q\", 0, \"QUEUED\"), (\"q\", 8, \"PASS\"))\n        for events in permutations(stream):\n            self.assertEqual(latest_status(job_id=\"q\", events=events), \"PASS\")\n\n    def test_old_conflict(self):\n        for events in permutations([(\"Z\", 4, \"ERROR\"), (\"Z\", 4, \"FAIL\"), (\"Z\", 5, \"PASS\")]):\n            with self.assertRaises(ValueError):\n                latest_status(\"Z\", events)\n\n    def test_unrelated_conflict_and_no_mutation(self):\n        stream = [(\"Y\", 4, \"ERROR\"), (\"X\", 3, \"SKIPPED\"), (\"Y\", 4, \"FAIL\")]\n        before = stream.copy()\n        self.assertEqual(latest_status(\"X\", stream), \"SKIPPED\")\n        self.assertEqual(stream, before)\n        self.assertIsNone(latest_status(\"X\", ()))\n\n    def test_all_valid_statuses(self):\n        for status in [\"QUEUED\", \"RUNNING\", \"PASS\", \"FAIL\", \"ERROR\",\n                       \"TIMEOUT\", \"BLOCKED\", \"SKIPPED\", \"NOT_TESTED\"]:\n            with self.subTest(status=status):\n                self.assertEqual(latest_status(\"J\", [(\"J\", 2**100, status)]), status)\n\n    def test_invalid_inputs(self):\n        for key in [\"\", \"id name\", \"j\\n\", 0, None]:\n            with self.subTest(key=key):\n                with self.assertRaises(ValueError):\n                    latest_status(key, [])\n        for bad in [(\"Y\", -1, \"PASS\"), (\"Y\", True, \"QUEUED\"), (\"Y\", 2.0, \"FAIL\"),\n                    (\"Y\", 0, \"OTHER\"), (\"Y\", 4, \"pass\"), (\"\", 2, \"PASS\"),\n                    (\"Y\", 0, None), [\"Y\", 0, \"PASS\"], (\"Y\", 0)]:\n            with self.subTest(bad=bad):\n                with self.assertRaises(ValueError):\n                    latest_status(\"X\", [(\"X\", 1, \"PASS\"), bad])\n        with self.assertRaises(ValueError):\n            latest_status(\"X\", set())\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      }
+    },
+    "final": {
+      "test_integrated.py": "\"\"\"Exercise an illustrative review dashboard, without a live kernel or API.\"\"\"\nimport unittest\n\nfrom build_rate import success_percent\nfrom check_verdict import summarise\nfrom job_status import latest_status\nfrom patch_identity import same_patch\n\n\ndef dashboard(events, requested, provider):\n    builds = [latest_status(key, events) for key in (\"arm64\", \"x86\", \"riscv\")]\n    # This fixture uses only terminal statuses. Unstarted builds are excluded.\n    attempted = sum(state in (\"PASS\", \"FAIL\", \"ERROR\", \"TIMEOUT\") for state in builds)\n    rate = success_percent(builds.count(\"PASS\"), attempted)\n    provider_state = \"PASS\" if same_patch(requested, provider) else \"BLOCKED\"\n    headline = summarise([*builds, provider_state])\n    return builds, rate, provider_state, headline\n\n\nclass ReviewDashboard(unittest.TestCase):\n    patch = (\"s4-rev2@example.org\", 2, 2, 3)\n\n    def test_late_report_cannot_overwrite_timeout(self):\n        events = [\n            (\"arm64\", 3, \"TIMEOUT\"), (\"x86\", 4, \"PASS\"), (\"arm64\", 1, \"PASS\"),\n            (\"riscv\", 5, \"PASS\"), (\"x86\", 4, \"PASS\"), (\"other\", 100, \"ERROR\"),\n        ]\n        observed = dashboard(events, self.patch, (\"s4-rev2@example.org\", 2, 1, 3))\n        self.assertEqual(observed, ([\"TIMEOUT\", \"PASS\", \"PASS\"], 66, \"BLOCKED\", \"TIMEOUT\"))\n\n    def test_zero_builds_remain_unverified(self):\n        events = [(\"arm64\", 0, \"SKIPPED\"), (\"x86\", 0, \"NOT_TESTED\"), (\"riscv\", 0, \"SKIPPED\")]\n        self.assertEqual(dashboard(events, self.patch, self.patch),\n                         ([\"SKIPPED\", \"NOT_TESTED\", \"SKIPPED\"], None, \"PASS\", \"NOT_TESTED\"))\n\n    def test_wrong_series_length_blocks_clean_builds(self):\n        events = [(key, 10, \"PASS\") for key in (\"arm64\", \"x86\", \"riscv\")]\n        builds = [\"PASS\"] * 3\n        self.assertEqual(dashboard(events, self.patch, (\"s4-rev2@example.org\", 2, 2, 4)),\n                         (builds, 100, \"BLOCKED\", \"BLOCKED\"))\n        self.assertEqual(dashboard(events, self.patch, self.patch),\n                         (builds, 100, \"PASS\", \"PASS\"))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+    },
+    "organisation": {
+      "people": {
+        "chief": {
+          "role": "coordinator",
+          "manager": null
+        },
+        "programme": {
+          "role": "programme-manager",
+          "manager": "chief"
+        },
+        "quality": {
+          "role": "verification-lead",
+          "manager": "chief"
+        },
+        "engineering": {
+          "role": "engineering-lead",
+          "manager": "chief"
+        },
+        "engineering-1": {
+          "role": "domain-lead",
+          "manager": "engineering"
+        },
+        "engineer-rate": {
+          "role": "engineer",
+          "manager": "engineering-1"
+        },
+        "engineer-verdict": {
+          "role": "engineer",
+          "manager": "engineering-1"
+        },
+        "engineering-2": {
+          "role": "domain-lead",
+          "manager": "engineering"
+        },
+        "engineer-identity": {
+          "role": "engineer",
+          "manager": "engineering-2"
+        },
+        "engineer-latest": {
+          "role": "engineer",
+          "manager": "engineering-2"
+        }
+      },
+      "assignments": {
+        "rate": {
+          "builder": "engineer-rate",
+          "manager": "engineering-1",
+          "reviewer": "quality"
+        },
+        "verdict": {
+          "builder": "engineer-verdict",
+          "manager": "engineering-1",
+          "reviewer": "quality"
+        },
+        "identity": {
+          "builder": "engineer-identity",
+          "manager": "engineering-2",
+          "reviewer": "quality"
+        },
+        "latest": {
+          "builder": "engineer-latest",
+          "manager": "engineering-2",
+          "reviewer": "quality"
+        }
+      },
+      "integration_reviewer": "quality"
+    }
+  },
+  "plan_id": "4a1bd1ca52d41472f40b834e41bae6257968cea76d5f25a0ed5723fcb985a19f",
+  "state": "READY_FOR_REVIEW",
+  "tasks": {
+    "rate": {
+      "state": "VERIFIED",
+      "attempt": 1,
+      "history": [
+        {
+          "ticket": "5c4588793063d6e53776ee92a3964a67",
+          "builder": "engineer-rate",
+          "reviewer": "quality",
+          "candidate": "fd07e0c569b907661ff0878f6cf5d3ed0e3dae98cd031d64adfd4512bb05b69c",
+          "baseline": {
+            "source": "6173cf7bd4471e6563ac8a211dcbc74a9fd38aaf4546a0c97ef2e2c06642e451",
+            "suite": "ae2733cd68568a95706e7c0de49fbeaef8dfe1dc1f617b33c07e5120e9cc5ff2",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_rate.BuildExamples.test_all_attempts_successful",
+              "test_build_rate.BuildExamples.test_fractional_percentage",
+              "test_build_rate.BuildExamples.test_more_passes_than_attempts",
+              "test_build_rate.BuildExamples.test_no_attempts"
+            ],
+            "ran": 4,
+            "failures": 3,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "fd07e0c569b907661ff0878f6cf5d3ed0e3dae98cd031d64adfd4512bb05b69c",
+            "suite": "ae2733cd68568a95706e7c0de49fbeaef8dfe1dc1f617b33c07e5120e9cc5ff2",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_rate.BuildExamples.test_all_attempts_successful",
+              "test_build_rate.BuildExamples.test_fractional_percentage",
+              "test_build_rate.BuildExamples.test_more_passes_than_attempts",
+              "test_build_rate.BuildExamples.test_no_attempts"
+            ],
+            "ran": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "fd07e0c569b907661ff0878f6cf5d3ed0e3dae98cd031d64adfd4512bb05b69c",
+            "suite": "306b99548ae210c826b74cf149d5d994cde0d9422dcc49f21b8c38083effe696",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_rate.SuccessRatioChecks.test_bad_ranges",
+              "test_build_rate.SuccessRatioChecks.test_bad_types",
+              "test_build_rate.SuccessRatioChecks.test_floor_interval",
+              "test_build_rate.SuccessRatioChecks.test_large_close_to_complete"
+            ],
+            "ran": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "6173cf7bd4471e6563ac8a211dcbc74a9fd38aaf4546a0c97ef2e2c06642e451",
+            "suite": "306b99548ae210c826b74cf149d5d994cde0d9422dcc49f21b8c38083effe696",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_build_rate.SuccessRatioChecks.test_bad_ranges",
+              "test_build_rate.SuccessRatioChecks.test_bad_types",
+              "test_build_rate.SuccessRatioChecks.test_floor_interval",
+              "test_build_rate.SuccessRatioChecks.test_large_close_to_complete"
+            ],
+            "ran": 4,
+            "failures": 14,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-rate"
+      ],
+      "ticket": "5c4588793063d6e53776ee92a3964a67",
+      "until": null,
+      "builder": "engineer-rate",
+      "proposal": {
+        "ticket": "5c4588793063d6e53776ee92a3964a67",
+        "files": {
+          "build_rate.py": "\"\"\"Dashboard build metric.\"\"\"\n\n\ndef success_percent(passed, attempted):\n    \"\"\"Return the whole percentage rounded down, or None if no builds ran.\"\"\"\n    if type(passed) is not int or type(attempted) is not int:\n        raise ValueError(\"Build counts must be integers\")\n    if not 0 <= passed <= attempted:\n        raise ValueError(\"Expected 0 <= passed <= attempted\")\n    if attempted == 0:\n        return None\n    return 100 * passed // attempted\n"
+        }
+      },
+      "checks": 1,
+      "check_token": "d37afd29ca1deda194f2e0cea96d82fb"
+    },
+    "verdict": {
+      "state": "VERIFIED",
+      "attempt": 1,
+      "history": [
+        {
+          "ticket": "231c0d75fb929cd7344dd39414825854",
+          "builder": "engineer-verdict",
+          "reviewer": "quality",
+          "candidate": "ad25b5c7b3e6365672a8b8753fc52ef6a255f991c46c2938ce216ed0180d0fbd",
+          "baseline": {
+            "source": "46097cf3fc168c938914b0b6f680d561580fd32492d45a6c3b961feb47c73e17",
+            "suite": "435408ee481758244b6537646dd9466165a3a89d9b7aabbb49bd738a73b6c346",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_check_verdict.VerdictExamples.test_empty",
+              "test_check_verdict.VerdictExamples.test_failed_check",
+              "test_check_verdict.VerdictExamples.test_missing_check",
+              "test_check_verdict.VerdictExamples.test_priority"
+            ],
+            "ran": 4,
+            "failures": 3,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "ad25b5c7b3e6365672a8b8753fc52ef6a255f991c46c2938ce216ed0180d0fbd",
+            "suite": "435408ee481758244b6537646dd9466165a3a89d9b7aabbb49bd738a73b6c346",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_check_verdict.VerdictExamples.test_empty",
+              "test_check_verdict.VerdictExamples.test_failed_check",
+              "test_check_verdict.VerdictExamples.test_missing_check",
+              "test_check_verdict.VerdictExamples.test_priority"
+            ],
+            "ran": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "ad25b5c7b3e6365672a8b8753fc52ef6a255f991c46c2938ce216ed0180d0fbd",
+            "suite": "5287eb79e8df4bfb3281f8b5372762f8445ac80f1c425cb67d0ff70db10ee813",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_check_verdict.SummaryChecks.test_all_pairs",
+              "test_check_verdict.SummaryChecks.test_invalid_containers",
+              "test_check_verdict.SummaryChecks.test_invalid_labels_despite_other_errors",
+              "test_check_verdict.SummaryChecks.test_no_mutation"
+            ],
+            "ran": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "46097cf3fc168c938914b0b6f680d561580fd32492d45a6c3b961feb47c73e17",
+            "suite": "5287eb79e8df4bfb3281f8b5372762f8445ac80f1c425cb67d0ff70db10ee813",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_check_verdict.SummaryChecks.test_all_pairs",
+              "test_check_verdict.SummaryChecks.test_invalid_containers",
+              "test_check_verdict.SummaryChecks.test_invalid_labels_despite_other_errors",
+              "test_check_verdict.SummaryChecks.test_no_mutation"
+            ],
+            "ran": 4,
+            "failures": 51,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-verdict"
+      ],
+      "ticket": "231c0d75fb929cd7344dd39414825854",
+      "until": null,
+      "builder": "engineer-verdict",
+      "proposal": {
+        "ticket": "231c0d75fb929cd7344dd39414825854",
+        "files": {
+          "check_verdict.py": "\"\"\"Review dashboard headline.\"\"\"\n\n\n_PRIORITY = {\n    \"ERROR\": 0,\n    \"TIMEOUT\": 1,\n    \"FAIL\": 2,\n    \"BLOCKED\": 3,\n    \"NOT_TESTED\": 4,\n    \"SKIPPED\": 5,\n    \"PASS\": 6,\n}\n\n\ndef summarise(statuses):\n    \"\"\"Return the highest-priority report, or NOT_TESTED for no reports.\"\"\"\n    if type(statuses) is not list and type(statuses) is not tuple:\n        raise ValueError(\"Expected a list or tuple of statuses\")\n\n    for status in statuses:\n        if type(status) is not str or status not in _PRIORITY:\n            raise ValueError(\"Invalid check status\")\n\n    return min(statuses, key=_PRIORITY.__getitem__, default=\"NOT_TESTED\")\n"
+        }
+      },
+      "checks": 1,
+      "check_token": "b40464059a8446c2af47556c2c0bde7b"
+    },
+    "identity": {
+      "state": "VERIFIED",
+      "attempt": 1,
+      "history": [
+        {
+          "ticket": "68f992ad886513d6c8d529c8ffe7cf83",
+          "builder": "engineer-identity",
+          "reviewer": "quality",
+          "candidate": "c5b66c519a611bf795770e243230ce099d665597fee7eedda7a3274550468dcc",
+          "baseline": {
+            "source": "bb54f65b4f4370c61b6db7340e1b31e7e30afe7ae0676580cee4e616f2a4c6a0",
+            "suite": "24eb75dec2c72d2513cf5a86c45a7a563903cb0287dc6670c5ee60e45fbe5e50",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_patch_identity.MatchingExamples.test_cover_letter",
+              "test_patch_identity.MatchingExamples.test_different_total",
+              "test_patch_identity.MatchingExamples.test_same_record",
+              "test_patch_identity.MatchingExamples.test_wrong_position"
+            ],
+            "ran": 4,
+            "failures": 3,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "c5b66c519a611bf795770e243230ce099d665597fee7eedda7a3274550468dcc",
+            "suite": "24eb75dec2c72d2513cf5a86c45a7a563903cb0287dc6670c5ee60e45fbe5e50",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_patch_identity.MatchingExamples.test_cover_letter",
+              "test_patch_identity.MatchingExamples.test_different_total",
+              "test_patch_identity.MatchingExamples.test_same_record",
+              "test_patch_identity.MatchingExamples.test_wrong_position"
+            ],
+            "ran": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "c5b66c519a611bf795770e243230ce099d665597fee7eedda7a3274550468dcc",
+            "suite": "7cb6dcdb15b289b72a153ef7e0ef8a7a10c7e4a6bb597e60c2240ecfae339cfd",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_patch_identity.ProviderIdentityChecks.test_bad_message_ids",
+              "test_patch_identity.ProviderIdentityChecks.test_invalid_position_and_types",
+              "test_patch_identity.ProviderIdentityChecks.test_valid_and_cross_revision",
+              "test_patch_identity.ProviderIdentityChecks.test_wrong_shape"
+            ],
+            "ran": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "bb54f65b4f4370c61b6db7340e1b31e7e30afe7ae0676580cee4e616f2a4c6a0",
+            "suite": "7cb6dcdb15b289b72a153ef7e0ef8a7a10c7e4a6bb597e60c2240ecfae339cfd",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_patch_identity.ProviderIdentityChecks.test_bad_message_ids",
+              "test_patch_identity.ProviderIdentityChecks.test_invalid_position_and_types",
+              "test_patch_identity.ProviderIdentityChecks.test_valid_and_cross_revision",
+              "test_patch_identity.ProviderIdentityChecks.test_wrong_shape"
+            ],
+            "ran": 4,
+            "failures": 30,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-identity"
+      ],
+      "ticket": "68f992ad886513d6c8d529c8ffe7cf83",
+      "until": null,
+      "builder": "engineer-identity",
+      "proposal": {
+        "ticket": "68f992ad886513d6c8d529c8ffe7cf83",
+        "files": {
+          "patch_identity.py": "\"\"\"Compare a provider record with the request.\"\"\"\n\n\ndef _valid_identity(record):\n    if type(record) is not tuple or len(record) != 4:\n        return False\n\n    message_id, revision, position, total = record\n    if type(message_id) is not str:\n        return False\n    local, _, domain = message_id.partition(\"@\")\n    if not local or not domain or \"@\" in domain:\n        return False\n    if any(char.isspace() or char in \"<>\" for char in message_id):\n        return False\n\n    return (\n        type(revision) is int\n        and type(position) is int\n        and type(total) is int\n        and revision > 0\n        and 1 <= position <= total\n    )\n\n\ndef same_patch(requested, reported):\n    \"\"\"Match all four fields exactly, rejecting either malformed identity.\"\"\"\n    return _valid_identity(requested) and _valid_identity(reported) and requested == reported\n"
+        }
+      },
+      "checks": 1,
+      "check_token": "2180c89527ed1e6c0a13b7f5bf9c594a"
+    },
+    "latest": {
+      "state": "VERIFIED",
+      "attempt": 1,
+      "history": [
+        {
+          "ticket": "2f6f6cbec0ea55eba56e4c04a0f22bb5",
+          "builder": "engineer-latest",
+          "reviewer": "quality",
+          "candidate": "c696d1d7676df15359e6783e046108dd7c5b1eeb5e55350317595594adc084ee",
+          "baseline": {
+            "source": "7d4bf350ac8615e5ef745b12ed3cc95c65f12af39ffec0f8e80d8bc382ebd8c4",
+            "suite": "0507bb4f7eec81d6a5fb06e86fe4f491c0dd68f3beec1ccea0797a0508c6c742",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_job_status.EventExamples.test_conflict",
+              "test_job_status.EventExamples.test_duplicate",
+              "test_job_status.EventExamples.test_late_update",
+              "test_job_status.EventExamples.test_other_jobs"
+            ],
+            "ran": 4,
+            "failures": 2,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "c696d1d7676df15359e6783e046108dd7c5b1eeb5e55350317595594adc084ee",
+            "suite": "0507bb4f7eec81d6a5fb06e86fe4f491c0dd68f3beec1ccea0797a0508c6c742",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_job_status.EventExamples.test_conflict",
+              "test_job_status.EventExamples.test_duplicate",
+              "test_job_status.EventExamples.test_late_update",
+              "test_job_status.EventExamples.test_other_jobs"
+            ],
+            "ran": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "c696d1d7676df15359e6783e046108dd7c5b1eeb5e55350317595594adc084ee",
+            "suite": "f7066e60000260cbd634917097920f5be3f06001db529ea67b22157029a47717",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_job_status.ReconciliationChecks.test_all_arrival_orders",
+              "test_job_status.ReconciliationChecks.test_all_valid_statuses",
+              "test_job_status.ReconciliationChecks.test_invalid_inputs",
+              "test_job_status.ReconciliationChecks.test_old_conflict",
+              "test_job_status.ReconciliationChecks.test_unrelated_conflict_and_no_mutation"
+            ],
+            "ran": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "7d4bf350ac8615e5ef745b12ed3cc95c65f12af39ffec0f8e80d8bc382ebd8c4",
+            "suite": "f7066e60000260cbd634917097920f5be3f06001db529ea67b22157029a47717",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_job_status.ReconciliationChecks.test_all_arrival_orders",
+              "test_job_status.ReconciliationChecks.test_all_valid_statuses",
+              "test_job_status.ReconciliationChecks.test_invalid_inputs",
+              "test_job_status.ReconciliationChecks.test_old_conflict",
+              "test_job_status.ReconciliationChecks.test_unrelated_conflict_and_no_mutation"
+            ],
+            "ran": 5,
+            "failures": 16,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-latest"
+      ],
+      "ticket": "2f6f6cbec0ea55eba56e4c04a0f22bb5",
+      "until": null,
+      "builder": "engineer-latest",
+      "proposal": {
+        "ticket": "2f6f6cbec0ea55eba56e4c04a0f22bb5",
+        "files": {
+          "job_status.py": "\"\"\"Latest job state as shown in the review queue.\"\"\"\n\n\n_STATUSES = frozenset({\n    \"QUEUED\", \"RUNNING\", \"PASS\", \"FAIL\", \"ERROR\", \"TIMEOUT\",\n    \"BLOCKED\", \"SKIPPED\", \"NOT_TESTED\",\n})\n\n\ndef _valid_id(value):\n    return type(value) is str and bool(value) and not any(c.isspace() for c in value)\n\n\ndef latest_status(job_id, events):\n    \"\"\"Return the highest-sequence status for job_id, or None if absent.\n\n    Validate all events and reject conflicts at any sequence for this job.\n    \"\"\"\n    if not _valid_id(job_id):\n        raise ValueError(\"Invalid job ID\")\n    if type(events) is not list and type(events) is not tuple:\n        raise ValueError(\"Expected a list or tuple of events\")\n\n    by_sequence = {}\n    for event in events:\n        if type(event) is not tuple or len(event) != 3:\n            raise ValueError(\"Expected a three-field event tuple\")\n        source, sequence, status = event\n        if not _valid_id(source):\n            raise ValueError(\"Invalid event job ID\")\n        if type(sequence) is not int or sequence < 0:\n            raise ValueError(\"Invalid sequence number\")\n        if type(status) is not str or status not in _STATUSES:\n            raise ValueError(\"Invalid status\")\n\n        if source != job_id:\n            continue\n        if sequence in by_sequence and by_sequence[sequence] != status:\n            raise ValueError(\"Conflicting statuses for the same sequence\")\n        by_sequence[sequence] = status\n\n    return by_sequence[max(by_sequence)] if by_sequence else None\n"
+        }
+      },
+      "checks": 1,
+      "check_token": "5b553d032f08f9f1d2da298f67aa2232"
+    }
+  },
+  "cap": 4,
+  "attempt_limit": 3,
+  "joins": 1,
+  "events": [
+    {
+      "at": 1798270326.6876357,
+      "action": "CREATED",
+      "plan": "4a1bd1ca52d41472f40b834e41bae6257968cea76d5f25a0ed5723fcb985a19f"
+    },
+    {
+      "at": 1798270326.883507,
+      "action": "CLAIM",
+      "task": "rate",
+      "builder": "engineer-rate",
+      "attempt": 1
+    },
+    {
+      "at": 1798270326.8938644,
+      "action": "CLAIM",
+      "task": "verdict",
+      "builder": "engineer-verdict",
+      "attempt": 1
+    },
+    {
+      "at": 1798270326.9029803,
+      "action": "CLAIM",
+      "task": "identity",
+      "builder": "engineer-identity",
+      "attempt": 1
+    },
+    {
+      "at": 1798270326.909647,
+      "action": "CLAIM",
+      "task": "latest",
+      "builder": "engineer-latest",
+      "attempt": 1
+    },
+    {
+      "at": 1798270413.4892821,
+      "action": "SUBMIT",
+      "task": "rate",
+      "candidate": "fd07e0c569b907661ff0878f6cf5d3ed0e3dae98cd031d64adfd4512bb05b69c"
+    },
+    {
+      "at": 1798270413.6067033,
+      "action": "SUBMIT",
+      "task": "verdict",
+      "candidate": "ad25b5c7b3e6365672a8b8753fc52ef6a255f991c46c2938ce216ed0180d0fbd"
+    },
+    {
+      "at": 1798270413.6937582,
+      "action": "CHECK",
+      "task": "rate",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798270414.1132185,
+      "action": "CHECKED",
+      "task": "rate",
+      "status": "PASS"
+    },
+    {
+      "at": 1798270414.123952,
+      "action": "CHECK",
+      "task": "verdict",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798270414.492567,
+      "action": "CHECKED",
+      "task": "verdict",
+      "status": "PASS"
+    },
+    {
+      "at": 1798270473.0992286,
+      "action": "SUBMIT",
+      "task": "identity",
+      "candidate": "c5b66c519a611bf795770e243230ce099d665597fee7eedda7a3274550468dcc"
+    },
+    {
+      "at": 1798270473.3091147,
+      "action": "SUBMIT",
+      "task": "latest",
+      "candidate": "c696d1d7676df15359e6783e046108dd7c5b1eeb5e55350317595594adc084ee"
+    },
+    {
+      "at": 1798270478.333174,
+      "action": "CHECK",
+      "task": "identity",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798270478.6062336,
+      "action": "CHECKED",
+      "task": "identity",
+      "status": "PASS"
+    },
+    {
+      "at": 1798270478.622044,
+      "action": "CHECK",
+      "task": "latest",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798270478.9486697,
+      "action": "CHECKED",
+      "task": "latest",
+      "status": "PASS"
+    },
+    {
+      "at": 1798270479.1372583,
+      "action": "JOIN",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798270481.783665,
+      "action": "JOINED",
+      "status": "PASS",
+      "candidate": "d5d3e0be17992bf909d9dfeb8e2fbce14100dff3b5d01926bd42c9ce7221aa0d"
+    }
+  ],
+  "join_token": "45593ce54eb01a0d839dd5280dc61913",
+  "join_until": 1798271379.1372583,
+  "integration": {
+    "candidate": "d5d3e0be17992bf909d9dfeb8e2fbce14100dff3b5d01926bd42c9ce7221aa0d",
+    "suites": {
+      "rate/public": {
+        "source": "d5d3e0be17992bf909d9dfeb8e2fbce14100dff3b5d01926bd42c9ce7221aa0d",
+        "suite": "ae2733cd68568a95706e7c0de49fbeaef8dfe1dc1f617b33c07e5120e9cc5ff2",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_build_rate.BuildExamples.test_all_attempts_successful",
+          "test_build_rate.BuildExamples.test_fractional_percentage",
+          "test_build_rate.BuildExamples.test_more_passes_than_attempts",
+          "test_build_rate.BuildExamples.test_no_attempts"
+        ],
+        "ran": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_build_rate.BuildExamples.test_all_attempts_successful",
+          "test_build_rate.BuildExamples.test_fractional_percentage",
+          "test_build_rate.BuildExamples.test_more_passes_than_attempts",
+          "test_build_rate.BuildExamples.test_no_attempts"
+        ]
+      },
+      "rate/private": {
+        "source": "d5d3e0be17992bf909d9dfeb8e2fbce14100dff3b5d01926bd42c9ce7221aa0d",
+        "suite": "306b99548ae210c826b74cf149d5d994cde0d9422dcc49f21b8c38083effe696",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_build_rate.SuccessRatioChecks.test_bad_ranges",
+          "test_build_rate.SuccessRatioChecks.test_bad_types",
+          "test_build_rate.SuccessRatioChecks.test_floor_interval",
+          "test_build_rate.SuccessRatioChecks.test_large_close_to_complete"
+        ],
+        "ran": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_build_rate.SuccessRatioChecks.test_bad_ranges",
+          "test_build_rate.SuccessRatioChecks.test_bad_types",
+          "test_build_rate.SuccessRatioChecks.test_floor_interval",
+          "test_build_rate.SuccessRatioChecks.test_large_close_to_complete"
+        ]
+      },
+      "verdict/public": {
+        "source": "d5d3e0be17992bf909d9dfeb8e2fbce14100dff3b5d01926bd42c9ce7221aa0d",
+        "suite": "435408ee481758244b6537646dd9466165a3a89d9b7aabbb49bd738a73b6c346",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_check_verdict.VerdictExamples.test_empty",
+          "test_check_verdict.VerdictExamples.test_failed_check",
+          "test_check_verdict.VerdictExamples.test_missing_check",
+          "test_check_verdict.VerdictExamples.test_priority"
+        ],
+        "ran": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_check_verdict.VerdictExamples.test_empty",
+          "test_check_verdict.VerdictExamples.test_failed_check",
+          "test_check_verdict.VerdictExamples.test_missing_check",
+          "test_check_verdict.VerdictExamples.test_priority"
+        ]
+      },
+      "verdict/private": {
+        "source": "d5d3e0be17992bf909d9dfeb8e2fbce14100dff3b5d01926bd42c9ce7221aa0d",
+        "suite": "5287eb79e8df4bfb3281f8b5372762f8445ac80f1c425cb67d0ff70db10ee813",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_check_verdict.SummaryChecks.test_all_pairs",
+          "test_check_verdict.SummaryChecks.test_invalid_containers",
+          "test_check_verdict.SummaryChecks.test_invalid_labels_despite_other_errors",
+          "test_check_verdict.SummaryChecks.test_no_mutation"
+        ],
+        "ran": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_check_verdict.SummaryChecks.test_all_pairs",
+          "test_check_verdict.SummaryChecks.test_invalid_containers",
+          "test_check_verdict.SummaryChecks.test_invalid_labels_despite_other_errors",
+          "test_check_verdict.SummaryChecks.test_no_mutation"
+        ]
+      },
+      "identity/public": {
+        "source": "d5d3e0be17992bf909d9dfeb8e2fbce14100dff3b5d01926bd42c9ce7221aa0d",
+        "suite": "24eb75dec2c72d2513cf5a86c45a7a563903cb0287dc6670c5ee60e45fbe5e50",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_patch_identity.MatchingExamples.test_cover_letter",
+          "test_patch_identity.MatchingExamples.test_different_total",
+          "test_patch_identity.MatchingExamples.test_same_record",
+          "test_patch_identity.MatchingExamples.test_wrong_position"
+        ],
+        "ran": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_patch_identity.MatchingExamples.test_cover_letter",
+          "test_patch_identity.MatchingExamples.test_different_total",
+          "test_patch_identity.MatchingExamples.test_same_record",
+          "test_patch_identity.MatchingExamples.test_wrong_position"
+        ]
+      },
+      "identity/private": {
+        "source": "d5d3e0be17992bf909d9dfeb8e2fbce14100dff3b5d01926bd42c9ce7221aa0d",
+        "suite": "7cb6dcdb15b289b72a153ef7e0ef8a7a10c7e4a6bb597e60c2240ecfae339cfd",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_patch_identity.ProviderIdentityChecks.test_bad_message_ids",
+          "test_patch_identity.ProviderIdentityChecks.test_invalid_position_and_types",
+          "test_patch_identity.ProviderIdentityChecks.test_valid_and_cross_revision",
+          "test_patch_identity.ProviderIdentityChecks.test_wrong_shape"
+        ],
+        "ran": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_patch_identity.ProviderIdentityChecks.test_bad_message_ids",
+          "test_patch_identity.ProviderIdentityChecks.test_invalid_position_and_types",
+          "test_patch_identity.ProviderIdentityChecks.test_valid_and_cross_revision",
+          "test_patch_identity.ProviderIdentityChecks.test_wrong_shape"
+        ]
+      },
+      "latest/public": {
+        "source": "d5d3e0be17992bf909d9dfeb8e2fbce14100dff3b5d01926bd42c9ce7221aa0d",
+        "suite": "0507bb4f7eec81d6a5fb06e86fe4f491c0dd68f3beec1ccea0797a0508c6c742",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_job_status.EventExamples.test_conflict",
+          "test_job_status.EventExamples.test_duplicate",
+          "test_job_status.EventExamples.test_late_update",
+          "test_job_status.EventExamples.test_other_jobs"
+        ],
+        "ran": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_job_status.EventExamples.test_conflict",
+          "test_job_status.EventExamples.test_duplicate",
+          "test_job_status.EventExamples.test_late_update",
+          "test_job_status.EventExamples.test_other_jobs"
+        ]
+      },
+      "latest/private": {
+        "source": "d5d3e0be17992bf909d9dfeb8e2fbce14100dff3b5d01926bd42c9ce7221aa0d",
+        "suite": "f7066e60000260cbd634917097920f5be3f06001db529ea67b22157029a47717",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_job_status.ReconciliationChecks.test_all_arrival_orders",
+          "test_job_status.ReconciliationChecks.test_all_valid_statuses",
+          "test_job_status.ReconciliationChecks.test_invalid_inputs",
+          "test_job_status.ReconciliationChecks.test_old_conflict",
+          "test_job_status.ReconciliationChecks.test_unrelated_conflict_and_no_mutation"
+        ],
+        "ran": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_job_status.ReconciliationChecks.test_all_arrival_orders",
+          "test_job_status.ReconciliationChecks.test_all_valid_statuses",
+          "test_job_status.ReconciliationChecks.test_invalid_inputs",
+          "test_job_status.ReconciliationChecks.test_old_conflict",
+          "test_job_status.ReconciliationChecks.test_unrelated_conflict_and_no_mutation"
+        ]
+      },
+      "integrated": {
+        "source": "d5d3e0be17992bf909d9dfeb8e2fbce14100dff3b5d01926bd42c9ce7221aa0d",
+        "suite": "25d5546d01eca544a45ce6200e3318c0887d3d7a557dab33b9814038aa05af8d",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_integrated.ReviewDashboard.test_late_report_cannot_overwrite_timeout",
+          "test_integrated.ReviewDashboard.test_wrong_series_length_blocks_clean_builds",
+          "test_integrated.ReviewDashboard.test_zero_builds_remain_unverified"
+        ],
+        "ran": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_integrated.ReviewDashboard.test_late_report_cannot_overwrite_timeout",
+          "test_integrated.ReviewDashboard.test_wrong_series_length_blocks_clean_builds",
+          "test_integrated.ReviewDashboard.test_zero_builds_remain_unverified"
+        ]
+      }
+    },
+    "status": "PASS",
+    "reviewer": "quality"
+  }
+}

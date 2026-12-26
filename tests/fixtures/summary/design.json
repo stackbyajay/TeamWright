@@ -1,0 +1,48 @@
+{
+  "goal": "Summarise passing checks against a minimum target.",
+  "outcome": "Count successful builds, check the expected count and report the verdict.",
+  "inputs": [
+    "text",
+    "target"
+  ],
+  "constraints": [
+    "Use only the Python standard library."
+  ],
+  "contracts": [
+    {
+      "module": "build_report",
+      "reads": [
+        "counts",
+        "minimum"
+      ],
+      "produces": "report",
+      "check": "The target is inclusive and blank logs are supported.",
+      "risk": "elevated"
+    },
+    {
+      "module": "build_target",
+      "reads": [
+        "target"
+      ],
+      "produces": "minimum",
+      "check": "Reject negative targets and non-integer values.",
+      "risk": "elevated"
+    },
+    {
+      "module": "build_log",
+      "reads": [
+        "text"
+      ],
+      "produces": "counts",
+      "check": "Ignore blank lines and count only passing builds.",
+      "risk": "elevated"
+    }
+  ],
+  "questions": {},
+  "limits": {
+    "workers": 4,
+    "tokens_per_call": 1024,
+    "total_output_tokens": 3072,
+    "seconds_per_call": 600
+  }
+}

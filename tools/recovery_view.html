@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>AURA 0.3.9 · Worker recovery study</title>
+<style>
+:root{--ink:#142e41;--sub:#4c6474;--line:#cfdee3;--paper:#fff;--teal:#066d60;--red:#a73628;--blue:#2861aa;--wash:#edf4fa}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f4f7f8;font:15px/1.5 system-ui,Arial,"DejaVu Sans",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:break-word;word-break:break-word}
+main,.bar{max-width:1170px;padding:0 32px;margin:auto}
+header{background:#112c3b;color:#d5e5eb}
+.bar,.spread{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}
+.bar{min-height:54px;font-size:14px}
+.brand{letter-spacing:3px;color:white;font-size:17px;margin-right:13px}
+.brand i{display:inline-block;width:12px;height:15px;margin-right:11px;border-left:4px solid #72d5ba;border-right:4px solid #72d5ba;transform:skew(-20deg)}
+.bar a{color:#cdf7ec;text-decoration:none;padding:9px 0}
+.bar a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.22;letter-spacing:-.5px}
+h1{font-size:36px;margin:24px 0 7px;letter-spacing:-1px}
+h2{font-size:23px}
+h3{font-size:18px}
+.lead{font-size:17px;color:#354f60}
+small,.note,footer{font-size:14px;color:var(--sub)}
+.note{margin-top:6px}
+button,summary{font:inherit;color:inherit;cursor:pointer}
+button{text-align:left;display:block;width:100%;background:white;border:1px solid var(--line);border-radius:8px}
+button:hover,summary:hover{background:#f4f9fc}
+:focus{outline:3px solid #bb6415;outline-offset:2px}
+:focus:not(:focus-visible){outline:none}
+.runs,.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:15px}
+.runs{margin:20px 0 17px}
+.choice{padding:13px 17px 14px}
+.choice[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.choice .run{font-size:15px;font-weight:bold}
+.choice .run:before{content:"";margin-right:9px;display:inline-block;vertical-align:-1px;width:11px;height:11px;border-radius:50%;border:2px solid #99afbc}
+.choice[aria-pressed=true] .run:before{border-color:var(--blue);background:var(--blue);box-shadow:inset 0 0 0 2px white}
+.choice strong{display:block;font-size:23px;color:var(--teal);margin:5px 0 1px;letter-spacing:-.4px}
+#negative strong,.bad{color:var(--red)}
+.good{color:var(--teal)}
+.panel,details{border:1px solid var(--line);border-radius:10px;background:white}
+.panel{padding:20px}
+.legend{display:flex;flex-wrap:wrap;margin:11px 0 4px;font-size:13px;color:var(--sub)}
+.legend>span{margin:2px 18px 2px 0}
+.key{display:inline-block;vertical-align:-1px;width:14px;height:12px;border-radius:2px;margin-right:6px}
+.assigned{background:var(--blue)}
+.lease{background:repeating-linear-gradient(120deg,#f8e7c3 0,#f8e7c3 5px,#f3d79c 5px,#f3d79c 8px);color:#704900}
+.waiting{background:#d9e3ea;color:#3c5566}
+.passed{background:#078270}
+.failed{background:var(--red)}
+.kill{display:inline-block;background:var(--red);color:white;width:16px;height:16px;line-height:15px;font-size:16px;font-weight:bold;text-align:center;border-radius:50%;margin-right:5px}
+.lane,.axis{padding:0 12px;border-radius:6px}
+.lane{border-color:transparent;margin-bottom:2px}
+.lane[aria-pressed=true]{background:var(--wash);border-color:#acc8de}
+.grid{display:grid;grid-template-columns:165px 1fr 115px;grid-gap:15px;align-items:center}
+.grid>*{min-width:0}
+.axis{font-size:12px;color:var(--sub);margin:9px 1px 2px}
+.axis>span:last-child,.finish{text-align:right}
+.name{font-size:14px;font-weight:650}
+.name b{display:inline-block;min-width:26px;color:var(--blue)}
+.track,#ticks{position:relative;display:block}
+.track{height:49px}
+#ticks{height:19px}
+.gridline,.tick,.part,.marker{position:absolute;display:block}
+.tick{transform:translateX(-50%);white-space:nowrap}
+.tick:first-child{transform:none}
+.tick:last-child{transform:translateX(-100%)}
+.gridline{top:0;height:100%;border-left:1px solid #dae5eb}
+.track:before{content:"";position:absolute;top:50%;left:0;right:0;border-top:1px solid var(--line)}
+.part{top:14px;height:22px;overflow:hidden;white-space:nowrap;text-align:center;line-height:22px;border-radius:2px;font-size:12px;font-weight:bold}
+.marker{top:16px;transform:translateX(-50%);z-index:1;box-shadow:0 0 0 2px white}
+.finish{color:var(--sub);font-size:12px}
+.finish strong{display:block;font-size:14px;color:var(--ink)}
+#inspect{background:var(--wash);border-radius:7px;padding:16px;margin-top:12px}
+#owner{font-size:13px;color:var(--sub)}
+.facts{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;font-size:14px}
+.facts b{display:block;margin-bottom:2px}
+.result{border-top:1px solid var(--line);margin-top:15px;padding-top:13px;font-size:14px}
+#verdict{margin-right:9px}
+#evidence{padding-top:24px}
+details{margin-top:10px}
+summary{padding:13px 17px;font-weight:650;border-radius:9px}
+.inside{padding:0 17px 16px}
+.inside p+p{margin-top:9px}
+table{border-collapse:collapse;font-size:14px;width:100%;text-align:left;margin-top:10px}
+td,th{padding:8px 11px;border-bottom:1px solid var(--line)}
+thead{background:#edf3f5}
+code{font:13px/1.5 "DejaVu Sans Mono",Consolas,monospace;word-break:break-all}
+footer{margin:22px 0 32px}
+@media(max-width:850px){
+ main,.bar{padding:0 20px}
+ .panel{padding:15px}
+ .grid{grid-template-columns:138px 1fr 85px;grid-gap:12px}
+ .tick:nth-child(even){display:none}
+ .choice .spread{display:block}
+ .choice small{display:block;margin-top:4px}
+ #owner{width:100%;margin-top:3px}
+}
+@media(max-width:700px){
+ h1{font-size:29px;margin-top:19px}
+ h2{font-size:21px}
+ .lead{font-size:16px}
+ .runs,.facts{grid-template-columns:1fr;grid-gap:9px}
+ .choice{padding:10px 13px;font-size:14px}
+ .choice .spread{display:flex}
+ .choice small{font-size:13px;margin:0}
+ .choice strong{font-size:20px;margin:3px 0}
+ .grid{display:block}
+ .axis{padding:0 9px}
+ .axis>span:not(#ticks){display:none}
+ .lane{padding:6px 9px}
+ .name{display:inline-block}
+ .name b{min-width:20px}
+ .finish{float:right;margin-top:-55px;font-size:12px}
+ .finish strong{display:inline;font-size:13px;margin-right:6px}
+ .track{height:34px}
+ .part{top:7px;height:20px;line-height:20px}
+ .marker{top:9px}
+ #inspect{padding:13px}
+ .facts b{display:inline;margin-right:7px}
+ table,tbody,tr,td{display:block}
+ thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+ tbody tr{border-top:1px solid var(--line);padding:9px 0}
+ td{padding:1px 0;border:0}
+ td:first-child,td:nth-child(2){display:inline-block;margin-right:10px;color:var(--sub);font-size:13px}
+ td:nth-child(3){font-weight:bold}
+ #checks td:nth-child(2){display:block;color:var(--ink)}
+}
+@media(max-width:450px){
+ main,.bar{padding:0 13px}
+ .bar{font-size:13px;min-height:48px}
+ .panel{padding:12px}
+ .legend>span{margin-right:11px}
+ .choice small{font-size:12px}
+ #clock{font-size:12px;margin-top:4px}
+ .finish span{display:none}
+ .finish strong{margin-right:0}
+ .name{font-size:13px}
+ .part{font-size:11px}
+ .inside{padding:0 13px 13px}
+}
+@media print{body{background:white}.bar a{display:none}#inspect,.runs,.panel,tr{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div><b class="brand"><i></i>AURA</b>0.3.9</div><a href="#evidence">Study records ↓</a></div></header>
+<main>
+<h1>Recovery after a worker stops</h1>
+<p class="lead">Both runs stopped A’s worker with SIGKILL. C finished once, B waited for verification and the queue rejected A’s late result.</p>
+<p class="note">Controlled local processes · Known outputs · Two slots · One independent verifier · No live model calls</p>
+<noscript>Enable JavaScript to inspect the saved events. The positive run reached owner review. The negative control stayed blocked.</noscript>
+<div class="runs" role="group" aria-label="Choose a run">
+<button class="choice" id="positive" aria-controls="timeline evidence" aria-pressed="true">
+<span class="spread"><span class="run">Positive run</span><small id="positive-count"></small></span>
+<strong>Ready for review</strong>All combined checks passed. The owner still decides on release.
+</button>
+<button class="choice" id="negative" aria-controls="timeline evidence" aria-pressed="false">
+<span class="spread"><span class="run">Negative control</span><small id="negative-count"></small></span>
+<strong>Blocked</strong>C counted skipped checks as a success. The queue blocked export.
+</button>
+</div>
+<section class="panel" id="timeline" aria-labelledby="heading">
+<div class="spread"><h2 id="heading"></h2><small id="clock"></small></div>
+<p class="note">Select a row to inspect the handoff. Times start when the coordinator presented the plan.</p>
+<div class="legend">
+<span><i class="key assigned"></i>Assigned</span><span><b class="kill">×</b>Worker killed</span>
+<span><i class="key lease"></i>Lease still active</span><span><i class="key waiting"></i>Waiting for A</span>
+<span><i class="key passed"></i>Checks passed</span><span><i class="key failed"></i>Checks failed</span>
+</div>
+<div class="grid axis"><span>Assignment</span><span id="ticks"></span><span>Finish</span></div>
+<div id="lanes" role="group" aria-label="Inspect an assignment or integration"></div>
+<div id="inspect" aria-live="polite" aria-atomic="true">
+<div class="spread"><h3 id="focus"></h3><span id="owner"></span></div>
+<div class="facts" id="facts"></div>
+</div>
+<div class="result"><strong id="verdict"></strong><span id="outcome"></span></div>
+</section>
+<section id="evidence">
+<h2>Study records</h2>
+<p id="identifier" class="note"></p>
+<details id="history"><summary id="event-title">Event history</summary>
+<div class="inside">
+<p class="note">The queue and the process each recorded the same integration. A1 and A2 denote the first and second attempts. Tickets show their first ten characters. Times are in UTC.</p>
+<table><thead><tr><th>UTC</th><th>Elapsed</th><th>Event</th><th>Source</th><th>Details</th></tr></thead><tbody id="events"></tbody></table>
+</div></details>
+<details id="suites"><summary>Combined test results</summary>
+<div class="inside">
+<p id="explanation"></p>
+<table><thead><tr><th>Suite</th><th>Test</th><th>Result</th></tr></thead><tbody id="checks"></tbody></table>
+<p class="note">Combined candidate SHA-256</p><code id="candidate"></code>
+</div></details>
+<details id="scope"><summary>Simulated approval, roles and limits</summary>
+<div class="inside">
+<p>This teaching fixture uses simulated approvals. Each disposable mission separately replayed a simulated “yes” before the queue existed. That reply exercised the consent check. It grants no authority to start another assignment.</p>
+<p>The brief required a build log summary that would never report success when all checks were skipped. The original estimate was 20–40 minutes. For this exercise, workers used fixed files and A’s first lease was shortened to eight seconds after pickup. Blue spans run from assignment to the start of verification or worker termination. The observed durations do not estimate engineering effort.</p>
+<p>The coordinator oversaw programme management, the engineering lead and the verification lead. The three engineering roles reported to the engineering lead. The separate quality role checked every submitted file and the combined result. Role counts do not indicate distinct people.</p>
+<p>These records demonstrate local queue recovery with controlled workers. They do not measure model quality or establish recovery across hosts. An independent checker verified both saved records before this report was built. Report generation runs no candidate code and cannot authenticate a rewritten history.</p>
+<p class="note">Teaching fixture scope SHA-256</p><code id="scope-hash"></code>
+</div></details>
+</section>
+<footer>AURA 0.3.9 · Offline orchestration study · No automatic approval or deployment</footer>
+</main>
+<script type="application/json" id="data">@@EVIDENCE@@</script>
+<script>
+'use strict';
+const study=JSON.parse(document.getElementById('data').textContent);
+const by=id=>document.getElementById(id);
+const put=(id,value)=>{by(id).textContent=value};
+const sec=value=>value.toFixed(3)+' s';
+const percent=value=>100*value+'%';
+const names={a:'Parse log',b:'Assess status',c:'Format report',join:'Integration'};
+const titles={positive:'Positive run',negative:'Negative control'};
+const labels={assigned:'Assigned',lease:'Lease still active',waiting:'Waiting for verified A',passed:'Checks passed',failed:'Checks failed'};
+let selected='a',run;
+function add(parent,tag,text,style){
+ const node=document.createElement(tag);
+ node.textContent=text;
+ if(style)node.className=style;
+ parent.appendChild(node);
+ return node;
+}
+function inspect(key){
+ selected=key;
+ for(const k of Object.keys(names))by('lane-'+k).setAttribute('aria-pressed',String(key===k));
+ const work=run.work[key];
+ put('focus',work?key.toUpperCase()+' · '+work.files[0]:'Integration · '+run.integration);
+ put('owner',work?'Owner '+work.builder+' · Reviewer '+work.reviewer:'Reviewer '+run.reviewer);
+ put('facts','');
+ function fact(title,description){
+  const item=add(by('facts'),'div','');
+  add(item,'b',title);
+  add(item,'span',description);
+ }
+ if(key==='a'){
+  fact('Killed at '+sec(run.killed),'A’s first worker had already picked up its ticket. A second pickup was refused.');
+  fact('Restarted at '+sec(run.restarted),'The coordinator recovered the saved queue and waited until the lease expired at '+sec(run.expired)+'.');
+  fact('Stale ticket rejected at '+sec(run.stale),'Only the replacement passed verification, at '+sec(run.verified)+'. It used the last of two attempts.');
+ }else if(key==='b'){
+  fact('Waiting for A','B needed the parser to pass verification. An early claim was refused.');
+  fact('A passed at '+sec(run.verified),'The queue assigned B at '+sec(run.released)+', '+((run.released-run.verified)*1000).toFixed(1)+' ms later.');
+  fact('B passed at '+sec(run.lanes.b[2].end),'The independent reviewer accepted B on its first attempt.');
+ }else if(key==='c'){
+  fact('Independent assignment','C had no prerequisites. It took the second slot at '+sec(run.lanes.c[0].begin)+'.');
+  fact('C passed at '+sec(run.survived),'Its verifier finished before the coordinator restarted. The accepted result survived without a new attempt.');
+  fact('Combined result',run.integration==='PASS'?'C preserved the status computed by B.':'C passed in isolation but changed a skipped-only log from BLOCKED to PASS.');
+ }else{
+  fact('One integration','The verifier combined the three accepted files at '+sec(run.lanes.join[0].begin)+'.');
+  fact(run.integration+' at '+sec(run.joined),run.integration==='PASS'?'All combined checks passed. The result still needs human review.':'Only the skipped-only test failed. The mission stayed blocked.');
+  fact('Second join refused at '+sec(run.end),'The process and queue each recorded the same integration.');
+ }
+}
+function chart(){
+ const extent=Math.ceil(Math.max(study.positive.end,study.negative.end)/4)*4;
+ const ticks=by('ticks');
+ ticks.textContent='';
+ const step=extent/8;
+ for(let n=0;n<=8;n++)add(ticks,'span',step*n+' s','tick').style.left=percent(n/8);
+ put('lanes','');
+ for(const key of Object.keys(names)){
+  const button=add(by('lanes'),'button','','lane');
+  button.id='lane-'+key;
+  button.setAttribute('aria-controls','inspect');
+  button.onclick=()=>inspect(key);
+  const grid=add(button,'span','','grid');
+  const title=add(grid,'span','','name');
+  if(key!=='join')add(title,'b',key.toUpperCase());
+  add(title,'span',names[key]);
+  const track=add(grid,'span','','track');
+  for(let n=0;n<=8;n++)add(track,'span','','gridline').style.left=percent(n/8);
+  const parts=run.lanes[key];
+  for(const part of parts){
+   const caption=part.kind==='waiting'?'Waiting for A':part.kind==='lease'?'Awaiting expiry':'';
+   const bar=add(track,'span',caption,'part '+part.kind);
+   bar.style.left=percent(part.begin/extent);
+   bar.style.width=percent((part.end-part.begin)/extent);
+   bar.title=labels[part.kind]+' · '+sec(part.begin)+' – '+sec(part.end);
+  }
+  if(key==='a'){
+   const mark=add(track,'span','×','kill marker');
+   mark.style.left=percent(run.killed/extent);
+   mark.title='Worker killed at '+sec(run.killed);
+  }
+  const end=add(grid,'span','','finish');
+  add(end,'strong',sec(parts[parts.length-1].end));
+  const count=run.attempts[key];
+  add(end,'span',count?count+(count===1?' attempt':' attempts'):run.joins+' join · '+run.integration);
+ }
+ inspect(selected);
+}
+function records(){
+ put('event-title','Event history · '+run.events.length+' entries');
+ put('events','');
+ for(const event of run.events){
+  const row=add(by('events'),'tr','');
+  const job=event.task?event.task.toUpperCase()+event.attempt+' · ':'';
+  add(row,'td',event.at);
+  add(row,'td',sec(event.seconds));
+  add(row,'td',job+event.action);
+  add(row,'td',event.source);
+  add(row,'td',event.detail);
+ }
+ put('checks','');
+ for(const check of run.checks){
+  const row=add(by('checks'),'tr','');
+  add(row,'td',check.suite);
+  add(row,'td',check.test);
+  add(row,'td',check.passed?'PASS':'FAIL',check.passed?'good':'bad');
+ }
+ put('candidate',run.candidate);
+ put('explanation',run.failures.length?'All six component suites passed. Only the end-to-end case with two skipped checks caught C’s deliberate defect. It reported PASS where BLOCKED was required.':'All six component suites and the four end-to-end cases passed on the combined files.');
+}
+function choose(name){
+ run=study[name];
+ for(const key of Object.keys(titles))by(key).setAttribute('aria-pressed',String(name===key));
+ put('heading',titles[name]+' timeline');
+ put('clock',run.start.slice(0,23)+' UTC · '+sec(run.end));
+ put('identifier',titles[name]+' · Mission '+run.mission);
+ put('verdict',run.state);
+ by('verdict').className=run.integration==='PASS'?'good':'bad';
+ put('outcome','One integration at '+sec(run.joined)+'. The queue refused a second integration at '+sec(run.end)+'.');
+ chart();
+ records();
+}
+for(const key of Object.keys(titles)){
+ const checks=study[key].checks;
+ put(key+'-count',checks.filter(check=>check.passed).length+'/'+checks.length+' checks passed');
+ by(key).onclick=()=>choose(key);
+}
+put('scope-hash',study.scope);
+choose('positive');
+</script>
+</body>
+</html>

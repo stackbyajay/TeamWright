@@ -1,0 +1,9 @@
+{
+  "outcome": "Deliver four consistent dashboard calculations for incomplete, stale and mismatched review data.",
+  "acceptance": ["Preserve uncertainty when no evidence exists.", "Pass component and combined dashboard tests."],
+  "constraints": ["Use deterministic offline data. No access to a real dashboard or provider."],
+  "questions": {},
+  "work_minutes": {"rate": [2, 4], "verdict": [3, 6], "identity": [3, 7], "latest": [3, 6]},
+  "review_minutes": [1, 2],
+  "integration_minutes": [2, 4]
+}

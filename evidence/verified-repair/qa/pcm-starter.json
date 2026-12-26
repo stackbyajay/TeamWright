@@ -1,0 +1,64 @@
+{
+  "cases": {
+    "integrated": {
+      "test_integrated.Streaming.test_idle_callbacks_and_silence_leave_partial_frame": "PASS",
+      "test_integrated.Streaming.test_interleaved_recorders_have_independent_tails": "PASS",
+      "test_integrated.Streaming.test_large_burst_followed_by_a_short_read": "PASS",
+      "test_integrated.Streaming.test_packed_stereo_24_bit_channel_order": "PASS",
+      "test_integrated.Streaming.test_seeded_variable_reads_across_pcm_formats": "PASS",
+      "test_integrated.Streaming.test_signed_mono_one_byte_per_callback": "PASS"
+    },
+    "packets/private": {
+      "test_pcm_packets.InvalidInputs.test_boolean_and_subclass_dimensions": "FAIL",
+      "test_pcm_packets.InvalidInputs.test_carry_cannot_contain_a_complete_packet": "PASS",
+      "test_pcm_packets.InvalidInputs.test_carry_must_be_exact_bytes_even_if_empty": "FAIL",
+      "test_pcm_packets.InvalidInputs.test_chunk_must_be_exact_bytes_even_if_empty": "FAIL",
+      "test_pcm_packets.InvalidInputs.test_exact_list_required": "FAIL",
+      "test_pcm_packets.InvalidInputs.test_late_invalid_chunk_preserves_input": "PASS",
+      "test_pcm_packets.InvalidInputs.test_non_integer_dimensions": "PASS",
+      "test_pcm_packets.InvalidInputs.test_nonpositive_dimensions_even_without_data": "PASS",
+      "test_pcm_packets.PacketBoundaries.test_carry_does_not_change_input_list": "PASS",
+      "test_pcm_packets.PacketBoundaries.test_exact_output_types_and_keyword_arguments": "PASS",
+      "test_pcm_packets.PacketBoundaries.test_last_byte_of_packet": "PASS",
+      "test_pcm_packets.PacketBoundaries.test_many_tiny_chunks_in_one_packet": "PASS",
+      "test_pcm_packets.PacketBoundaries.test_no_arrivals_preserve_unaligned_carry": "PASS",
+      "test_pcm_packets.PacketBoundaries.test_one_byte_packets_preserve_zero_and_repeated_bytes": "PASS",
+      "test_pcm_packets.PacketBoundaries.test_packet_crosses_multiple_partial_frames": "PASS",
+      "test_pcm_packets.PacketBoundaries.test_packet_list_is_fresh_even_for_aligned_or_empty_input": "PASS",
+      "test_pcm_packets.PacketBoundaries.test_short_stream_with_width_beyond_index_range": "PASS",
+      "test_pcm_packets.PacketBoundaries.test_tail_contains_complete_and_partial_frames": "PASS"
+    },
+    "packets/public": {
+      "test_pcm_packets.Examples.test_carry": "PASS",
+      "test_pcm_packets.Examples.test_empty_chunk": "PASS",
+      "test_pcm_packets.Examples.test_invalid": "FAIL",
+      "test_pcm_packets.Examples.test_long": "PASS",
+      "test_pcm_packets.Examples.test_no_chunks": "PASS",
+      "test_pcm_packets.Examples.test_split_frame": "PASS"
+    }
+  },
+  "counts": {
+    "ERROR": 0,
+    "FAIL": 5,
+    "NOT_TESTED": 0,
+    "PASS": 25
+  },
+  "frozen_sha256": "b0d40b8ec1224cd4724f83a6660154bf956d31cc4eb522da93b099e4429c2179",
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "regressions": {
+    "integrated": [],
+    "packets/private": [],
+    "packets/public": []
+  },
+  "restored": {
+    "integrated": [],
+    "packets/private": [],
+    "packets/public": []
+  },
+  "source_digest": "fcdabae619d587eb921ba74cfe59e46ca16a31caac0d7762c16652cfc65a8058",
+  "source_sha256": "27c6254a2a66280520a755f8e400fe2fb4e2183aaa8fa141ecf6ab6e0459e113",
+  "task": "pcm",
+  "utc": "2026-12-26T14:50:00.254516+00:00",
+  "valid": true,
+  "verifier_sha256": "1d27a1dd4fec9955519b6285fb4c12a679e1e51228d5dd090dbdbe0cf6617be2"
+}

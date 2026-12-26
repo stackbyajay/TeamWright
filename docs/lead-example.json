@@ -1,0 +1,12 @@
+{
+  "outcome": "Return accurate byte counts and elapsed PCM periods for a capture device.",
+  "acceptance": ["Pass independent checks for size and period arithmetic.", "Verify both calculations together on the same capture."],
+  "constraints": ["Offline Python. Preserve existing module interfaces."],
+  "questions": {},
+  "tasks": [
+    {"id":"size","module":"pcm_size","needs":[],"brief":"Repair PCM frame-to-byte conversion according to the device contract.","minutes":[2,4]},
+    {"id":"period","module":"periods","needs":[],"brief":"Correct period counting at the boundary and after multiple completed periods.","minutes":[2,5]}
+  ],
+  "review_minutes":[1,2],
+  "integration_minutes":[1,3]
+}

@@ -1,0 +1,10 @@
+{
+  "decision": "REVIEWED_FOR_EXECUTION",
+  "frozen_sha256": "3cb49f3031e2ba20edb132a1edd45312dc5701f38337f951d332f4d7af75eac8",
+  "notes": "Pure validation, one join and a single split at the last complete packet. All allocation is in proportion to data and list length. Suitable positive control.",
+  "reviewer": "independent-verifier",
+  "source_files": {
+    "pcm_packets.py": "d9aee4205928f043523ce53397db52cfd81c3d55aa05b48f9b1dfe91d625b609"
+  },
+  "utc": "2026-12-26T13:16:24.549451+00:00"
+}

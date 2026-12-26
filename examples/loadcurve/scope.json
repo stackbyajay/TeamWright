@@ -1,0 +1,18 @@
+{
+  "outcome": "Produce a canonical timeline of total machine demand for an unordered job log.",
+  "acceptance": [
+    "Explain the public failure using an executed operation and its effect on the next state.",
+    "Pass every frozen public, private and integration check on the reviewed source.",
+    "Preserve input ownership, exact types, O(n log n) time and O(n) space independent of the time span."
+  ],
+  "constraints": [
+    "Change only loadcurve.py. Use local data and the Python standard library.",
+    "Keep private checks and the reference implementation out of worker requests."
+  ],
+  "questions": {},
+  "approval": "confirm",
+  "cap": 1,
+  "work_minutes": {"loadcurve": [5, 15]},
+  "review_minutes": [1, 3],
+  "integration_minutes": [1, 2]
+}

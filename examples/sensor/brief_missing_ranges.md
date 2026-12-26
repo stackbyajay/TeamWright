@@ -1,0 +1,3 @@
+Summarise missing sample numbers on a bounded measurement window without enumerating the full window.
+
+Implement gaps(samples, start, stop) in missing_ranges.py. Require start and stop to be nonnegative exact Python ints with start <= stop. Require samples to be a list of strictly increasing exact Python ints with start <= sample < stop. Raise ValueError on any violation. Reject bool. Return a fresh list of (lo, hi) tuples in ascending order for all maximal missing half-open intervals [lo, hi) within [start, stop). Include leading and trailing gaps. Never output empty intervals. An empty window gives []. Do not mutate inputs. Use O(len(samples)) time plus output. The window may be much wider than available memory.

@@ -1,0 +1,9 @@
+{
+  "module": "pcm24.c",
+  "header": "pcm24.h",
+  "tests": {
+    "public/roundtrip.c": 46,
+    "private/boundaries.c": 50,
+    "private/generated.c": 262144
+  }
+}

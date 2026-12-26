@@ -1,0 +1,9 @@
+{
+  "goal": "Keep review summaries honest when dashboard events arrive late, the provider reviews a different patch, or no builds run.",
+  "tasks": [
+    {"id":"rate", "module":"build_rate", "needs":[]},
+    {"id":"verdict", "module":"check_verdict", "needs":[]},
+    {"id":"identity", "module":"patch_identity", "needs":[]},
+    {"id":"latest", "module":"job_status", "needs":[]}
+  ]
+}

@@ -1,0 +1,323 @@
+{
+  "goal": "Summarize an offline build log without reporting success when no checks ran.",
+  "restatement": "Parse check results, compute the build status and render one line with the status and all three counts.",
+  "status": "ACCEPTED",
+  "questions": {},
+  "approval_reasons": [
+    "Confirm the goal, assignments and estimate before starting."
+  ],
+  "acceptance": [
+    "Keep repeated results in order and reject unknown labels.",
+    "Report FAIL for any failure and BLOCKED when no checks ran, including logs with only skipped checks.",
+    "Pass isolated public and private tests and the combined log-to-report suite."
+  ],
+  "constraints": [
+    "Use only the Python standard library and fixed local inputs. No provider calls or deployment.",
+    "Start the parser and renderer independently. Verify the parser before assigning the status calculation.",
+    "Use two worker slots and one independent verifier."
+  ],
+  "decisions": {},
+  "answers": {},
+  "budget_minutes": null,
+  "requested_budget_minutes": null,
+  "work": {
+    "a": {
+      "builder": "engineer-a",
+      "manager": "engineering",
+      "reviewer": "quality",
+      "needs": [],
+      "files": [
+        "build_log.py"
+      ],
+      "build_minutes": [
+        6,
+        12
+      ]
+    },
+    "b": {
+      "builder": "engineer-b",
+      "manager": "engineering",
+      "reviewer": "quality",
+      "needs": [
+        "a"
+      ],
+      "files": [
+        "build_status.py"
+      ],
+      "build_minutes": [
+        6,
+        12
+      ]
+    },
+    "c": {
+      "builder": "engineer-c",
+      "manager": "engineering",
+      "reviewer": "quality",
+      "needs": [],
+      "files": [
+        "build_report.py"
+      ],
+      "build_minutes": [
+        4,
+        8
+      ]
+    }
+  },
+  "staffing": {
+    "managers": 3,
+    "manager_roles": {
+      "coordinator": 1,
+      "programme-manager": 1,
+      "engineering-lead": 1,
+      "domain-lead": 0
+    },
+    "engineers": 3,
+    "reviewers": 1,
+    "cap": 2,
+    "peak_builders": 2
+  },
+  "low": {
+    "elapsed_minutes": 20,
+    "effort_minutes": 26,
+    "critical_path_minutes": 20,
+    "critical_path": [
+      "a",
+      "b"
+    ],
+    "peak_builders": 2,
+    "schedule": {
+      "a": {
+        "start": 0,
+        "submit": 6,
+        "review": 6,
+        "verified": 8
+      },
+      "c": {
+        "start": 0,
+        "submit": 4,
+        "review": 4,
+        "verified": 6
+      },
+      "b": {
+        "start": 8,
+        "submit": 14,
+        "review": 14,
+        "verified": 16
+      }
+    },
+    "integration_start": 16
+  },
+  "high": {
+    "elapsed_minutes": 40,
+    "effort_minutes": 52,
+    "critical_path_minutes": 40,
+    "critical_path": [
+      "a",
+      "b"
+    ],
+    "peak_builders": 2,
+    "schedule": {
+      "a": {
+        "start": 0,
+        "submit": 12,
+        "review": 12,
+        "verified": 16
+      },
+      "c": {
+        "start": 0,
+        "submit": 8,
+        "review": 8,
+        "verified": 12
+      },
+      "b": {
+        "start": 16,
+        "submit": 28,
+        "review": 28,
+        "verified": 32
+      }
+    },
+    "integration_start": 32
+  },
+  "assumptions": [
+    "Counts represent assigned roles. Peak builders count simultaneous builds.",
+    "Use the first eligible tasks in mission order. Hold each slot through verification.",
+    "One independent reviewer takes earliest submissions first. Dispatch order breaks ties.",
+    "Elapsed and effort include final integration. The dependency bound ignores resource waits.",
+    "Assume one successful pass within leases. Exclude staffing, coordination, retries and approval.",
+    "Low and high describe input durations. Changes to review order can change elapsed time."
+  ],
+  "scope_id": "0a3616d4b0d2f28d27b58751ebbd7fd6ee756e5a9ac308dd3dec2d8454be44ca",
+  "approval": "explicit",
+  "agreement": {
+    "turns": [
+      {
+        "turn": 1,
+        "at": "2026-12-26T17:14:17.102886+00:00",
+        "action": "present",
+        "text": "",
+        "presentation": {
+          "goal": "Summarize an offline build log without reporting success when no checks ran.",
+          "restatement": "Parse check results, compute the build status and render one line with the status and all three counts.",
+          "status": "AWAITING_CONFIRMATION",
+          "questions": {},
+          "approval_reasons": [
+            "Confirm the goal, assignments and estimate before starting."
+          ],
+          "acceptance": [
+            "Keep repeated results in order and reject unknown labels.",
+            "Report FAIL for any failure and BLOCKED when no checks ran, including logs with only skipped checks.",
+            "Pass isolated public and private tests and the combined log-to-report suite."
+          ],
+          "constraints": [
+            "Use only the Python standard library and fixed local inputs. No provider calls or deployment.",
+            "Start the parser and renderer independently. Verify the parser before assigning the status calculation.",
+            "Use two worker slots and one independent verifier."
+          ],
+          "decisions": {},
+          "answers": {},
+          "budget_minutes": null,
+          "requested_budget_minutes": null,
+          "work": {
+            "a": {
+              "builder": "engineer-a",
+              "manager": "engineering",
+              "reviewer": "quality",
+              "needs": [],
+              "files": [
+                "build_log.py"
+              ],
+              "build_minutes": [
+                6,
+                12
+              ]
+            },
+            "b": {
+              "builder": "engineer-b",
+              "manager": "engineering",
+              "reviewer": "quality",
+              "needs": [
+                "a"
+              ],
+              "files": [
+                "build_status.py"
+              ],
+              "build_minutes": [
+                6,
+                12
+              ]
+            },
+            "c": {
+              "builder": "engineer-c",
+              "manager": "engineering",
+              "reviewer": "quality",
+              "needs": [],
+              "files": [
+                "build_report.py"
+              ],
+              "build_minutes": [
+                4,
+                8
+              ]
+            }
+          },
+          "staffing": {
+            "managers": 3,
+            "manager_roles": {
+              "coordinator": 1,
+              "programme-manager": 1,
+              "engineering-lead": 1,
+              "domain-lead": 0
+            },
+            "engineers": 3,
+            "reviewers": 1,
+            "cap": 2,
+            "peak_builders": 2
+          },
+          "low": {
+            "elapsed_minutes": 20,
+            "effort_minutes": 26,
+            "critical_path_minutes": 20,
+            "critical_path": [
+              "a",
+              "b"
+            ],
+            "peak_builders": 2,
+            "schedule": {
+              "a": {
+                "start": 0,
+                "submit": 6,
+                "review": 6,
+                "verified": 8
+              },
+              "c": {
+                "start": 0,
+                "submit": 4,
+                "review": 4,
+                "verified": 6
+              },
+              "b": {
+                "start": 8,
+                "submit": 14,
+                "review": 14,
+                "verified": 16
+              }
+            },
+            "integration_start": 16
+          },
+          "high": {
+            "elapsed_minutes": 40,
+            "effort_minutes": 52,
+            "critical_path_minutes": 40,
+            "critical_path": [
+              "a",
+              "b"
+            ],
+            "peak_builders": 2,
+            "schedule": {
+              "a": {
+                "start": 0,
+                "submit": 12,
+                "review": 12,
+                "verified": 16
+              },
+              "c": {
+                "start": 0,
+                "submit": 8,
+                "review": 8,
+                "verified": 12
+              },
+              "b": {
+                "start": 16,
+                "submit": 28,
+                "review": 28,
+                "verified": 32
+              }
+            },
+            "integration_start": 32
+          },
+          "assumptions": [
+            "Counts represent assigned roles. Peak builders count simultaneous builds.",
+            "Use the first eligible tasks in mission order. Hold each slot through verification.",
+            "One independent reviewer takes earliest submissions first. Dispatch order breaks ties.",
+            "Elapsed and effort include final integration. The dependency bound ignores resource waits.",
+            "Assume one successful pass within leases. Exclude staffing, coordination, retries and approval.",
+            "Low and high describe input durations. Changes to review order can change elapsed time."
+          ],
+          "scope_id": "0a3616d4b0d2f28d27b58751ebbd7fd6ee756e5a9ac308dd3dec2d8454be44ca",
+          "prompt": "Does this goal, staffing, timing and acceptance plan match your intent? Reply yes to lock and start, no to pause, or type a correction."
+        },
+        "options": {
+          "cap": null,
+          "budget": null,
+          "answers": {}
+        }
+      }
+    ],
+    "turn": 1,
+    "reply": "yes",
+    "at": "2026-12-26T17:14:17.115335+00:00",
+    "attempt_limit": 2,
+    "presentation_id": "6ea884177394e4d967f6562534681a359f658611619c3390e05ebea52a5d01b1",
+    "source": "demo_replay"
+  }
+}

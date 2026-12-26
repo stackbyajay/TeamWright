@@ -1,0 +1,19 @@
+# Offline settings for two independent runs. One selection per separate assignment.
+# The host must already have the selected model. No fallback, pull or cloud route.
+default = "qwen"
+
+[profiles.qwen]
+kind = "ollama"
+model = "qwen2.5-coder:7b"
+endpoint = "http://127.0.0.1:11434/api/chat"
+timeout = 600
+max_tokens = 1024
+num_thread = 1
+
+[profiles.glm]
+kind = "ollama"
+model = "glm4:9b"
+endpoint = "http://127.0.0.1:11434/api/chat"
+timeout = 600
+max_tokens = 1024
+num_thread = 1

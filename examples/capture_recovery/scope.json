@@ -1,0 +1,46 @@
+{
+  "outcome": "Reconstruct an exact 24-bit capture timeline, mark losses and return a playable WAV with unbiased channel statistics.",
+  "acceptance": [
+    "Handle wrap, shuffled arrival, identical repeats, edge losses and conflicting duplicates.",
+    "Preserve observed bytes, merge erased ranges and exclude only those frames from peak, RMS and clip counts.",
+    "Round-trip signed samples through a WAV reader with the requested channels and sample rate."
+  ],
+  "constraints": [
+    "Offline Python standard library. Use bounded one-shot captures up to 16 MiB.",
+    "Do not access audio devices, upload captures or publish output.",
+    "Verify the frame representation before starting the WAV task."
+  ],
+  "questions": {
+    "max_gap": {
+      "ask": "How many consecutive missing packets may the demonstration conceal before it must stop? The recovery API stays configurable.",
+      "choices": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  "work_minutes": {
+    "restore": [
+      2,
+      6
+    ],
+    "measure": [
+      2,
+      5
+    ],
+    "render": [
+      1,
+      4
+    ]
+  },
+  "review_minutes": [
+    1,
+    2
+  ],
+  "integration_minutes": [
+    1,
+    3
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "framing": {
+    "files": {
+      "evidence/framing/reference/frames.py": "161238875dc397bac38ce9b8aff5a1761530e5b38ca4f37c79abb7e8782785e9",
+      "examples/framing/base/frames.py": "ed00cae50f8b5b47bfb1f08481169be35865985c5128f72a061364da1b711952",
+      "examples/framing/private/test_frames.py": "853465c4cd22c6f7bc054703296aaab171e54c9799abd205eea9b52a09e6979c",
+      "examples/framing/private/test_integrated.py": "921f7226e2aed47aebd2d23a9cef6b51532b5f73bf223d954b898330fe1293c9",
+      "examples/framing/public/test_frames.py": "548843e132c765e91f6688cbc7449a9cbf2f320ca6c3973c71c355f246941225"
+    },
+    "reference": "7fad7b260f623c2004ce0a93ecbba3b4f4bacf7d5077d5638f2393fd9411361c",
+    "starter": "2a009b694333a9182d884ceaa710883c7d549174b04426c2896a16d8ee06e8e3"
+  },
+  "loadcurve": {
+    "files": {
+      "evidence/trace-study/reference/loadcurve.py": "97320752724df526bf709c8c9b00d16a89e4ebb6a260b92a7c2f8e6fd60b8ae5",
+      "examples/loadcurve/base/loadcurve.py": "00cabbbc8e6cb43416ebc63779051d0bbba5e688c7283cfd6088833e3c02dfc6",
+      "examples/loadcurve/private/test_integrated.py": "9cf279b1b09098b9dd75874bc008c88d38bea17c528f79cacd9b42885faf5a82",
+      "examples/loadcurve/private/test_loadcurve.py": "fda13f12fa1048d5c10dd543413779ee5b500b8add1d5a83b5da3041151bb5b1",
+      "examples/loadcurve/public/test_loadcurve.py": "f9c1223cf66d77aae45fd7d23077d276e4def0ac6765f15df3e21674312a3eae"
+    },
+    "reference": "6236cb8ed8c10d7f8604cdf7cd532497f47049d3c7a252c162f951a6289ad7df",
+    "starter": "ea5cc4ea7c1a1f1d1cd5dfa4b438a540f1ce4a6daad195323520c1ab84d324cd"
+  },
+  "pcm": {
+    "files": {
+      "evidence/packetizer/reference/pcm_packets.py": "d9aee4205928f043523ce53397db52cfd81c3d55aa05b48f9b1dfe91d625b609",
+      "evidence/packetizer/trial/blind/maple/pcm_packets.py": "27c6254a2a66280520a755f8e400fe2fb4e2183aaa8fa141ecf6ab6e0459e113",
+      "examples/packetizer/private/test_integrated.py": "fad731c68627d79a740dc877101dabb600472c49183964558c04825a27d23f8f",
+      "examples/packetizer/private/test_pcm_packets.py": "66195056ab4ab8e14667cf4d68ecb507a39c67d8406d1ea9489e1afe2a6dde96",
+      "examples/packetizer/public/test_pcm_packets.py": "885243e330c7ed451d1e0c4ffc0fcf4c3c0179e01e90eb37ba642185d328fa6d"
+    },
+    "reference": "7e1ba7d10c653e16428916b929470e8972352f456c0aa68db60147ab8f5904ec",
+    "starter": "ba27f5ac356542c70285da8346e3ee571b07b23e6e00715ec853c03efdbcbee0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "source": "fixture",
+  "scope": {
+    "goal": "Exercise offline queue recovery using trusted build-report examples.",
+    "scenarios": [
+      "positive",
+      "negative"
+    ],
+    "providers": false
+  },
+  "scope_id": "0e5c9b555ae13c4bc7c951f144fb8be437b15e4e06d89a1086770a667276758a",
+  "at": "2000-01-01T00:00:00+00:00"
+}
