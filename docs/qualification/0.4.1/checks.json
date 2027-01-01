@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-27",
+  "version": "0.4.1",
+  "project": "TeamWright",
+  "platform": "Linux",
+  "python": "3.12.16",
+  "base": "ea3bf9d3175700db08720fe23edcb2a5a087a0d2",
+  "regression": {
+    "command": "python3 -B -m unittest discover -v",
+    "tests": 360,
+    "elapsed_s": 255.304,
+    "result": "PASS",
+    "new_tests": 29
+  },
+  "offline_cli": {
+    "command": "python3 -I -B tools/check_parallel.py",
+    "result": "PASS",
+    "consent": "demo_replay",
+    "mode": "offline_fixture",
+    "details": "parallel.json"
+  },
+  "demo": {
+    "consistency": "PASS",
+    "scope": "CHECKED",
+    "agreement_source": "demo_replay",
+    "saved_failure_ids": "CHECKED",
+    "saved_subtests": "MATCH",
+    "baseline_replay": "PASS",
+    "rerun": "PASS",
+    "tasks": 2,
+    "test_methods": 17,
+    "source": "63172387b24ad26438d8539443742864d11cfc6f848e7e261446dc034ee13b4f"
+  },
+  "saved_assignment_test_counts": {
+    "pcm": 17,
+    "review_metrics": 36,
+    "capture_recovery": 34,
+    "capture_revalidated": 34,
+    "lab": 18
+  },
+  "revalidation": {
+    "command": "make audit capture lab native",
+    "result": "PASS"
+  },
+  "installation": {
+    "version": "0.4.1",
+    "method": "offline wheel, fresh venv",
+    "demo_replay": "PASS",
+    "parallel_proof_with_installed_package": "PASS"
+  },
+  "not_tested": [
+    "live inference",
+    "real provider speedup",
+    "remote provider cancellation",
+    "host failure",
+    "distributed execution",
+    "deployment"
+  ],
+  "sha256": {
+    "aura/__main__.py": "0dde1bc5ed7b5a340cd66abcdd05651d4b2a070d625fd7886331b6aa56fd1d36",
+    "aura/manager.py": "94c736d100f8e0aeb0aa190abb45cd3ee5d4c6a5b743df773341cc2f304f94a7",
+    "aura/pool.py": "859cab0e817051086eb2b02a2eba6d96d57a81ab2f930a6c33a81ede9c5f76f7",
+    "aura/progress.py": "321bc9fbc52dece9d7a442958226e915494d2e37340a566e0e4cf9aaa8bfd1f4",
+    "aura/providers.py": "6158e9e24287ec452b4b37a07f094717d2dbe79a1684434a04197e4a9837d43e",
+    "aura/queue.py": "4d92a049e1ae414f684f9f7618832eb84a83abe87c6b71079f9b02906b228d68",
+    "aura/worker.py": "8fdfc81682a738a4f7e5424486329db8ac414454571147bb6c83a98b2ae87a70",
+    "tests/test_pool.py": "80ad0c4038da8b32336ae8968d5537f71c8526e38edeb8479d815e1560c32ceb",
+    "tests/test_progress.py": "0735ad62409fcbd00529371d9d5cb0043da06e921a9db2beb8b05534259f8b4c",
+    "tools/check_parallel.py": "5c6f4a8fb12c0bf6cba742a6f73ff160ff60f5f8609625fdb4ce6414a0f7c39f"
+  }
+}

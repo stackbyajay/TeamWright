@@ -1,0 +1,207 @@
+{
+  "date": "2026-12-27",
+  "version": "0.4.2",
+  "suite": "public",
+  "platform": "Linux",
+  "python": "3.12.16",
+  "previous_source_tree": "4503ef6d9d054a4714da33d9e7bc9797c18f938b",
+  "tests": 396,
+  "seconds": 119.656,
+  "added_tests": {
+    "hierarchy": 8,
+    "programme": 10,
+    "scoped_dispatch": 8,
+    "replan": 10
+  },
+  "regression": "PASS",
+  "independent_offline_pcm": {
+    "result": "PASS",
+    "mode": "offline_scripted_workers",
+    "live_model": "NOT_TESTED",
+    "consent": "demo_replay",
+    "fixture": "e61eb68d9847ecfce9d366c7e9ce03ea639165ff79b7a3594e30b834011a4c67",
+    "success": {
+      "state": "READY_FOR_REVIEW",
+      "verified": 6,
+      "integration": "PASS",
+      "joins": 1,
+      "scoped_worker": [
+        "c"
+      ],
+      "cross_team_handoffs": 7,
+      "methods": 22,
+      "replay": "PASS"
+    },
+    "failure": {
+      "state": "BLOCKED",
+      "bad_limits": {
+        "public": "PASS",
+        "independent": "FAIL"
+      },
+      "verified": [
+        "a",
+        "c",
+        "d"
+      ],
+      "blocked_dependants": [
+        "e",
+        "f"
+      ],
+      "export": "REFUSED",
+      "replan": {
+        "fresh_approval_required": true,
+        "previous_cap": 2,
+        "new_cap": 1,
+        "first_after_reconfirmation": [
+          "a"
+        ],
+        "original_preserved": true
+      }
+    }
+  },
+  "v041_regression": {
+    "mode": "offline_fixture",
+    "live_model": "NOT_TESTED",
+    "success": {
+      "state": "READY_FOR_REVIEW",
+      "workers": {
+        "a": {
+          "pid": 202,
+          "start_ns": 3613067,
+          "end_ns": 372240708
+        },
+        "b": {
+          "pid": 203,
+          "start_ns": 0,
+          "end_ns": 368343594
+        }
+      },
+      "overlap_ns": 364730527,
+      "calls": 3,
+      "joins": 1,
+      "replay": "PASS",
+      "tests": 8,
+      "events": [
+        "CREATED",
+        "CLAIM/a",
+        "CLAIM/b",
+        "PICKUP/b",
+        "PICKUP/a",
+        "SUBMIT/a",
+        "CHECK/a",
+        "CHECKED/a",
+        "SUBMIT/b",
+        "CHECK/b",
+        "CHECKED/b",
+        "CLAIM/c",
+        "PICKUP/c",
+        "SUBMIT/c",
+        "CHECK/c",
+        "CHECKED/c",
+        "JOIN",
+        "JOINED"
+      ]
+    },
+    "cancellation": {
+      "state": "CANCELLED",
+      "calls": 2,
+      "stale": "REJECTED",
+      "export": "REFUSED"
+    },
+    "restart": {
+      "interruption": "SIGKILL",
+      "calls_at_recovery": 2,
+      "recovered": [
+        "a",
+        "b"
+      ],
+      "duplicates": 0,
+      "dependent_attempts_at_recovery": 0,
+      "state": "READY_FOR_REVIEW",
+      "calls": 3,
+      "joins": 1,
+      "replay": "PASS",
+      "tests": 8
+    },
+    "result": "PASS"
+  },
+  "offline_installation": "PASS",
+  "installed_pcm_proof": "PASS",
+  "fresh_pcm_demo": {
+    "consistency": "PASS",
+    "scope": "CHECKED",
+    "agreement_source": "demo_replay",
+    "saved_failure_ids": "CHECKED",
+    "saved_subtests": "MATCH",
+    "baseline_replay": "PASS",
+    "rerun": "PASS",
+    "tasks": 2,
+    "test_methods": 17,
+    "source": "63172387b24ad26438d8539443742864d11cfc6f848e7e261446dc034ee13b4f"
+  },
+  "saved_replays": [
+    "pcm",
+    "review_metrics",
+    "capture_recovery",
+    "capture_revalidated",
+    "lab"
+  ],
+  "sanitised_native_pcm": "PASS",
+  "model_execution": "NOT_TESTED",
+  "deployment": "NOT_TESTED",
+  "source_sha256": {
+    "aura/__main__.py": "c0fe060eab6b199e086c115280dcf7d2edac7db701bfe384317a8d60215a3d68",
+    "aura/audit.py": "576e03cb7f5e3f60cef20891de400ad966e631643550c2de99997a825f0ef037",
+    "aura/design.py": "d39514924ca3553a9f4a95661c531f6092616fa5217ef93a27b45d96db5c6790",
+    "aura/dialogue.py": "69e0bc8be11935b594a905652b597f7a11de65b1c3e4eb45c68b9faf86c46260",
+    "aura/engineering.py": "abd0ad4c14ca3dd57c15f0c4c7273de92e548f476999802be1a8ca8459192fea",
+    "aura/hierarchy.py": "444e7bd2b33eeaade8c30620db67edc5725a82e7955dccd6adaddd9ec1e297e2",
+    "aura/intake.py": "f2d14f092bd59c6d015a749636125f26bdd9d25839ad2e4e0c8ff2b9042f038e",
+    "aura/lead.py": "9e48e05667192f7e8e618deebae7159a5f00cf82a5092d447f6b4ef792adcb84",
+    "aura/manager.py": "36bcf851c41ee5f849ec5d0d5a755cc62860a9e7a6dca90a9d0bf212b677a1d7",
+    "aura/pool.py": "c5b387ff2a2bbc397b75369ad0d2f4956af2972628db0fe5b21165010fb16557",
+    "aura/programme.py": "28d8183be00d6516b1d78c1f365f60c23107bc6b54b801dcaefb2e048b247fab",
+    "aura/progress.py": "8da13256ecad61922756afc833a4215348923acabd0240984742d76844a53225",
+    "aura/queue.py": "4d2501f232e427a0b27e2ce31c9dc19f99d0ba9ac4376931e9cc080df56226da",
+    "aura/worker.py": "cd0e1b6eac3dd076717b079d8cd16048c5591d95223ec20c5fb8d6664df4a2b9",
+    "tests/fixtures/delegation/base/capture_frames.py": "a04b3d0f807254b5c99eea0942baa44654d3bd9ea694fdb9ae1e55328d479a5f",
+    "tests/fixtures/delegation/base/capture_grade.py": "f6470c1dff0c3a8a443718a027f374fe6e2934648317b6014626a72f2b58ee3c",
+    "tests/fixtures/delegation/base/capture_limits.py": "ec12c6cedc4c1a04834f09a2128236a64d6377a58b3c2ee430f58af395bb3e16",
+    "tests/fixtures/delegation/base/capture_report.py": "ebd0e44ecd1ec1acc3acdb51df93f7639d5090a36a097f6a2d1c82dfc241a984",
+    "tests/fixtures/delegation/base/pcm_clipping.py": "c500d15301c6ead6923298cf8bfc085106b2a4edfc2e18d98d5ac2a836b858c7",
+    "tests/fixtures/delegation/base/sequence_gaps.py": "8ae75cf2f10369a168ea02f85e52f0bf99d5704c1522f5a6ae8b9f68e077e7b3",
+    "tests/fixtures/delegation/brief_capture_frames.md": "b26c268799144c571673423d5b6daabe7b9165438965e889929d1a8f527a20a9",
+    "tests/fixtures/delegation/brief_capture_grade.md": "48b436412814bfe57692e11db530a678d6e32fa3b4f4a449b99a15ddeac8f635",
+    "tests/fixtures/delegation/brief_capture_limits.md": "a36509c63b6c8f2efa9dc727bafa58134285eebc945851419ffe8c698024eb67",
+    "tests/fixtures/delegation/brief_capture_report.md": "d1139e29e029740567e9f11c913542204c35a997438417b28f6648903282a8de",
+    "tests/fixtures/delegation/brief_pcm_clipping.md": "46f93a867067afbb3fa5ba10ac97f4340350ee05249a06466131776ae2e8e018",
+    "tests/fixtures/delegation/brief_sequence_gaps.md": "8e39d45175ac94393ecf41a789f042148569023419168f4e60e2c49192a3e18b",
+    "tests/fixtures/delegation/design.json": "c0f38e3c0782cb6c676128c3d65244a63fa6578a4e6e18700a8382c8be6e476a",
+    "tests/fixtures/delegation/private/test_capture_frames.py": "bee543752d7c3fd6b6a75ac914c2937b880c5421b708535a10906f870b17f2af",
+    "tests/fixtures/delegation/private/test_capture_grade.py": "644e82523d12d6b65ad4271246326d8492e417ea037dde0b8099a1da21c7f4b5",
+    "tests/fixtures/delegation/private/test_capture_limits.py": "cae6e6adca6e27f36ac4f5a89763a3ba01b5187d4d444fc424188850d08931e5",
+    "tests/fixtures/delegation/private/test_capture_report.py": "623c4c718de567458194ebe0551bb85aef3fcfefd72364f6ecb2fb1eb4ce30b9",
+    "tests/fixtures/delegation/private/test_integrated.py": "607f35b3542f40711d6bb5a9da36c6847e51ab23caca74b59b0e6d6206a9caba",
+    "tests/fixtures/delegation/private/test_pcm_clipping.py": "002fea0d78fba2c82842a9e9e06f01521264c8b0939d56a53973c169d525dad7",
+    "tests/fixtures/delegation/private/test_sequence_gaps.py": "ec018f55adb7228db01e5aa38267acb49b1a078c8c6d9fea055a33d4f9f9277e",
+    "tests/fixtures/delegation/public/test_capture_frames.py": "08e337a9fa8fd4390d07ea05effeffb872a0cfa6dd668bc7f1232c0935d2351a",
+    "tests/fixtures/delegation/public/test_capture_grade.py": "28b3bc9458876ffe08cc1ef4f9003f05b5bbf566699e6bacab966f3cc3a73dbf",
+    "tests/fixtures/delegation/public/test_capture_limits.py": "64a9d7f0a9ac930ed632a986a085dc787ee55d925dcbcf32671f07111d60d053",
+    "tests/fixtures/delegation/public/test_capture_report.py": "b261f185d8048df9812b6c70d4f75b1eedfaf386311c9f01317410e10f45fc63",
+    "tests/fixtures/delegation/public/test_pcm_clipping.py": "829bc9e86ec2578317e6605adca6c19884fd6f6eb524a024b3ef21d3f1e83b07",
+    "tests/fixtures/delegation/public/test_sequence_gaps.py": "32a09d42bfaf5af68b0b2d67529a0699110d7c55826d18fa598218582a7837b3",
+    "tests/fixtures/delegation/reference/capture_frames.py": "41679815f5cdb1c60ec248e194c07f657d200c544215d63cc1f0380845b1270c",
+    "tests/fixtures/delegation/reference/capture_grade.py": "b0c8f543b7e5e26a06ed9828782eaeb4d075e39008d184d6b86cb6b773bff38c",
+    "tests/fixtures/delegation/reference/capture_limits.py": "88998b0ca6ee3047f985779eae05491d1c6d4663191b3666d5de949265e14b1a",
+    "tests/fixtures/delegation/reference/capture_report.py": "ee966cce7be0c9b95cea44869c7bcb69b7f49d9d1c0bbd68454a154f598fd35b",
+    "tests/fixtures/delegation/reference/pcm_clipping.py": "3886d1fdd9aa40b11e8b7a1e899b805ce255e1bb627bb04c65748045dcb2a665",
+    "tests/fixtures/delegation/reference/sequence_gaps.py": "4eb47e16e9379dc1242e7aad1a0f6357b1d8c4d20225cbc25d122d00c316c870",
+    "tests/test_design_worker.py": "3f4f9cc10453d14cb5ed74aa18651b72b0cedc834454bc5f798385f3666b914b",
+    "tests/test_hierarchy.py": "4de278940174ab65e9e69913606af1028da97599e5fb754b9c3974aa40638af4",
+    "tests/test_programme.py": "617f15f1dbc7ce8dcc43edd1dd1111ef36acf33d7f0a22af020cbb7a4887995a",
+    "tests/test_progress.py": "fe7ffdfa8b0020ab8563f2f35a5cfb83b0589980cc6472fb5585f5820eee99d0",
+    "tests/test_replan.py": "ed89f952e545fba3c6fc0b6e46d4945aee4a841d0ba305db4889094b305fd9b2",
+    "tests/test_scoped_dispatch.py": "dd8d9c81b7cb0a0e299893fea4775281cb8b9c8c5d4e6f3ff0d2b4673ec4982d",
+    "tools/check_delegation42.py": "09e25f51fdf4c9dcbbe42b76102f95e53a32420824afae2f1b4d3bb227fd0b75"
+  }
+}

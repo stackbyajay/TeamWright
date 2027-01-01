@@ -1,0 +1,9 @@
+{
+  "config": "targeted-profiles.toml",
+  "profile": "senior",
+  "manifest": "ff7e2b2086f712b6825d425ef5258234de6814b69cf4cf8b52cebcfef5a5396a",
+  "skills": {
+    "clock": ["test_pulses.Trace.test_wrap", "test_pulses.Trace.test_gap"]
+  },
+  "minimum": 2
+}

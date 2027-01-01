@@ -1,0 +1,1 @@
+Implement `accepted(clips, missing, limits)`. Counts are non-negative integers and limits is a pair (max_clips, max_missing). Return a boolean. Both counts must be at or below their respective limits.

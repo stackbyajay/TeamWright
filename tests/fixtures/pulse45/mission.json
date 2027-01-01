@@ -1,0 +1,4 @@
+{
+  "goal": "Recover the high pulses of four digital channels from an ordered trace on a wrapping 8-bit clock.",
+  "tasks": [{"id":"a","module":"pulses","needs":[]}]
+}

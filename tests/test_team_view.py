@@ -48,6 +48,10 @@ class TeamView(unittest.TestCase):
         frozen = view.preview_project(view.PROJECT)
         report = frozen[1]
         with patch.object(view, 'preview_project', return_value=frozen):
+            report['staffing']['verifiers'] = 2
+            with self.assertRaisesRegex(ValueError, 'telemetry team'):
+                view.plans()
+            report['staffing']['verifiers'] = 1
             report['recommendation']['blockers'] = ['Revise.']
             with self.assertRaises(ValueError):
                 view.plans()
@@ -62,6 +66,8 @@ class TeamView(unittest.TestCase):
         subprocess.run([sys.executable,'-I','-B',view.__file__,output], cwd=root, check=True)
         page = output.read_text(encoding='utf-8')
         self.assertEqual(page, view.render(view.plans()))
+        self.assertIn('Two additional reviewers are planned', page)
+        self.assertIn('One independent verifier', page)
         self.assertEqual(page.count('class="chart slots-'), 6)
         self.assertEqual(page.count('type="radio"'), 5)
         for value in ('All times are planning estimates', 'No live engineering verdict',

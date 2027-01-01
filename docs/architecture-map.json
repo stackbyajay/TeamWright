@@ -1,0 +1,1086 @@
+{
+  "original": {
+    "AURA-Architecture.pdf": "dcfccb185d51bdd0785d4b7501a3e2d69c2fdff9eedaccd908fa96751fa83663",
+    "AURA-Architecture.md": "c7d3c68693cc40be7ed2943a05057a5e730b5ef24eb20c2f1b0bf5dc97fc2786",
+    "pages.txt": "cf456d966587dac15fcc9ebabd07decb25f00b618244db98f1cde2a93ba2dd14"
+  },
+  "pages": [
+    {
+      "page": 1,
+      "title": "Local engineering workbench",
+      "scope": "Current",
+      "checks": [
+        "O1",
+        "O3",
+        "O4",
+        "O10",
+        "E6"
+      ]
+    },
+    {
+      "page": 2,
+      "title": "Managed engineering service",
+      "scope": "Proposed",
+      "checks": [
+        "O3",
+        "O6",
+        "O7",
+        "O9"
+      ]
+    },
+    {
+      "page": 3,
+      "title": "One mission from intake to handoff",
+      "scope": "Current",
+      "checks": [
+        "O1",
+        "O2",
+        "O8",
+        "E9"
+      ]
+    },
+    {
+      "page": 4,
+      "title": "Scale in the agreed order",
+      "scope": "Proposed",
+      "checks": [
+        "E4",
+        "E5",
+        "E10",
+        "T6"
+      ]
+    },
+    {
+      "page": 5,
+      "title": "Ownership and reporting",
+      "scope": "Current",
+      "checks": [
+        "T1",
+        "O2",
+        "O3"
+      ]
+    },
+    {
+      "page": 6,
+      "title": "Manager follow-up",
+      "scope": "Proposed",
+      "checks": [
+        "T2",
+        "T5",
+        "T9"
+      ]
+    },
+    {
+      "page": 7,
+      "title": "Retries, cancellation and recovery",
+      "scope": "Current",
+      "checks": [
+        "O5",
+        "O6",
+        "O7"
+      ]
+    },
+    {
+      "page": 8,
+      "title": "PCM diagnosis comparison",
+      "scope": "Experiment",
+      "checks": [
+        "E3",
+        "E4",
+        "E5",
+        "E7"
+      ]
+    }
+  ],
+  "checks": {
+    "E1": {
+      "label": "Write a correct standalone function",
+      "next_evidence": "Repeat on two fresh sets using a fixed interface and account for every answer."
+    },
+    "E2": {
+      "label": "Respect edge cases and exact types",
+      "next_evidence": "Have a model solve a fresh type-sensitive contract with hidden inputs and no manual edits."
+    },
+    "E3": {
+      "label": "Reproduce a failure with public evidence",
+      "next_evidence": "Keep this score only while fresh replays agree and no hidden detail appears in feedback."
+    },
+    "E4": {
+      "label": "Explain the root cause",
+      "next_evidence": "Predict the faulty operation and next state on a fresh failure, then check that prediction independently."
+    },
+    "E5": {
+      "label": "Correct a draft without regressions",
+      "next_evidence": "Archive the original attempt and a model repair that fixes a real failure while preserving every passing check."
+    },
+    "E6": {
+      "label": "Build and run native code",
+      "next_evidence": "Produce a new C repair from the worker, rebuild independently and pass valid and invalid inputs."
+    },
+    "E7": {
+      "label": "Solve domain-specific audio work",
+      "next_evidence": "Complete an unseen audio task and preserve valid streams, invalid input handling and runtime bounds."
+    },
+    "E8": {
+      "label": "Check exact source and test coverage",
+      "next_evidence": "Retain agreement under changed test counts, altered submissions and independent replay."
+    },
+    "E9": {
+      "label": "Integrate multiple live outputs",
+      "next_evidence": "Use one normal mission to join live worker outputs and pass every frozen check without manual transfer."
+    },
+    "E10": {
+      "label": "Deliver a complete fresh repair repeatedly",
+      "next_evidence": "Complete two distinct fresh projects with correct explanations, passing hidden checks and a reproducible owner-review package."
+    },
+    "O1": {
+      "label": "Require agreement on the latest scope",
+      "next_evidence": "Keep rejecting stale, conflicting and incomplete decisions even after restart."
+    },
+    "O2": {
+      "label": "Assign ownership and enforce dependencies",
+      "next_evidence": "Recheck every dependency, unique owner and allowed file after any planner change."
+    },
+    "O3": {
+      "label": "Keep one scheduler and one valid claim",
+      "next_evidence": "Retain contention tests and independent event reconstruction for each new worker path."
+    },
+    "O4": {
+      "label": "Separate approval, review and integration",
+      "next_evidence": "Keep negative tests for self-approval, invalid inputs, stale review and failed joins."
+    },
+    "O5": {
+      "label": "Contain failures and continue independent work",
+      "next_evidence": "Preserve the same failure isolation when adding public corrections and handoffs."
+    },
+    "O6": {
+      "label": "Recover in-flight work and cancel safely",
+      "next_evidence": "Repeat with live workers and account for a request that might already have reached the provider. Cancellation of a ticket alone cannot stop external compute."
+    },
+    "O7": {
+      "label": "Meter and enforce assignment limits",
+      "next_evidence": "Reject a one-token, one-second or cost overrun before the next request. Include thinking, feedback, handoffs and incomplete usage."
+    },
+    "O8": {
+      "label": "Send the verified source through the normal workflow",
+      "next_evidence": "Verify the exact outbound message, the worker\u2019s dependence on both helpers and the final grade in the same approved mission."
+    },
+    "O9": {
+      "label": "Forecast capacity and respond to overruns",
+      "next_evidence": "Predeclare time ranges for fresh jobs, measure elapsed times and disclose misses including cold starts and review."
+    },
+    "O10": {
+      "label": "Reconstruct decisions and replay evidence",
+      "next_evidence": "Keep comparing exact sources, receipts and case IDs. Loss or change of a required record must stop replay."
+    },
+    "T1": {
+      "label": "Separate the responsibilities of leads and workers",
+      "next_evidence": "Show the same ownership through multiple live missions with separate implementers and a recorded independent verifier."
+    },
+    "T2": {
+      "label": "Staff by demonstrated skills and availability",
+      "next_evidence": "Select between qualified workers in an approved live mission and verify the actual binding at pickup."
+    },
+    "T3": {
+      "label": "Preserve project knowledge across changes",
+      "next_evidence": "Show useful continuity on a fresh multi-step mission after a model change while requiring fresh skill evidence."
+    },
+    "T4": {
+      "label": "Apply a transferred rule correctly",
+      "next_evidence": "Pass a blind recall and a new worked example. A control without the rule must recognise that information is missing."
+    },
+    "T5": {
+      "label": "Reassign work with explicit consent",
+      "next_evidence": "Repeat after a real failure, retaining the failed attempt and recording a new decision before replacement."
+    },
+    "T6": {
+      "label": "Choose a useful task split",
+      "next_evidence": "Compare a blind model-generated split with a human split for fresh work. Use the same budget and independent acceptance tests."
+    },
+    "T7": {
+      "label": "Deliver verified source to a real teammate",
+      "next_evidence": "Repeat in the normal queue on new assignments and bind delivery to the recorded request and active worker."
+    },
+    "T8": {
+      "label": "Make both helper results matter",
+      "next_evidence": "Produce a live integrated answer that passes hidden checks and changes correctly when each helper result is varied independently."
+    },
+    "T9": {
+      "label": "Improve a result through coaching",
+      "next_evidence": "Show a verified correction under the same total allowance and preserve the unaided first answer."
+    },
+    "T10": {
+      "label": "Demonstrate a repeatable team advantage",
+      "next_evidence": "Beat the same model working solo on full solves. Confirm on a second fresh set, report losses too, and disclose time and cost."
+    }
+  },
+  "sections": [
+    {
+      "start": 1,
+      "end": 4,
+      "heading": "# TeamWright architecture",
+      "checks": [
+        "T1",
+        "O2",
+        "O4"
+      ],
+      "sha256": "bca54a7821c27ae92438aabde24c9b63ac491349f4f75ee7d74db5efe6db22f2"
+    },
+    {
+      "start": 5,
+      "end": 42,
+      "heading": "## From a goal to a verified result",
+      "checks": [
+        "T6",
+        "O1",
+        "E10",
+        "E6"
+      ],
+      "sha256": "ed6157b789b9faffbd95c71f822e5705965e2776178d17de585ddbeb120df7ea"
+    },
+    {
+      "start": 43,
+      "end": 53,
+      "heading": "### Responsibilities and reuse",
+      "checks": [
+        "T1",
+        "O4"
+      ],
+      "sha256": "3fb90911bc9d74830f0b54f64ae1a2abb6ab635e28487db97c6a1bf03d4103e4"
+    },
+    {
+      "start": 54,
+      "end": 59,
+      "heading": "### Scheduling model",
+      "checks": [
+        "O2",
+        "O9"
+      ],
+      "sha256": "c22d3c6081276dcd0f01e1bfb7bf26022976f12bd1c76251d2c626bc4c665dfe"
+    },
+    {
+      "start": 60,
+      "end": 65,
+      "heading": "### Operational boundaries",
+      "checks": [
+        "O6",
+        "O7"
+      ],
+      "sha256": "a5319b8124e1ef8076a7463ead28c2e229fc72afa8dcb65e133f73e40d75bd68"
+    },
+    {
+      "start": 66,
+      "end": 67,
+      "heading": "## Resource-aware planning and recovery in 0.4.8",
+      "checks": [
+        "O9",
+        "T2"
+      ],
+      "sha256": "d0af238cefba200b293c080d2b9dc9cb5b70e48cc688b9dc6be327a5df8a27b9"
+    },
+    {
+      "start": 68,
+      "end": 93,
+      "heading": "### From task scoping to an approved queue",
+      "checks": [
+        "O1",
+        "O9",
+        "T2"
+      ],
+      "sha256": "c9675c2c4346a52f12f8a32ac641894838fc088cf6b8564040f947c692d38d02"
+    },
+    {
+      "start": 94,
+      "end": 119,
+      "heading": "### How supervision handles a failure",
+      "checks": [
+        "O5",
+        "T5"
+      ],
+      "sha256": "4ffce48e781c5bcb4f49708e968209b2155f742782af82a8e084f7926645d828"
+    },
+    {
+      "start": 120,
+      "end": 132,
+      "heading": "### Implementation boundaries",
+      "checks": [
+        "O6",
+        "O9"
+      ],
+      "sha256": "7e125d4490f0e11d668c6728435ab52a938831cd83597fe35ffdf0744a0438a4"
+    },
+    {
+      "start": 133,
+      "end": 167,
+      "heading": "## Supervising a routed team in 0.4.7",
+      "checks": [
+        "O5",
+        "E7"
+      ],
+      "sha256": "8e8bc0b02a9f745df74b36a0d76e28c65ce9dbc56fca4c28387564a3bdecf44e"
+    },
+    {
+      "start": 168,
+      "end": 192,
+      "heading": "### What failure isolation means",
+      "checks": [
+        "O2",
+        "O5"
+      ],
+      "sha256": "e107d4df22d9b41c83d48f290c737db4a923ceb0b8355bd6a7e95ca80f771542"
+    },
+    {
+      "start": 193,
+      "end": 208,
+      "heading": "### Implementation boundaries",
+      "checks": [
+        "T1",
+        "O4",
+        "O10"
+      ],
+      "sha256": "a01c74f5862f6aad0c10bb1efaa19d9084f24b409555fa86fb359411eb23680a"
+    },
+    {
+      "start": 209,
+      "end": 253,
+      "heading": "## Targeted repair in 0.4.6",
+      "checks": [
+        "E2",
+        "E4",
+        "E5"
+      ],
+      "sha256": "80b24759586c355076dcf6f824984c0a5cd0069badf77bff7268d32278c5bf6e"
+    },
+    {
+      "start": 254,
+      "end": 292,
+      "heading": "## Engineering feedback in 0.4.5",
+      "checks": [
+        "E3",
+        "E5"
+      ],
+      "sha256": "fdc393f8c066bfdaff207ccea4df32dc467532a363ef11f61ae54bd26caf50c2"
+    },
+    {
+      "start": 293,
+      "end": 328,
+      "heading": "## Matched engineering comparison in 0.4.4",
+      "checks": [
+        "T9",
+        "O7"
+      ],
+      "sha256": "dca3714fddddf4e6557a8b3160afe59b67a1f60197ccba630ddb1d12962ecadf"
+    },
+    {
+      "start": 329,
+      "end": 332,
+      "heading": "## Manager advice in 0.4.3",
+      "checks": [
+        "T6",
+        "T9"
+      ],
+      "sha256": "f4a9070c38cd7c3965ad829174a31f64594ef25c18abc66228ef43a6f63a4936"
+    },
+    {
+      "start": 333,
+      "end": 355,
+      "heading": "### From a manager question to a checked result",
+      "checks": [
+        "T1",
+        "O4"
+      ],
+      "sha256": "9e2767b9631b2458f7512ca2e4c56c990c526f377612634b92f01be4924cb98f"
+    },
+    {
+      "start": 356,
+      "end": 378,
+      "heading": "### Recovery after a failed assignment",
+      "checks": [
+        "O1",
+        "T5"
+      ],
+      "sha256": "388a013286998fb7190a9b735dfa172a14db523492710d3c505c35059893ecec"
+    },
+    {
+      "start": 379,
+      "end": 389,
+      "heading": "### State, evidence and reuse",
+      "checks": [
+        "T9",
+        "O10"
+      ],
+      "sha256": "4b540448163b5e04fc4888cbbddcf50da2540efe720b60e85ae023d9fec4b885"
+    },
+    {
+      "start": 390,
+      "end": 393,
+      "heading": "## Hierarchical delegation in 0.4.2",
+      "checks": [
+        "T1",
+        "O2"
+      ],
+      "sha256": "86c24b8d260fc9c0ffff363b6593d97564a5f01c5b6015e5afb44a15cdd3ac6f"
+    },
+    {
+      "start": 394,
+      "end": 412,
+      "heading": "### Who can delegate",
+      "checks": [
+        "T1"
+      ],
+      "sha256": "1477c64df396a12dc9c9c6295279a30e911854761d2f08473e12ed44b52e4522"
+    },
+    {
+      "start": 413,
+      "end": 432,
+      "heading": "### What can run",
+      "checks": [
+        "O2",
+        "O5"
+      ],
+      "sha256": "7ea08beb0354da5a942090ea68a5452e0681315bf1c5282ae18e5a2967c1ac86"
+    },
+    {
+      "start": 433,
+      "end": 440,
+      "heading": "### Runtime rules",
+      "checks": [
+        "O1",
+        "O3",
+        "O6"
+      ],
+      "sha256": "9fa5e21763656da94c7230cffad6b6c13158772344cbdebb1e88884cc65215c1"
+    },
+    {
+      "start": 441,
+      "end": 444,
+      "heading": "### Reuse and limits",
+      "checks": [
+        "T1",
+        "T6"
+      ],
+      "sha256": "9de41b259974c1b5fe477e12b058fe7fc80186a6a2b1f82150459c80853e228d"
+    },
+    {
+      "start": 445,
+      "end": 488,
+      "heading": "## Parallel proposals in 0.4.1",
+      "checks": [
+        "O3",
+        "O4",
+        "O6",
+        "E8"
+      ],
+      "sha256": "c7feadd0b65ef79ba745926ca456daaa99d11858fbf73090f31b3b38b593c08b"
+    },
+    {
+      "start": 489,
+      "end": 534,
+      "heading": "## Delegation and recovery",
+      "checks": [
+        "O6",
+        "O10"
+      ],
+      "sha256": "9d891c77f58dfd07724d1b1b732c70b938bb2116e9789fcb5f0f7e52b62e55a2"
+    },
+    {
+      "start": 535,
+      "end": 540,
+      "heading": "### Limits of the guarantee",
+      "checks": [
+        "O6",
+        "O7"
+      ],
+      "sha256": "a1759d04d75d1bdbee76f49af74a725c5c56014d3220b2fd47ce1e80ab988521"
+    },
+    {
+      "start": 541,
+      "end": 565,
+      "heading": "## Proposed extensions",
+      "checks": [
+        "E3",
+        "O3",
+        "T1"
+      ],
+      "sha256": "f227e98ba28120a39cb4c5482b39d711b3c33cfe867c4b74b3a674ef95fac7d4"
+    },
+    {
+      "start": 566,
+      "end": 574,
+      "heading": "## Review checklist",
+      "checks": [
+        "O1",
+        "O2",
+        "O4",
+        "O5",
+        "O6",
+        "O10"
+      ],
+      "sha256": "ac438dc86ff226ef0616f735552ec29c1c1d905637a8f6a708ca05757b95cda2"
+    },
+    {
+      "start": 575,
+      "end": 576,
+      "heading": "## Adaptive team formation and delivery review in 0.4.9",
+      "checks": [
+        "T2",
+        "T3"
+      ],
+      "sha256": "57a72bcc3ef462ecb15c045f3bf4375a3e59c1c44308d9707dfda0cc091a602e"
+    },
+    {
+      "start": 577,
+      "end": 601,
+      "heading": "### Where an employee's experience lives",
+      "checks": [
+        "T2",
+        "T3"
+      ],
+      "sha256": "db52fb24983234aa204139b735f1a67c5581aa7ef88545c0710090f2a34caa74"
+    },
+    {
+      "start": 602,
+      "end": 626,
+      "heading": "### What changes during execution",
+      "checks": [
+        "O9",
+        "T3"
+      ],
+      "sha256": "16c8718fa0819ebcdc80912fc605e715dab4f8d781fec517c5b56e3652ce64c2"
+    },
+    {
+      "start": 627,
+      "end": 639,
+      "heading": "### Reuse and ownership",
+      "checks": [
+        "O9",
+        "T2",
+        "T5"
+      ],
+      "sha256": "4992041d2ba711d1948c5ab5cad855adf83aaab18749eb1972be7dc999e227f3"
+    },
+    {
+      "start": 640,
+      "end": 673,
+      "heading": "## Persistent workforce and model-independent memory in 0.5.0",
+      "checks": [
+        "T2",
+        "T3",
+        "T4"
+      ],
+      "sha256": "4eca7319d0af2c46d58bdceca601988ad927c421e95cfb93191bd9fef3459896"
+    },
+    {
+      "start": 674,
+      "end": 709,
+      "heading": "## 0.5.1 \u00b7 Which part is an LLM?",
+      "checks": [
+        "E1",
+        "T4"
+      ],
+      "sha256": "0f4b9b3aa82ee7de2f37b72a9f8a1fbe5606e2ad967602b793a8cf77a9c98eba"
+    },
+    {
+      "start": 710,
+      "end": 739,
+      "heading": "## 0.5.2 \u00b7 From a change of model to an assignment",
+      "checks": [
+        "T1",
+        "T3",
+        "T4"
+      ],
+      "sha256": "93ca7f6f82841d9b0774556e4c9907e88cd792e3bdf6e35ccaf74c9934269e73"
+    },
+    {
+      "start": 740,
+      "end": 775,
+      "heading": "## 0.5.3 \u00b7 Provider readiness and independent review",
+      "checks": [
+        "O1",
+        "O7",
+        "T4"
+      ],
+      "sha256": "4b829addc01125fd4c275170fbe17c493328ac8b2b18572aaa2a79d354cc5edb"
+    },
+    {
+      "start": 776,
+      "end": 820,
+      "heading": "## 0.5.4 \u00b7 Routing and autonomous delegation",
+      "checks": [
+        "T2",
+        "T5",
+        "O8"
+      ],
+      "sha256": "6767f6c5eab8fcfac9265227fe04c6387811ed40701f80d917f62766cf5efcee"
+    },
+    {
+      "start": 821,
+      "end": 859,
+      "heading": "## 0.5.5 \u00b7 Three-way engineering comparison",
+      "checks": [
+        "T2",
+        "T10"
+      ],
+      "sha256": "5f0cc825195a5fdc75c363818b7b542e0dea449b8289c6746c0a3da2322bd31f"
+    },
+    {
+      "start": 860,
+      "end": 889,
+      "heading": "## 0.5.6 \u00b7 Verified work between roles",
+      "checks": [
+        "O8",
+        "T7",
+        "T8",
+        "T10",
+        "E9"
+      ],
+      "sha256": "a8b880dbe98fd36344734ae550af461ccd2d3c4be99013763115a5f11da298b6"
+    },
+    {
+      "start": 890,
+      "end": 897,
+      "heading": "## 0.5.7 \u00b7 Worker delivery and independent scoring",
+      "checks": [
+        "E8",
+        "E9",
+        "O8",
+        "T7"
+      ],
+      "sha256": "49c755a41ab1963135062a87182994b0b20389c0dfd4eb18bac546798b3c2d94"
+    },
+    {
+      "start": 898,
+      "end": 905,
+      "heading": "## 0.5.8 \u00b7 Recovery after a rejected handoff",
+      "checks": [
+        "E5",
+        "O6",
+        "T8"
+      ],
+      "sha256": "f8783be398bb4b1701e3b85f8dd629031dc88c2b512b35978ebdfcb997fbfac6"
+    },
+    {
+      "start": 906,
+      "end": 913,
+      "heading": "## 0.5.9 \u00b7 Recovery of a closed sensor mission",
+      "checks": [
+        "E5",
+        "O5",
+        "O10"
+      ],
+      "sha256": "a9b5e57909e5caa3ced70cdeca2afb60749c16eec69c2eb1bfb667ebf8599cee"
+    },
+    {
+      "start": 914,
+      "end": 921,
+      "heading": "## 0.6.0 \u00b7 Paired repair of a new failure",
+      "checks": [
+        "E5",
+        "T9",
+        "O7"
+      ],
+      "sha256": "b778dfb8a8496d04a6e77e086ae9c83f6a2da668b33ff1af7b8076825a7f846e"
+    },
+    {
+      "start": 922,
+      "end": 927,
+      "heading": "## Controlled repair study in 0.6.1",
+      "checks": [
+        "E4",
+        "E5",
+        "O7"
+      ],
+      "sha256": "9c27a88a89a7b84454c0f3ed411d6dd54b775a732c8acc277b92051eda4492dd"
+    },
+    {
+      "start": 928,
+      "end": 933,
+      "heading": "### Limit handling after the frozen 0.6.1 study",
+      "checks": [
+        "O5",
+        "O7",
+        "O9"
+      ],
+      "sha256": "7ba4ad73460ab09ee476aaf2d296b4b9e200c5df05cde06be1d8714f0ca4cfa0"
+    },
+    {
+      "start": 934,
+      "end": 939,
+      "heading": "## Measured traces in 0.6.2",
+      "checks": [
+        "E3",
+        "E4",
+        "T9"
+      ],
+      "sha256": "9da318b5fa1be0f14ff95f79fe7457d5914d6f73553eba0c5b1931fad3ea8626"
+    },
+    {
+      "start": 940,
+      "end": 947,
+      "heading": "## Internal state and delayed output in 0.6.3",
+      "checks": [
+        "E2",
+        "E4",
+        "T9"
+      ],
+      "sha256": "9a23b38a7875c5a37c7b851b1f51f8b9a90cce68b92a8ed24caf4fc08ef474a4"
+    },
+    {
+      "start": 948,
+      "end": 955,
+      "heading": "## Audio recovery and helper verification in 0.6.4",
+      "checks": [
+        "E7",
+        "E8",
+        "T8"
+      ],
+      "sha256": "2dd957cbecbc39a407e34b82f88f0daa37f2523c83cfc4ac4d9c28fc3794664f"
+    },
+    {
+      "start": 956,
+      "end": 961,
+      "heading": "## 0.6.5 development \u00b7 Local diagnosis before repair",
+      "checks": [
+        "O8",
+        "T7",
+        "E4"
+      ],
+      "sha256": "f5d1c438abe81b83cbb86c96484533123d850cfe97c56ec85a6a09c44d2926e0"
+    },
+    {
+      "start": 962,
+      "end": 969,
+      "heading": "## 0.7.4 \u00b7 Investigation before repair and architecture review",
+      "checks": [
+        "E4",
+        "E5",
+        "O4",
+        "O7",
+        "O10",
+        "T9"
+      ],
+      "sha256": "dc2a0b9b5e4d68387acef3e62b4af381634b709e472fbb01c09567b5f0c287f2"
+    },
+    {
+      "start": 970,
+      "end": 977,
+      "heading": "## 0.7.5 \u00b7 Verified investigation in the mission queue",
+      "checks": [
+        "E4",
+        "E5",
+        "O4",
+        "O5",
+        "O8",
+        "O10",
+        "T7",
+        "T9"
+      ],
+      "sha256": "0fb7a4e8633387454dbdd3bf9ed859cc5e007137ec4ce8d827a4e8ffaed02943"
+    },
+    {
+      "start": 978,
+      "end": 985,
+      "heading": "## 0.7.6 \u00b7 Reasoning when every offered patch can be wrong",
+      "checks": [
+        "E4",
+        "E5",
+        "E8",
+        "O4",
+        "O5",
+        "O7",
+        "O8",
+        "O10",
+        "T3",
+        "T9"
+      ],
+      "sha256": "968a6d238fcb644b053acfdbbf13fae4c83fa24c42709cab25bcec28e4300185"
+    },
+    {
+      "start": 986,
+      "end": 993,
+      "heading": "## 0.7.7 \u00b7 Public self-testing and bounded correction",
+      "checks": [
+        "E2",
+        "E5",
+        "E8",
+        "O4",
+        "O5",
+        "O7",
+        "O8",
+        "O10",
+        "T3",
+        "T9"
+      ],
+      "sha256": "1e088d7d88edc2cf6235f4182a616dc8f3c83cf33646232c5df8eab8892e7eb6"
+    },
+    {
+      "heading": "## 0.7.8 \u00b7 Recheck prior work and isolate the failed implementation",
+      "checks": [
+        "E3",
+        "E5",
+        "E8",
+        "O2",
+        "O4",
+        "O7",
+        "O8",
+        "O10",
+        "T3",
+        "T7",
+        "T9"
+      ],
+      "start": 994,
+      "end": 1001,
+      "sha256": "378c4d2201122e2b85bf02c6916e218c51c9bae7adc07a788beaeeaefaee9a54"
+    },
+    {
+      "heading": "## 0.7.9 \u00b7 Investigate boundary cases before repair",
+      "checks": [
+        "E3",
+        "E4",
+        "E5",
+        "E8",
+        "O2",
+        "O4",
+        "O7",
+        "O8",
+        "O10",
+        "T3",
+        "T7",
+        "T9"
+      ],
+      "start": 1002,
+      "end": 1008,
+      "sha256": "fca4d5db5f4d3859a1958229a44b34c2d71e6bbdf6c6df629fe16f50144d4645"
+    },
+    {
+      "heading": "## 0.8.0 \u00b7 PCM16 full-scale frame reporting",
+      "checks": [
+        "E3",
+        "E4",
+        "E5",
+        "E7",
+        "E8",
+        "E9",
+        "E10",
+        "O2",
+        "O4",
+        "O7",
+        "O8",
+        "O10",
+        "T7",
+        "T8",
+        "T10"
+      ],
+      "start": 1009,
+      "end": 1013,
+      "sha256": "968bbc3a00b4e881058e20766ecad00caf399eacce70858ac51515c256353fd2"
+    },
+    {
+      "heading": "## 0.8.2 \u00b7 Measured event traces and checked rules",
+      "checks": [
+        "E3",
+        "E4",
+        "E5",
+        "E7",
+        "E8",
+        "E9",
+        "O2",
+        "O4",
+        "O5",
+        "O7",
+        "O8",
+        "O10",
+        "T7",
+        "T8",
+        "T9"
+      ],
+      "start": 1014,
+      "end": 1018,
+      "sha256": "14e164efc5b1e830138440522b547dc1ef96d35b0c9ca36eec35d774cdae27ee"
+    },
+    {
+      "heading": "## 0.8.3 \u00b7 Verified hybrid investigation",
+      "checks": [
+        "E3",
+        "E4",
+        "E5",
+        "E7",
+        "E8",
+        "E9",
+        "O2",
+        "O4",
+        "O5",
+        "O7",
+        "O8",
+        "O10",
+        "T7",
+        "T8",
+        "T9"
+      ],
+      "start": 1019,
+      "end": 1023,
+      "sha256": "85b20226334b3fa21245e77c939b14d052ba22908e78dc801864b680780f31b1"
+    },
+    {
+      "heading": "## 0.8.4 \u00b7 Fresh printer comparison",
+      "checks": [
+        "E2",
+        "E3",
+        "E4",
+        "E5",
+        "E8",
+        "E9",
+        "E10",
+        "O2",
+        "O4",
+        "O5",
+        "O7",
+        "O8",
+        "O10",
+        "T7",
+        "T8",
+        "T9",
+        "T10"
+      ],
+      "start": 1024,
+      "end": 1028,
+      "sha256": "58bb4a8004f866003dfa6de865ba1de66fabb89a81bb3a6e6802422bedf14ae7"
+    },
+    {
+      "heading": "## 0.8.5 \u00b7 Measured feedback for a failed integration",
+      "checks": [
+        "E3",
+        "E5",
+        "E8",
+        "E9",
+        "O1",
+        "O4",
+        "O5",
+        "O7",
+        "O8",
+        "O10",
+        "T3",
+        "T7",
+        "T8",
+        "T9"
+      ],
+      "start": 1029,
+      "end": 1033,
+      "sha256": "0815448452afefe23ba9e864c88b08fabb4b117b4fb932af3666974308ad5069"
+    },
+    {
+      "heading": "## 0.8.6 \u00b7 Reopen an integration from the contract",
+      "checks": [
+        "E5",
+        "E8",
+        "E9",
+        "O1",
+        "O4",
+        "O5",
+        "O7",
+        "O8",
+        "O10",
+        "T3",
+        "T7",
+        "T8",
+        "T9"
+      ],
+      "start": 1034,
+      "end": 1038,
+      "sha256": "0fa2ff883091646d8ed7fa81a6975352214a964bf0c23f0c6701212f93db99f0"
+    },
+    {
+      "heading": "## 0.8.7 \u00b7 Single-row worker with a fixed adapter",
+      "checks": [
+        "E2",
+        "E5",
+        "E8",
+        "E9",
+        "O1",
+        "O3",
+        "O4",
+        "O5",
+        "O7",
+        "O8",
+        "O10",
+        "T6",
+        "T7",
+        "T8",
+        "T9"
+      ],
+      "start": 1039,
+      "end": 1043,
+      "sha256": "ea2d6f5ee67857af96b7e671e5164c51652426bc783076c47ffa38ccf8fad45e"
+    },
+    {
+      "heading": "## 0.8.8 \u00b7 One implementation request using measured helper calls",
+      "checks": [
+        "E2",
+        "E5",
+        "E8",
+        "E9",
+        "O1",
+        "O3",
+        "O4",
+        "O5",
+        "O7",
+        "O8",
+        "O10",
+        "T6",
+        "T7",
+        "T8",
+        "T9"
+      ],
+      "start": 1044,
+      "end": 1048,
+      "sha256": "c9e4eb3606f0ac8454c5d26f408aed27c07458dc9c9769dfd036f5356d2ac65f"
+    },
+    {
+      "heading": "## 0.8.9 \u00b7 Correction from public verification evidence",
+      "checks": [
+        "E2",
+        "E5",
+        "E8",
+        "E9",
+        "O1",
+        "O3",
+        "O4",
+        "O5",
+        "O7",
+        "O8",
+        "O10",
+        "T3",
+        "T7",
+        "T8",
+        "T9"
+      ],
+      "start": 1049,
+      "end": 1053,
+      "sha256": "6094c6ebee4fd73d178fc8517be795bd6bca2de262ac43e84489d72086a6c35d"
+    },
+    {
+      "heading": "## 0.8.10 \u00b7 Diagnosis before a single developer correction",
+      "checks": [
+        "E2",
+        "E5",
+        "E8",
+        "E9",
+        "O1",
+        "O3",
+        "O4",
+        "O5",
+        "O7",
+        "O8",
+        "O10",
+        "T1",
+        "T3",
+        "T7",
+        "T8",
+        "T9"
+      ],
+      "start": 1054,
+      "end": 1058,
+      "sha256": "e0c8951a4849a7a9c53442be8079334e409f2518a820022193f64b4d9deda588"
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+Implement decode(payload). Accept only built-in bytes, including empty bytes. Each little-endian two-byte word has four zero padding bits at the top and a signed 12-bit two's complement sample below. Return a list of Python integers in capture order. Raise ValueError for a wrong input type, an odd length or any nonzero padding.

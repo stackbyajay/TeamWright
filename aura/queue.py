@@ -12,6 +12,7 @@ import sqlite3
 import time
 import sys
 
+from . import peer_review as peers
 from .organisation import assemble, authorize
 from .engineering import (check_sources, digest, inspect_proposal, integrate, packet,
                           require, same_inventory, verify)
@@ -50,12 +51,74 @@ def note(s, at, action, **fields):
     s['events'].append(dict(at=at, action=action, **fields))
 
 
+def automatic_assignment(s, name):
+    """Only first work or explicit requests for changes may start unattended."""
+    task = s['tasks'][name]
+    if not task['attempt']:
+        return True
+    claim = next(e for e in reversed(s['events']) if e['action'] == 'CLAIM' and e['task'] == name)
+    last = task['history'][-1] if task['history'] else {}
+    return last.get('status') == 'CHANGES_REQUESTED' and last.get('ticket') == claim['ticket']
+
+
 def ready(s):
     tasks = s['tasks']
     if s['state'] != 'OPEN':
         return []
     return [key for key, t in tasks.items() if t['state'] == 'QUEUED'
             and all(tasks[d]['state'] == 'VERIFIED' for d in s['plan']['jobs'][key]['needs'])]
+
+
+def available(root, state):
+    eligible, held, _, _ = task_window(root, state)
+    return eligible, held
+
+
+def task_window(root, state):
+    # An absent or changed handoff must not consume a dependent ticket.
+    eligible = ready(state)
+    if 'routing' not in state['plan'].get('scope', {}).get('recommendation', {}):
+        return eligible, [], [], []
+    from .worker import recheck
+    held = []
+    for name in eligible:
+        try:
+            recheck(root, state, state['plan']['jobs'][name]['needs'])
+        except (OSError, ValueError, KeyError, IndexError, TypeError, AttributeError):
+            held.append(name)
+    from .team import window
+    occupied = [k for k,v in state['tasks'].items() if v['state'] in ('BUILDING','CHECKING','SUBMITTED')]
+    scope = state['plan']['scope']
+    plan = scope['recommendation']
+    free = [k for k in eligible if k not in held]
+    conflicts = []
+    if 'workforce' in plan.get('management', {}):
+        # A pre-existing artifact cannot belong to an unclaimed single-attempt task.
+        # Check before employee and slot selection, including inside the claim.
+        conflicts = [k for k in free if any(os.path.lexists(Path(root)/folder/(k+'-1.json'))
+                     for folder in ('outbox','proposals','receipts'))]
+    candidates = [k for k in free if k not in conflicts]
+    admissions = []
+    # Check employees before applying the slot limit. A stale first binding
+    # must not consume the only available slot. The selected worker is still
+    # checked transactionally at claim and pickup.
+    if scope.get('status') == 'ACCEPTED' and 'workforce' in plan.get('management', {}):
+        from .workforce import gate
+        assigned = plan['management']['assigned']
+        busy = {assigned[k] for k in occupied}
+        for name in candidates:
+            if assigned[name] in busy:
+                continue
+            try:
+                with gate(scope, name):
+                    pass
+            except (ValueError, OSError, KeyError, IndexError, TypeError, AttributeError,
+                    StopIteration, RecursionError, OverflowError, sqlite3.DatabaseError):
+                admissions.append(name)
+    # A missing skill record for one task need not invalidate a different
+    # authorised trial for the same employee. Deduplicate only after admission.
+    valid = [k for k in candidates if k not in admissions]
+    return window(plan, valid, occupied), held, admissions, conflicts
 
 
 def check_location(path, plan):
@@ -85,6 +148,8 @@ def independent_worker(s, reviewer):
 def worker_identity(s, name, worker):
     require(isinstance(worker,str) and worker and worker == worker.strip()
             and worker.isprintable() and len(worker) <= 128, 'invalid worker identifier')
+    require(worker.casefold() not in {k.casefold() for k in peers.owners(s)},
+            'peer reviewer cannot pick up work')
     org = s['plan'].get('organisation')
     if org:
         reserved = (org['integration_reviewer'], org['assignments'][name]['reviewer'])
@@ -149,6 +214,8 @@ class Queue:
 
     def create(self, plan, *, cap=2, attempt_limit=3):
         validate(plan)
+        from .diagnosis65 import check_plan
+        check_plan(plan)
         require(type(cap) is int and 1 <= cap <= 4, 'cap must be 1..4')
         require(type(attempt_limit) is int and 1 <= attempt_limit <= 3, 'attempts must be 1..3')
         if 'organisation' in plan or 'scope' in plan:
@@ -162,7 +229,9 @@ class Queue:
             locked = read(self.path.parent/'requirements.json')
             require(digest(locked)==digest(scope), 'missing or changed requirements record')
             project = read(self.path.parent/'project.json')['project']
-            expected = rebuild(project,dict(plan=plan,cap=cap))
+            from .workforce import gate
+            with gate(scope):
+                expected = rebuild(project,dict(plan=plan,cap=cap))
             require(digest(expected)==digest(plan) and list(plan['jobs'])==list(expected['jobs']),
                     'approved project differs from queue inputs')
         check_location(self.path, plan)
@@ -191,11 +260,12 @@ class Queue:
         return s['id']
 
     @contextmanager
-    def transaction(self):
+    def transaction(self, *, check_inputs=False, admission=None, verify_proof=False):
         require(self.path.is_file(), 'missing run database')
         con = sqlite3.connect(self.path.resolve().as_uri()+'?mode=rw', timeout=10, uri=True)
         try:
-            with con:
+            from contextlib import ExitStack
+            with ExitStack() as stack, con:
                 con.execute('BEGIN IMMEDIATE')
                 s = json.loads(con.execute('SELECT data FROM mission WHERE id=1').fetchone()[0])
                 require(digest(s['plan']) == s['plan_id'], 'run manifest changed')
@@ -221,17 +291,38 @@ class Queue:
                             dump(marker,identity(s))
                         require(marker.is_file() and digest(read(marker)) == digest(identity(s)),
                                 'wrong or missing mission identity, restore the original run')
+                from .live_worker57 import opted_in
+                if (opted_in(s) or 'coaching' in s or any('coaching_digest' in t for t in s['tasks'].values())
+                        or any('guide_ref' in e for e in s['events'])):
+                    from .coaching import validate_history
+                    # Leave failure recording and cancellation available if a proof vanishes.
+                    check_files = check_inputs or verify_proof or s['state']=='READY_FOR_REVIEW'
+                    validate_history(s, self.path.parent if check_files else None)
+                if check_inputs:
+                    from .intake import ensure_current
+                    ensure_current(self.path.parent, s)
+                if admission is not None:
+                    from .workforce import gate
+                    stack.enter_context(gate(s['plan'].get('scope'), admission))
+                peers.validate_history(s)
                 at = self.clock()
                 reconcile(s, at)
+                if s.get('coaching'):
+                    from .coaching import reconcile_history
+                    reconcile_history(s,self.path.parent)
                 # Persist reconciliation even when the subsequent action is invalid.
                 before = json.dumps(s)
                 try:
                     yield s, at
+                    peers.validate_history(s)
                 except (ValueError, KeyError):
                     con.execute('UPDATE mission SET data=? WHERE id=1', (before,))
                     con.commit()
                     raise
                 settle(s, at)
+                if s.get('coaching'):
+                    from .coaching import reconcile_history
+                    reconcile_history(s,self.path.parent)
                 con.execute('UPDATE mission SET data=? WHERE id=1', (json.dumps(s),))
         finally:
             con.close()
@@ -240,37 +331,72 @@ class Queue:
         with self.transaction() as (s, _):
             return s
 
-    def claim(self, name, builder, seconds=900):
+    def claim(self, name, builder, seconds=900, *, manager=None, require_feedback=False):
         require(isinstance(builder, str) and builder.strip(), 'missing builder')
         require(type(seconds) is int and 1 <= seconds <= 3600, 'invalid lease')
-        with self.transaction() as (s, at):
+        with self.transaction(check_inputs=True,admission=name) as (s, at):
             require(s['state'] == 'OPEN' and name in ready(s), 'task unavailable')
             active = sum(t['state'] in ('BUILDING', 'CHECKING', 'SUBMITTED') for t in s['tasks'].values())
             require(active < s['cap'], 'concurrency cap')
             task = s['tasks'][name]
+            if require_feedback:
+                require(automatic_assignment(s, name), 'task unavailable')
             authorize(s, name, 'builder', builder)
+            scope = s['plan'].get('scope', {})
+            details = {}
+            if manager is not None or scope.get('agreement', {}).get('delegation_version') == 1:
+                from .hierarchy import route
+                require('recommendation' in scope, 'manager scope requires a designed mission')
+                actor = scope['work'][name]['manager'] if manager is None else manager
+                details['delegation'] = route(scope, name, actor)
+                eligible, held, admissions, conflicts = task_window(self.path.parent, s)
+                require(name not in held, 'missing prerequisite evidence')
+                require(name in eligible[:s['cap']-active], 'outside eligible window')
+                if held:
+                    details['evidence_hold'] = held
+                if conflicts:
+                    details['artifact_hold'] = conflicts
+                if admissions:
+                    details['workforce_hold'] = admissions
             _new_attempt(task)
             task.update(builder=builder, until=at+seconds)
             note(s, at, 'CLAIM', task=name, builder=builder, attempt=task['attempt'],
-                 ticket=task['ticket'], until=task['until'])
+                 ticket=task['ticket'], until=task['until'], **details)
             return packet(s['plan']['jobs'][name], task['ticket'], s['plan'].get('scope'))
 
-    def pickup(self, name, builder, ticket, worker, *, seconds=None, generated=False):
+    def pickup(self, name, builder, ticket, worker, *, seconds=None, generated=False, route_id=None):
         """Acknowledge one outstanding assignment before starting work.
 
         A worker may opt into a shorter lease. A delayed consumer cannot extend
         the original deadline or acknowledge a superseded outbox packet.
         """
         require(seconds is None or type(seconds) is int and 1 <= seconds <= 3600, 'invalid lease')
-        with self.transaction() as (s, at):
+        with self.transaction(check_inputs=True,admission=name) as (s, at):
             task = s['tasks'][name]
             require(s['state']=='OPEN' and task['state']=='BUILDING' and
                     task['ticket']==ticket and task['builder']==builder, 'stale or wrong assignment')
             authorize(s,name,'builder',builder)
             worker_identity(s,name,worker)
             if 'recommendation' in s['plan'].get('scope',{}):
-                require((worker=='provider-'+name) == generated, 'reserved provider worker label')
+                reserved = {'provider-' + task_id.casefold() for task_id in s['tasks']}
+                require(worker == 'provider-' + name if generated else worker.casefold() not in reserved,
+                        'reserved provider worker label')
+            from .worker import assigned
+            route = assigned(s, name)
+            if route is not None:
+                from .worker import recheck
+                from .manager import assignment, encoded
+                path = self.path.parent/'outbox'/(name+'-1.json')
+                require(path.is_file() and path.read_bytes()==encoded(assignment(s,name)),
+                        'routed packet changed before pickup')
+                recheck(self.path.parent, s, s['plan']['jobs'][name]['needs'])
+                require(generated is True and route_id == digest(route), 'only the approved profile may pick up this task')
             require('worker' not in task, 'assignment already picked up')
+            from .coaching import guide, pending
+            rows = s.get('coaching',{}).get(name,{})
+            require(not pending(rows), 'answer the manager question before pickup')
+            from .live_worker57 import enabled, reserve
+            advice = reserve(self, s, name) if enabled(s, name) else guide(rows)
             require(not any(t['state']=='BUILDING' and t.get('worker','').casefold() == worker.casefold()
                             for t in s['tasks'].values()), 'worker already occupied')
             if seconds is not None:
@@ -278,8 +404,12 @@ class Queue:
             task['worker'] = worker
             receipt = dict(worker=worker, ticket=ticket, task=name, builder=builder,
                            until=task['until'], attempt=task['attempt'])
+            if route is not None:
+                receipt['route_id'] = route_id
+            if advice:
+                receipt['guide_ref'] = advice['ref']
             note(s,at,'PICKUP',**receipt)
-            return receipt
+            return dict(receipt, guidance=advice) if advice else receipt
 
     def fail_build(self, name, builder, ticket, failure, *, worker=None):
         """Consume a reservation with no submit-worthy output, retaining its failure."""
@@ -294,12 +424,19 @@ class Queue:
             _retry(s,task,True)
 
     def submit(self, name, proposal, *, worker=None):
-        with self.transaction() as (s, at):
+        with self.transaction(check_inputs=True) as (s, at):
             task = s['tasks'][name]
             require(s['state'] == 'OPEN' and task['state'] == 'BUILDING','inactive assignment')
+            from .coaching import guide, pending
+            rows = s.get('coaching',{}).get(name,{})
+            require(not pending(rows), 'answer before submission')
+            require(not guide(rows) or 'worker' in task, 'pick up the manager advice before submission')
             cid = inspect_proposal(s['plan']['jobs'][name], task['ticket'], proposal)
+            from .diagnosis65 import check_data
+            check_data(s['plan'], proposal)
             require(worker == task.get('worker'), 'wrong worker for assignment')
-            from .worker import check_origin
+            from .worker import check_origin, recheck
+            recheck(self.path.parent, s, s['plan']['jobs'][name]['needs'])
             check_origin(self.path.parent, s, name, worker, proposal)
             task.update(state='SUBMITTED', proposal=proposal, until=None, checks=0)
             task['contributors'].append(task['builder'].strip().casefold())
@@ -320,17 +457,37 @@ class Queue:
             require(reviewer.strip() and reviewer.strip().casefold() not in task['contributors'],
                     'distinct reviewer required')
             require(handle(s,name)==expected,'candidate changed')
-            result = dict(status='CHANGES_REQUESTED',reason=reason.strip(),reviewer=reviewer,
-                          ticket=task['ticket'],builder=task['builder'],execution='NOT_TESTED',
-                          candidate=digest(task['proposal']['files']))
-            task['history'].append(result)
-            note(s,at,'CHECK',task=name,reviewer=reviewer)
-            _retry(s,task,True)
-            note(s,at,'CHECKED',task=name,status=result['status'])
-            return result
+            peers.require_approved(s, name)
+            return self._return_for_changes(s, at, name, reviewer, reason)
+
+    def peer_review(self, name, reviewer, expected, decision, note):
+        """Record one independent decision, never execute a submission."""
+        with self.transaction(check_inputs=True) as (s, at):
+            event = peers.record(s, at, name, reviewer, expected, decision, note)
+            if decision == 'REQUEST_CHANGES':
+                if name is None:
+                    s.update(state='BLOCKED', integration_rejection=event['review_id'])
+                else:
+                    self._return_for_changes(s, at, name, reviewer, event['note'])
+            return event
+
+    @staticmethod
+    def _return_for_changes(s, at, name, reviewer, reason):
+        task = s['tasks'][name]
+        result = dict(status='CHANGES_REQUESTED',reason=reason.strip(),reviewer=reviewer,
+                      ticket=task['ticket'],builder=task['builder'],execution='NOT_TESTED',
+                      candidate=digest(task['proposal']['files']))
+        task['history'].append(result)
+        note(s,at,'CHECK',task=name,reviewer=reviewer)
+        _retry(s,task,True)
+        proof = {}
+        if 'routing' in s['plan'].get('scope',{}).get('recommendation',{}):
+            proof['check_id'] = digest(result)
+        note(s,at,'CHECKED',task=name,status=result['status'],**proof)
+        return result
 
     def check(self, name, reviewer, expected):
-        with self.transaction() as (s, at):
+        with self.transaction(check_inputs=True) as (s, at):
             task = s['tasks'][name]
             require(s['state'] == 'OPEN' and task['state'] == 'SUBMITTED','nothing to verify')
             authorize(s, name, 'reviewer', reviewer)
@@ -339,6 +496,9 @@ class Queue:
                         'verifier already occupied')
             independent_worker(s,reviewer)
             require(handle(s, name) == expected, 'candidate changed')
+            peers.require_approved(s, name)
+            from .worker import recheck
+            recheck(self.path.parent, s, [name])
             require(reviewer.strip() and reviewer.strip().casefold() not in task['contributors'],
                     'distinct reviewer required')
             active = sum(t['state'] in ('BUILDING','CHECKING') for t in s['tasks'].values())
@@ -350,10 +510,17 @@ class Queue:
         # Never hold a database write lock while Python tests execute.
         result = verify(s['plan']['jobs'][name], task['ticket'], task['proposal'],
                         builder=task['builder'], reviewer=reviewer)
-        with self.transaction() as (current, at):
+        with self.transaction(verify_proof=True) as (current, at):
             t = current['tasks'][name]
             require(current['state'] == 'OPEN' and t['state'] == 'CHECKING'
                     and t['check_token'] == token, 'superseded check')
+            recheck(self.path.parent, current, [name])
+            if result['status'] == 'PASS':
+                from .diagnosis65 import check_data
+                try:
+                    check_data(current['plan'], t['proposal'], verify=True)
+                except ValueError:
+                    result.update(status='FAIL', reason='unverified diagnosis')
             t['history'].append(result)
             if result['status'] == 'PASS':
                 t.update(state='VERIFIED', until=None)
@@ -365,14 +532,20 @@ class Queue:
                     if (advice and advice['outcome']=='NO_PROGRESS'
                             and advice['next_action']=='ESCALATE'):
                         t.update(state='BLOCKED',escalation='REPEATED_FAILED_IMPLEMENTATION')
-            note(current, at, 'CHECKED', task=name, status=result['status'])
+            proof = {}
+            if 'routing' in current['plan'].get('scope',{}).get('recommendation',{}):
+                proof['check_id'] = digest(result)
+            note(current, at, 'CHECKED', task=name, status=result['status'], **proof)
         return result
 
     def join(self, reviewer):
-        with self.transaction() as (s, at):
+        with self.transaction(check_inputs=True) as (s, at):
             require(s['state'] == 'OPEN' and all(t['state'] == 'VERIFIED'
                     for t in s['tasks'].values()),'all tasks must be verified')
             authorize(s, None, 'join', reviewer)
+            peers.require_approved(s, None)
+            from .worker import recheck
+            recheck(self.path.parent, s, s['tasks'])
             independent_worker(s,reviewer)
             require(reviewer.strip() and all(reviewer.strip().casefold() not in t['contributors']
                     for t in s['tasks'].values()), 'contributor cannot approve integration')
@@ -382,17 +555,23 @@ class Queue:
             note(s, at, 'JOIN', reviewer=reviewer)
         changes = {k:v['proposal']['files'] for k,v in s['tasks'].items()}
         result = integrate(s['plan']['jobs'], changes, s['plan']['final'])
+        from . import mission57
+        mission57.enforce(result, s['plan']['final'], changes)
         for name, task in s['tasks'].items():
             for stage in ('public', 'private'):
                 record = result.get('suites',{}).get(name + '/' + stage,{})
                 if result['status']=='PASS' and not same_inventory(record, task['history'][-1][stage]):
                     result.update(status='BLOCKED', reason=name + '/' + stage + ' inventory mismatch')
         result['reviewer'] = reviewer
-        with self.transaction() as (current, at):
+        with self.transaction(verify_proof=True) as (current, at):
             require(current['state'] == 'JOINING' and current['join_token'] == token,'join superseded')
+            recheck(self.path.parent, current, current['tasks'])
             current.update(state='READY_FOR_REVIEW' if result['status']=='PASS' else 'BLOCKED',
                            integration=result)
-            note(current, at, 'JOINED', status=result['status'], candidate=result['candidate'])
+            proof = {}
+            if 'routing' in current['plan'].get('scope',{}).get('recommendation',{}):
+                proof['integration_id'] = digest(result)
+            note(current, at, 'JOINED', status=result['status'], candidate=result['candidate'], **proof)
         return result
 
     def cancel(self):
@@ -400,6 +579,6 @@ class Queue:
             require(s['state'] in ('OPEN','JOINING'), 'mission already closed')
             s['state'] = 'CANCELLED'
             for task in s['tasks'].values():
-                if task['state'] != 'VERIFIED':
+                if task['state'] not in ('VERIFIED','BLOCKED'):
                     task.update(state='CANCELLED', until=None, ticket=None)
             note(s, at, 'CANCEL')

@@ -1,0 +1,277 @@
+{
+  "version": "0.4.6",
+  "date": "2026-12-27",
+  "suite": "public",
+  "python": "3.12.16",
+  "platform": "Linux",
+  "tests": 529,
+  "elapsed_seconds": 315.307,
+  "new_tests": 41,
+  "offline": [
+    "full discovery",
+    "demo and independent rerun",
+    "capture, lab and native",
+    "offline install with identical preview",
+    "manager coaching",
+    "parallel recovery",
+    "v0.4.4, v0.4.5 and v0.4.6 independent grades reproduced",
+    "specialist routing with simulated responses"
+  ],
+  "source_hashes": {
+    "aura/compact.py": "4c183f55fdcb7d73f9c9bf5ad9660e13cd5861e6c10d2734f17af93d08d6185f",
+    "aura/edits.py": "72e9ed5f2f8595e5bf01d6faed95ac059e048fb1473e4e4bc36dcd4d6cafb415",
+    "aura/paired_model.py": "90b064d82f5a16c4f71f981bb26e3da71c4701610188943cb5ecc790f9c48e9e",
+    "aura/targeted.py": "f5543bf5f49a38cd58f2820b2ed557a0f774edfe736f9df04b124da407db7dae",
+    "skills/engineering/targeted-repair.md": "5667ed13119f01159d5e47d779544979e24c2f0121740ef5cdddeac6960ac932",
+    "tests/pool_adapter.py": "fbefecda92553ddb888dd76b53b3acdddbd92058c44ba6b61aa76c8550f204c9",
+    "tests/test_compact46.py": "4adbfdba4918c217c6d704471db544aad55523c0ded9e0e8dd485901386e0042",
+    "tests/test_edits46.py": "d6e7cea9cd9c696433dc3e9b4944255dc3b11968ee12dac024d23253a9b2f39e",
+    "tests/test_pool.py": "3a768b80510d6e64ff49bf966fa5bdfab7bd8867ca42a94e980da7806e31cb76",
+    "tests/test_targeted46.py": "6a5765e1a3d33a48bfe5e8ab204b7bce180bb9628e2935c2cb24980f94d89b58",
+    "tests/test_targeted_flow.py": "bf4c47a25047e5fc3ab1287c68a11ed11d55a37749bb9223d5cfcdd5d68a99b3",
+    "tools/compare44.py": "2fbf87696d2ee5d3fe8b0d533428ae009627b7a75785e8c4b2d49dea998f4ade",
+    "tools/feedback45.py": "82d479d5461f499341e9ec1a9ea2b8462adc4dd117cfe7547d73f163b2e519a3",
+    "tools/targeted46.py": "7ff88aab44a40386f7b7223d5763ec648bd40e8d638905a4e9b0839be72fd48a",
+    "pyproject.toml": "112cfbbaefbbec6132d7ebc656036270150e5588aed62f433c8b51a4da6fa0ec"
+  },
+  "wheel_sha256": "aacea5e6d195f9649c6b90c58d52e404ba70622cb079c89f89678ca68e62a6f4",
+  "scope_id": "51c361e93cc3d69dd2218a02159af4efbb320756892bff9bb15f116257d95118",
+  "control_plan": "739f5ca08689b177c87b0a8232e137e8bfb00457ed15e72453a0d5b681b993d8",
+  "control_tests": {
+    "public": {
+      "candidate": {
+        "status": "PASS",
+        "methods": 4,
+        "subtests": 0,
+        "failed_methods": [],
+        "error_methods": []
+      },
+      "starter": {
+        "status": "FAIL",
+        "methods": 4,
+        "subtests": 0,
+        "failed_methods": [
+          "test_pulses.Trace.test_bad_level",
+          "test_pulses.Trace.test_edges",
+          "test_pulses.Trace.test_gap",
+          "test_pulses.Trace.test_wrap"
+        ],
+        "error_methods": []
+      },
+      "inventory": true
+    },
+    "private": {
+      "candidate": {
+        "status": "PASS",
+        "methods": 16,
+        "subtests": 50,
+        "failed_methods": [],
+        "error_methods": []
+      },
+      "starter": {
+        "status": "FAIL",
+        "methods": 16,
+        "subtests": 50,
+        "failed_methods": [
+          "test_pulses.Edges.test_adjacent_intervals_remain_distinct",
+          "test_pulses.Edges.test_equal_time_edges_preserve_capture_order",
+          "test_pulses.Edges.test_initial_low_and_zero_tick",
+          "test_pulses.Edges.test_lexicographic_order_including_ties",
+          "test_pulses.Edges.test_maximum_gap_including_stop",
+          "test_pulses.Edges.test_output_shape_and_scalar_types",
+          "test_pulses.Edges.test_repeated_high_retains_first_rise",
+          "test_pulses.Edges.test_stop_after_wrap_closes_pending_only",
+          "test_pulses.Edges.test_unrelated_channels_advance_one_clock",
+          "test_pulses.Validation.test_ambiguous_or_backward_gap",
+          "test_pulses.Validation.test_empty_capture_still_validates_stop",
+          "test_pulses.Validation.test_exact_scalar_types",
+          "test_pulses.Validation.test_late_invalid_event_preserves_capture",
+          "test_pulses.Validation.test_malformed_capture_or_event",
+          "test_pulses.Validation.test_out_of_range_fields"
+        ],
+        "error_methods": []
+      },
+      "inventory": true
+    },
+    "integrated": {
+      "candidate": {
+        "status": "PASS",
+        "methods": 4,
+        "subtests": 48,
+        "failed_methods": [],
+        "error_methods": []
+      },
+      "starter": {
+        "status": "FAIL",
+        "methods": 4,
+        "subtests": 48,
+        "failed_methods": [
+          "test_integrated.Capture.test_capture_reset_after_bad_stop",
+          "test_integrated.Capture.test_encoder_decoder_round_trip",
+          "test_integrated.Capture.test_many_rollovers_without_transitions",
+          "test_integrated.Capture.test_replay_without_shared_state"
+        ],
+        "error_methods": []
+      },
+      "inventory": true
+    }
+  },
+  "defects_detected": {
+    "public": 6,
+    "private": 12,
+    "integrated": 8
+  },
+  "previous_grades": {
+    "0.4.4": "a4b292b7ac1ec244fb25c5ffef9f6cffb252aac77ab3e06fb0b7c3eb371d1db9",
+    "0.4.5": "b22a3b0980c110125f6a29f8c86a505847f37a41afe03ee3b8ee34c93f8bd557"
+  },
+  "grade_sha256": "b1da246df783953419b5694d6dae17c669dc4869cda5252eff8513e19dce1b91",
+  "caps": {
+    "combined_tokens": 3072,
+    "output_tokens": 768,
+    "seconds": 600
+  },
+  "primary": "qwen2.5-coder:7b",
+  "model_manifest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+  "runtime": "0.40.26",
+  "route": null,
+  "live_trial": {
+    "status": "INCONCLUSIVE",
+    "new_calls": 1,
+    "attempts": {
+      "draft": {
+        "state": "TESTED",
+        "transport": "RECEIVED",
+        "elapsed_seconds": 188.85050088399998,
+        "cap": 352,
+        "input_tokens": 344,
+        "output_tokens": 263,
+        "stop": "stop",
+        "scores": {
+          "public": {
+            "passed": 0,
+            "methods": 4
+          },
+          "hidden": {
+            "passed": 7,
+            "methods": 16
+          },
+          "integration": {
+            "passed": 0,
+            "methods": 4
+          }
+        },
+        "passed": 7
+      },
+      "repair": {
+        "state": "INVALID_REPLY",
+        "transport": "RECEIVED",
+        "elapsed_seconds": 396.11881514299967,
+        "cap": 416,
+        "input_tokens": 642,
+        "output_tokens": 311,
+        "stop": "stop",
+        "rejection": {
+          "source_lines": 17,
+          "out_of_range": [
+            18
+          ],
+          "stripped_previous_lines": 8,
+          "raw_explanation_present": true,
+          "explanation_accepted": false,
+          "executed": false
+        }
+      }
+    },
+    "measured": {
+      "input_tokens": 986,
+      "output_tokens": 574,
+      "combined_tokens": 1560,
+      "elapsed_seconds": 584.9693160269996,
+      "calls": 2
+    },
+    "diagnosis": "MISSING",
+    "restored": null,
+    "regressions": null,
+    "scope_id": "51c361e93cc3d69dd2218a02159af4efbb320756892bff9bb15f116257d95118",
+    "prompt_bound": 2003
+  },
+  "limitations": [
+    "one known pulse decoder regression",
+    "no live specialist request",
+    "no deployment"
+  ],
+  "deadline_fixture": {
+    "first_suite_failures": 1,
+    "first_worker_b": "TIMEOUT",
+    "cold_probes": [
+      {
+        "model": "late",
+        "timeout": 0.5,
+        "result": {
+          "a": "TIMEOUT",
+          "b": "AWAITING_INSPECTION"
+        },
+        "times": {
+          "b-1.json": 0.448,
+          "a-1.json": 0.531
+        },
+        "touched": [
+          "build_target.py",
+          "build_log.py"
+        ]
+      },
+      {
+        "model": "slow",
+        "timeout": 0.5,
+        "result": {
+          "a": "TIMEOUT",
+          "b": "TIMEOUT"
+        },
+        "times": {
+          "b-1.json": 0.522,
+          "a-1.json": 0.512
+        },
+        "touched": [
+          "build_log.py"
+        ]
+      }
+    ],
+    "after_probes": [
+      {
+        "model": "late",
+        "timeout": 0.5,
+        "result": {
+          "a": "TIMEOUT",
+          "b": "AWAITING_INSPECTION"
+        },
+        "times": {
+          "a-1.json": 0.524,
+          "b-1.json": 0.003
+        },
+        "touched": [
+          "build_target.py",
+          "build_log.py"
+        ]
+      },
+      {
+        "model": "slow",
+        "timeout": 0.5,
+        "result": {
+          "a": "TIMEOUT",
+          "b": "AWAITING_INSPECTION"
+        },
+        "times": {
+          "a-1.json": 0.518,
+          "b-1.json": 0.003
+        },
+        "touched": [
+          "build_target.py",
+          "build_log.py"
+        ]
+      }
+    ],
+    "timeout_seconds": 0.5,
+    "production_deadline_changed": false
+  }
+}

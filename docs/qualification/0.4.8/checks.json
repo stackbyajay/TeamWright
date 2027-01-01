@@ -1,0 +1,237 @@
+{
+  "version": "0.4.8",
+  "date_IST": "2026-12-27",
+  "distribution": "TeamWright",
+  "verdict": "OFFLINE_PASS",
+  "live": {
+    "status": "NOT_TESTED",
+    "new_model_calls": 0,
+    "real_skill_credits": 0,
+    "original_vibration": "BLOCKED"
+  },
+  "regression": {
+    "command": "python3 -B -m unittest discover -v",
+    "passed": 612,
+    "elapsed_seconds": 399.579,
+    "log_sha256": "bdb5ad892b9b2703866a1d34ae7c4c3fba4442c282dd863d633079626a3b64b2",
+    "new_tests_included": {
+      "capacity": 20,
+      "measurement": 7,
+      "recovery": 15
+    },
+    "runtime_files_sha256": {
+      "aura/__main__.py": "7639d1d4eb09c38de38a751ff6506302852fb526a9d47f07c9969c70e50f9069",
+      "aura/capacity.py": "523e9ed0c212ef7c6e7bd94e85cb9f8c3b065815564ce7e101e4731c8fd4b740",
+      "aura/design.py": "2cd1bc697f543240e7dc32d0c37b175b4473855fbb27555d1263790302f02d54",
+      "aura/dialogue.py": "dc34d7c65755f43ca607a09d2485cc9fff93e5818ca5fe8a469cb5c7af1d8bdc",
+      "aura/hierarchy.py": "751f6a99f0cb8720aacb58ea2b720044db52b6da6c6c57a784e4ff7f53132a54",
+      "aura/organisation.py": "03c4ae3d757e73baeb6d057a2f796f1b846c05e20e9b49f2133b915ca12509ce",
+      "aura/programme.py": "bc6277a6aa7d65c33e427d6c57c5779c3a160a5f1eb9f0d23379044bf68ca3c6",
+      "aura/progress.py": "f1723b3ba47faa3ff181c67b641b4b8d21118e3ff4ee29d7d124bcdd7452353a",
+      "aura/recovery.py": "e157ef8771b7048dec257d9ce2e7571d86bd6275f899cc67ebfdbd02704e9a3e",
+      "aura/routing.py": "1651bc398485526464cb49ca2badbbdd39b8daf802588cb4463c0100a52c3d2a",
+      "aura/supervision.py": "0f69be607a5a24010d9c91c3fff9fa0dd5877f945b4dc35c8bdc99a0e1ca01b3",
+      "aura/worker.py": "70a053373a2b93acd88bb723c98414b85cc3afe6931e46c6687ec6a524c71076",
+      "docs/capacity/vibration.json": "a3f5265d71f280bd6ae9587bdddee715485d284fb465ceaef6c0d00201761fc9",
+      "tests/test_capacity48.py": "7a5ee3fdc2e9a601424517e61f04f628a1b4526ad66bd8e3012980f1442d0700",
+      "tests/test_measure48.py": "b84c41de2ddf1d2c4f745b345729a259a894662ef94c0c565b1cc129f518339f",
+      "tests/test_recovery48.py": "76445245da71fd3f2d3b321f9d25960f0dc8f616b5c15b9edad080b911610d96",
+      "tools/measure_capacity48.py": "199ddaa153ff1d1ec4fe214020465626ae32c75881c2db72836eeb5f39adf8cd",
+      "pyproject.toml": "ca95e6193d113c8d1e4b00317f0df1ce627d804d61fd6c52593cda8344dc8a49",
+      "tools/check_capacity48.py": "50b48ffd1f4b2c08e422e0c99fafdea074ca25a8de92be0ce24b200bcf92a7d8"
+    }
+  },
+  "smoke": {
+    "demo": "PASS",
+    "trusted_replay": "PASS",
+    "make_targets": [
+      "audit",
+      "capture",
+      "lab",
+      "native"
+    ],
+    "make": "PASS",
+    "offline_install_and_replay": "PASS",
+    "wheel_sha256": "ea281256850c761fae520b958e443fe4fb53745509839c958bdca5d975aac41d"
+  },
+  "earlier_evidence": {
+    "v047_replay": "MATCH",
+    "pcm_v047": "MATCH",
+    "vibration_checks": {
+      "passed": 6,
+      "failed": 1,
+      "untested": 26
+    },
+    "reconciled": {
+      "source": "d1c98a7759ddb289c3615cea",
+      "source_changed": false,
+      "capacity": {
+        "fingerprint": "e2d75cd2fbfbae9a7b9a5b129ba52d9d58d615691edd75de58cc4bb21c6c4650",
+        "source": "observed",
+        "startup_ms": 67130,
+        "prompt_milli_tps": 5800,
+        "output_milli_tps": 270,
+        "timeout_seconds": 600,
+        "max_output_tokens": 512,
+        "evidence": "37145ada5085912d61b4b3bde6169e8f2e810bc5fe10742d3f36261940a92892",
+        "observation_id": "62fb800c166e97afe10d68422d874a67529d35b5e06829d363f8f567cf7b9625"
+      },
+      "advice": {
+        "integration_gate": "WITHHELD",
+        "retained": [],
+        "cases": [
+          {
+            "task": "a",
+            "cause": "TIMEOUT",
+            "owner": "engineering-1",
+            "action": "Compare startup, prompt and generation time with the call limit before proposing a new plan.",
+            "blocked": [
+              "c",
+              "d"
+            ],
+            "alternatives": [],
+            "alternative_reason": "NO_CAPACITY_RECORD"
+          },
+          {
+            "task": "b",
+            "cause": "IMPLEMENTATION_FAILED",
+            "owner": "engineering-1",
+            "action": "Review the public contract and boundary cases. Keep private checks with quality.",
+            "blocked": [
+              "d"
+            ],
+            "alternatives": [],
+            "alternative_reason": "NO_CAPACITY_RECORD"
+          }
+        ],
+        "approval_required_for_changes": true
+      },
+      "live_calls": 0
+    }
+  },
+  "capacity_assumptions": {
+    "reserve_ms": 10000,
+    "historical_workload": "Stress at full allowed output for A, C and D. B uses completed counts.",
+    "inputs": {
+      "adc_decode": {
+        "prompt_tokens": 650,
+        "output_tokens": 512
+      },
+      "alarm_limits": {
+        "prompt_tokens": 636,
+        "output_tokens": 60
+      },
+      "sample_changes": {
+        "prompt_tokens": 650,
+        "output_tokens": 512
+      },
+      "shock_report": {
+        "prompt_tokens": 650,
+        "output_tokens": 512
+      }
+    }
+  },
+  "simulation": {
+    "result": "PASS",
+    "live_calls": 0,
+    "archived_scenario": {
+      "status": "NEEDS_REVISION",
+      "loaded_model": false,
+      "estimated_ms": {
+        "a": 2085496,
+        "b": 409009,
+        "c": 2085496,
+        "d": 2085496
+      },
+      "feasible_output": {
+        "a": 110,
+        "b": 111,
+        "c": 110,
+        "d": 110
+      }
+    },
+    "first": {
+      "waves": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ]
+      ],
+      "gate": "WITHHELD",
+      "preserved": [
+        "a",
+        "c",
+        "d"
+      ],
+      "incident": {
+        "task": "b",
+        "cause": "IMPLEMENTATION_FAILED",
+        "owner": "engineering-1",
+        "action": "Review the public contract and boundary cases. Keep private checks with quality.",
+        "blocked": [
+          "e",
+          "f"
+        ],
+        "alternatives": [
+          "alternate"
+        ],
+        "alternative_reason": null
+      },
+      "original_unchanged": true
+    },
+    "new_offer": {
+      "approval": "separate simulated decision",
+      "prior_approvals_inherited": 0,
+      "profile": "alternate",
+      "waves": [
+        [
+          "a"
+        ],
+        [
+          "b"
+        ],
+        [
+          "c"
+        ],
+        [
+          "d"
+        ],
+        [
+          "e"
+        ],
+        [
+          "f"
+        ]
+      ],
+      "before_join": "READY",
+      "after_join": "COMPLETE",
+      "fixture_qualifications": 6
+    }
+  },
+  "reviews": {
+    "timing": {
+      "cases": 12000,
+      "fit": 2027,
+      "exceeds_time": 4288,
+      "exceeds_output": 5685
+    },
+    "allocation": {
+      "scenarios": 5000,
+      "ties": 1393,
+      "eligible_alternatives": 2208
+    },
+    "supervision": {
+      "capacities": [
+        1,
+        2
+      ],
+      "reconciliation": "PASS",
+      "duplicate_pickups": 0
+    },
+    "record": "docs/review-0.4.8.md"
+  }
+}

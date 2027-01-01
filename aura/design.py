@@ -11,6 +11,9 @@ from .intake import questions, text
 from .organisation import assemble
 
 
+QUALITY_GATE = 'Pass independent component and integration tests.'
+
+
 def _name(value):
     return isinstance(value, str) and re.fullmatch('[a-z][a-z0-9_]{0,63}', value)
 
@@ -21,7 +24,7 @@ def _names(items):
     return set(items)
 
 
-def _contracts(spec):
+def _contracts(spec, *, adaptive=False):
     """One owner per write target, even when more than one requirement changes it."""
     external = _names(spec['inputs'])
     contracts = spec['contracts']
@@ -66,7 +69,7 @@ def _contracts(spec):
         elevated = any(u['risk']=='elevated' for u in units)
         # Transparent planning prior, not a prediction calibrated to model throughput.
         low = 4 + 2*len(units) + 2*int(elevated) + 2*max(0,len(needs)-1)
-        require(2*low <= 55, 'split the overloaded module before assigning ' + m)
+        require(adaptive or 2*low <= 55, 'split the overloaded module before assigning ' + m)
         effort[name] = [low, 2*low]
         tasks.append(dict(id=name, module=m, needs=needs))
         basis[name] = dict(module=m, contracts=units, checks=[u['check'] for u in units],
@@ -78,10 +81,10 @@ def _contracts(spec):
     return tasks, basis, effort
 
 
-def design(spec, cap=None, budget=None):
+def design(spec, cap=None, budget=None, *, allocate_reviews=True):
     """Compare feasible staffing alternatives without running code or calling a model."""
     required = {'goal','outcome','constraints','questions','inputs','contracts','limits'}
-    require(isinstance(spec,dict) and required <= spec.keys() <= required | {'deadline_minutes'},
+    require(isinstance(spec,dict) and required <= spec.keys() <= required | {'wav_prediction','deadline_minutes','routing','capacity','management','review','delegation'},
             'supply a goal, outcome, constraints, questions, inputs, contracts and limits')
     require(text(spec['goal']) and text(spec['outcome']) and isinstance(spec['constraints'], list)
             and spec['constraints'] and all(map(text,spec['constraints'])), 'clarify outcome and constraints')
@@ -98,10 +101,39 @@ def design(spec, cap=None, budget=None):
         deadlines.append(budget)
     require(all(type(n) is int and n > 0 for n in deadlines), 'supply a positive minute deadline')
     deadline = min(deadlines, default=None)
-    tasks, basis, effort = _contracts(spec)
+    from . import team
+    tasks, basis, effort = _contracts(spec, adaptive='management' in spec)
+    policy = team.validate(spec, basis) if 'management' in spec else None
+    analysis = None
     jobs = {t['id']:dict(needs=t['needs']) for t in tasks}
     review, integration = [2,4], [4,8]
     slots = min(cap or 4, limits['workers'], len(jobs))
+    routes, missing, capacity = None, [], None
+    if 'capacity' in spec:
+        require('routing' in spec and isinstance(spec['capacity'],dict),
+                'capacity planning requires a routing rule and a capacity object')
+    if 'delegation' in spec:
+        require(isinstance(spec['delegation'], dict) and policy and 'workforce' in policy,
+                'prepare a delegation snapshot with the current workforce')
+    if 'routing' in spec:
+        from .routing import plan
+        routes, missing = plan(spec['routing'], basis, capacity=spec.get('capacity'), limits=limits, team=policy,
+                                        delegation=spec.get('delegation'))
+        capacity = routes.pop('capacity', None)
+    if capacity:
+        slots = min(slots, capacity['max_parallel_calls'])
+        if not policy:
+            from .capacity import apply_forecast
+            apply_forecast(capacity, effort)
+    if policy:
+        analysis = team.assess(policy, basis, routes, spec['routing']['needs'], capacity, effort, missing)
+        if 'delegation' in routes:
+            disabled = set(routes['delegation']['unavailable'])
+            analysis['unavailable'] = sorted(set(analysis['unavailable']) | disabled)
+            analysis['standby'] = sorted(set(analysis['standby']) - disabled)
+        jobs = team.attach(jobs, analysis)
+        slots = min(slots, max(1,len(analysis['active_members'])), policy.get('resource',{}).get('slots',4))
+    target = policy.get('target_minutes') if policy else None
     options = []
     for n in range(1, slots+1):
         result = estimate(jobs, n, effort, review, integration)
@@ -110,7 +142,11 @@ def design(spec, cap=None, budget=None):
                             high=result['high']['elapsed_minutes'], ceiling=bound,
                             fits_deadline=deadline is None or bound<=deadline))
     possible = [o for o in options if o['fits_deadline']]
-    if deadline is not None and possible:
+    preferred = [o for o in possible if target and o['high'] <= target]
+    if preferred:
+        selected = preferred[0]
+        reason = 'Fewest concurrent slots meeting the advisory high scenario target.'
+    elif deadline is not None and possible:
         selected = possible[0]
         reason = 'Fewest slots whose conservative single-pass bound fits the deadline.'
     else:
@@ -118,8 +154,25 @@ def design(spec, cap=None, budget=None):
         reason = 'Fastest high scenario, then fastest low scenario, then fewest slots.'
     blocks = []
     if not possible:
-        blocks.append('No staffing option meets the conservative deadline. Reduce scope or change the deadline.')
+        if policy:
+            blocks.append('No tested slot count meets the explicit deadline with these assignments. Review the split or deadline.')
+        else:
+            blocks.append('No staffing option meets the conservative deadline. Reduce scope or change the deadline.')
     needed = len(jobs) * limits['tokens_per_call']
+    serial_seconds = len(jobs)*limits['seconds_per_call']
+    if capacity and len(routes['assignments'])==len(jobs):
+        fitted = capacity['tasks'].values()
+        needed = sum(f['output_limit'] for f in fitted)
+        serial_seconds = sum(f['budget_ms']//1000 for f in fitted)
+    if 'wav_prediction' in spec:
+        from .wav_worker81 import validate_design
+        validate_design(spec, tasks)
+        if spec['wav_prediction']=='v3':
+            needed = 2 * (len(jobs)-1) * limits['tokens_per_call']
+            serial_seconds = (2*len(jobs)-1) * limits['seconds_per_call']
+        else:
+            needed *= 2
+            serial_seconds *= 2
     if needed > limits['total_output_tokens']:
         blocks.append('Insufficient output allowance for one attempt per module. Revise scope or limits.')
     org = assemble(jobs)
@@ -130,7 +183,11 @@ def design(spec, cap=None, budget=None):
         if info['role']=='domain-lead':
             groups[person]=[person]
     compute = dict(**limits, calls=len(jobs), output_ceiling=needed,
-                   serialized_seconds=len(jobs)*limits['seconds_per_call'], attempts_per_task=1)
+                   serialized_seconds=serial_seconds, attempts_per_task=1)
+    if 'wav_prediction' in spec:
+        compute.update(wav_prediction=spec['wav_prediction'], calls=2*len(jobs), public_corrections_per_task=1)
+        if spec['wav_prediction']=='v3':
+            compute.update(calls=2*(len(jobs)-1),tool_tasks=['c'])
     recommendation = dict(version=1, design_id=digest(spec), inputs=spec['inputs'],
                           requested_cap=cap, options=options,
                           selected=selected, reason=reason, basis=basis, deadline_minutes=deadline,
@@ -139,24 +196,55 @@ def design(spec, cap=None, budget=None):
                           estimates='Minutes are assumptions. Start at 4, add 2 per contract, 2 for elevated risk and 2 per extra predecessor. Double for the high scenario.',
                           review_policy='One separate verifier checks every assignment and the integrated result.',
                           escalation='Stop on an unmet prerequisite, a failed check or exhaustion. Replan before any new attempt.')
+    if routes is not None:
+        if 'delegation' in routes:
+            recommendation['delegation'] = routes.pop('delegation')
+        recommendation['routing'] = routes
+        blocks.extend(missing)
+    if capacity:
+        recommendation['capacity'] = capacity
+        if policy:
+            capacity['basis'] = ('Historical or estimated demand is advisory. CAUTION permits owner review. '
+                                 'Only the declared output and request limits bind execution.')
+        if not policy:
+            recommendation['estimates'] += ' Use at least the forecast provider minutes rounded up for each fitted job.'
+        if missing:
+            recommendation['reason'] += ' Provisional staffing only. Resolve blocked routes first.'
+    if policy:
+        recommendation.update(management=analysis, project_id=policy['project_id'])
+        recommendation['estimates'] += (' Study each module for input reading, unfamiliar work, uncertainty, '
+                                        'trial skills and onboarding. Timing history is advisory.')
+        if target and selected['high'] > target:
+            analysis['warnings'].append(dict(signal='TARGET_AT_RISK', target_minutes=target,
+                                             action='Discuss schedule risks. Continue under approved limits.'))
+        recommendation['management_id'] = digest(analysis)
     scope = dict(outcome=spec['outcome'], acceptance=[u['check'] for u in spec['contracts']] +
-                 ['Pass independent component and integration tests.'], constraints=spec['constraints'],
+                 [QUALITY_GATE], constraints=spec['constraints'],
                  questions=spec['questions'], approval='confirm', cap=selected['cap'],
                  work_minutes=effort, review_minutes=review, integration_minutes=integration)
     if deadline is not None:
         scope['budget_minutes']=deadline
-    return dict(mission=dict(goal=spec['goal'], tasks=tasks), scope=scope, recommendation=recommendation)
+    draft = dict(mission=dict(goal=spec['goal'], tasks=tasks), scope=scope, recommendation=recommendation)
+    if allocate_reviews or 'review' in spec:
+        from .review_plan import allocate
+        recommendation.update(version=2, review_request=spec.get('review', {}))
+        draft['review_plan'] = allocate(jobs, recommendation['review_request'], recommendation)
+    return draft
 
 
 def preview(spec, cap=None, budget=None):
     """Draft a team even when no starter or test files exist. Never approve work."""
     from .intake import forecast
     from .lead import delegation
+    from .hierarchy import hierarchy
     draft = design(spec, cap, budget)
     jobs = {t['id']:dict(needs=t['needs'], files={t['module']+'.py':None})
             for t in draft['mission']['tasks']}
-    report = forecast(spec['goal'], jobs, draft['scope'], draft['scope']['cap'], {}, budget)
+    report = forecast(spec['goal'], jobs, draft['scope'], draft['scope']['cap'], {}, budget,
+                      management=draft['recommendation'].get('management'))
     report['recommendation'] = draft['recommendation']
+    from .review_plan import attach
+    attach(report, draft['review_plan'])
     if report['questions']:
         report['approval_reasons']=['Resolve open questions before confirmation.']
     if draft['recommendation']['blockers']:
@@ -165,7 +253,7 @@ def preview(spec, cap=None, budget=None):
                        NEEDS_INPUT='Resolve the outstanding questions and present the plan again.',
                        AWAITING_CONFIRMATION='Review the contracts and supply independent fixtures before presenting for approval.')
     return dict(draft, status='DRAFT' if report['status']=='AWAITING_CONFIRMATION' else report['status'],
-                dispatched=False, forecast=report, delegation=delegation(report),
+                dispatched=False, forecast=report, delegation=delegation(report), hierarchy=hierarchy(report),
                 next_action=next_action[report['status']])
 
 

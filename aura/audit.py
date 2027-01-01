@@ -4,6 +4,7 @@ from pathlib import Path
 
 from .engineering import digest, inspect_proposal, integrate, load_project, require, unique_object, verify
 from .organisation import assemble, authorize
+from . import peer_review as peers
 from .queue import independent_worker, validate, worker_identity
 from .intake import rebuild
 
@@ -21,11 +22,22 @@ def audit(project, folder, *, rerun=False):
         locked = json.loads((root/'requirements.json').read_text(),object_pairs_hook=unique_object)
         require(digest(locked)==digest(plan['scope']), 'requirements record differs from accepted scope')
     validate(plan)
+    from .diagnosis65 import check_plan
+    check_plan(plan)
     require(digest(saved['plan']) == saved['plan_id'] == digest(plan)
             and list(plan['jobs']) == list(saved['plan']['jobs']), 'different mission inputs')
     require(saved['state']=='READY_FOR_REVIEW' and set(saved['tasks'])==set(plan['jobs']),
             'incomplete mission')
+    peers.validate_history(saved)
+    if 'execution' in saved:
+        from .execute import validate_results
+        validate_results(saved, complete=True)
     _timeline(saved, root)
+    if 'routing' in plan.get('scope',{}).get('recommendation',{}):
+        from .worker import recheck
+        recheck(root, saved, saved['tasks'])
+        require(saved['events'][-1].get('integration_id')==digest(saved['integration']),
+                'changed integration record')
     changes, expected, inventories = {}, {}, {}
     join = saved['integration']
     require(join['status']=='PASS' and join['reviewer'].strip(),'missing integration approval')
@@ -66,6 +78,8 @@ def audit(project, folder, *, rerun=False):
             _check(last[stage], job[stage], digest(code),baseline['ids'])
             expected[key+'/'+stage] = job[stage]
     expected['integrated'] = plan['final']
+    from . import mission57
+    mission57.replay(join, plan['final'], changes)
     all_files = {n:text for files in changes.values() for n,text in files.items()}
     actual = root/'candidate'
     require({p.name for p in actual.iterdir()}==set(all_files) and
@@ -99,7 +113,10 @@ def audit(project, folder, *, rerun=False):
         require(fresh['status']=='PASS' and all(fresh['suites'][k]['ids']==r['ids'] and
                 (legacy or fresh['suites'][k]['subtests']==r['subtests'])
                 for k,r in join['suites'].items()), 'fresh integration did not reproduce')
-    return dict(consistency='PASS', scope='CHECKED' if 'scope' in plan else 'UNRECORDED',
+    decisions = [e for e in saved['events'] if e['action'] == 'PEER_REVIEW']
+    summary = dict(peer_reviews=len(decisions),
+                   peer_rejections=sum(e['decision'] == 'REQUEST_CHANGES' for e in decisions))
+    return dict(**(summary if peers.owners(saved) else {}), consistency='PASS', scope='CHECKED' if 'scope' in plan else 'UNRECORDED',
                 agreement_source=plan.get('scope',{}).get('agreement',{}).get('source',
                     'historical_automatic' if 'scope' in plan else 'UNRECORDED'),
                 saved_failure_ids='UNRECORDED' if legacy else 'CHECKED', saved_subtests='UNRECORDED' if legacy else 'MATCH',
@@ -143,10 +160,13 @@ def _counts(row):
     require(row['status']==status, 'outcome contradicts counts')
 
 
-def _schedule(saved):
+def _schedule(saved, root=None):
     """Validate causal ordering across tasks as well as each individual history."""
     from math import isfinite
     import re
+    from .coaching import validate_history
+    validate_history(saved, root)
+
     def number(n):
         return type(n) in (int,float) and isfinite(n)
 
@@ -175,6 +195,8 @@ def _schedule(saved):
         kind = event['action']
         if kind == 'CREATED':
             require(i == 0, 'second mission origin')
+        elif kind == 'PEER_REVIEW' and 'task' not in event:
+            require(joining is None and completed == set(jobs), 'out of order integration review')
         elif kind == 'JOIN':
             require(joining is None and completed == set(jobs) and not occupied,
                     'premature or duplicate integration')
@@ -192,6 +214,41 @@ def _schedule(saved):
             name = event.get('task')
             require(name in jobs and joining is None,'unrecognised event')
             if kind == 'CLAIM':
+                require(not {'workforce_hold','artifact_hold'} & event.keys() or 'delegation' in event,
+                        'workforce hold outside delegation')
+                if 'delegation' in event or agreement.get('delegation_version') == 1:
+                    from .hierarchy import route
+                    delegation = event.get('delegation')
+                    require(isinstance(delegation,dict) and delegation ==
+                            route(saved['plan']['scope'], name, delegation.get('requested_by')),
+                            'missing or incorrect manager delegation')
+                    window = [k for k in jobs if k not in occupied | completed
+                              and set(jobs[k]['needs']) <= completed]
+                    if 'evidence_hold' in event:
+                        held = event['evidence_hold']
+                        require('routing' in saved['plan']['scope']['recommendation']
+                                and isinstance(held, list) and held
+                                and held==[k for k in window if k in held and jobs[k]['needs']],
+                                'invalid prerequisite evidence hold')
+                        window = [k for k in window if k not in held]
+                    from .team import window as team_window
+                    recommendation = saved['plan']['scope']['recommendation']
+                    if 'artifact_hold' in event:
+                        conflicts = event['artifact_hold']
+                        require('workforce' in recommendation.get('management', {})
+                                and isinstance(conflicts, list) and conflicts
+                                and conflicts == [k for k in window if k in conflicts] and name not in conflicts,
+                                'invalid artifact hold')
+                        window = [k for k in window if k not in conflicts]
+                    if 'workforce_hold' in event:
+                        holds = event['workforce_hold']
+                        require('workforce' in recommendation.get('management', {})
+                                and isinstance(holds, list) and holds
+                                and holds == [k for k in window if k in holds] and name not in holds,
+                                'invalid workforce hold')
+                        window = [k for k in window if k not in holds]
+                    window = team_window(recommendation, window, occupied)
+                    require(name in window[:cap-len(occupied)], 'assignment outside eligible window')
                 require(set(jobs[name]['needs']) <= completed, 'dependency not verified')
                 require(len(occupied)<cap and name not in occupied|completed, 'invalid slot allocation')
                 occupied.add(name)
@@ -211,9 +268,11 @@ def _schedule(saved):
                     workers[name] = event['worker'].casefold()
                 if kind == 'CHECK':
                     independent_worker(saved,event['reviewer'])
-                    if strict and 'organisation' in saved['plan']:
-                        require(not checks, 'concurrent use of the same verifier')
-                    checks.add(name)
+                    # A peer veto closes its own submission without using the verifier.
+                    if event['reviewer'] not in peers.owners(saved):
+                        if strict and 'organisation' in saved['plan']:
+                            require(not checks, 'concurrent use of the same verifier')
+                        checks.add(name)
                 if kind == 'CHECKED' or (kind=='EXPIRED' and event['stage']=='CHECKING'):
                     checks.discard(name)
                 if kind in ('BUILD_FAILED','SUBMIT') or (kind=='EXPIRED' and event['stage']=='BUILDING'):
@@ -232,7 +291,7 @@ def _timeline(saved, root):
     require(type(limit) is int and 1<=limit<=3, 'invalid attempt budget')
     for event in events:
         require('task' not in event or event['task'] in saved['tasks'], 'unrecognised task')
-    _schedule(saved)
+    _schedule(saved, root)
     final = events[-1]
     require(final['action']=='JOINED' and final['status']=='PASS' and
             final['candidate']==saved['integration']['candidate'] and events[-2]['action']=='JOIN'
@@ -294,12 +353,16 @@ def _attempts(saved, root, name, trail, tickets):
                     and event.get('worker') == worker, 'late submission or wrong worker')
             state = 'SUBMITTED'
             check_count = 0
+        elif action == 'PEER_REVIEW':
+            require(state == 'SUBMITTED', 'peer review out of order')
         elif action == 'CHECK':
             require(state == 'SUBMITTED', 'review out of order')
             check_count += 1
             require(check_count <= saved['attempt_limit'], 'verification budget exceeded')
             reviewer = event['reviewer']
-            authorize(saved, name, 'reviewer', reviewer)
+            # Peer rejections are already matched to their unexecuted history row.
+            if reviewer not in peers.owners(saved):
+                authorize(saved, name, 'reviewer', reviewer)
             require(isinstance(reviewer, str) and reviewer.strip()
                     and reviewer.strip().casefold() not in task['contributors'][:index+1],
                     'invalid reviewer')

@@ -50,7 +50,7 @@ def authorize(s, name, action, actor):
     require(actor == expected, f'only {expected} can perform this assignment')
 
 
-def reports(s):
+def reports(s, *, unverified=()):
     """Compute subtree progress from durable task state, never from a chat summary."""
     org = s['plan']['organisation']
     children = {name:[] for name in org['people']}
@@ -66,8 +66,9 @@ def reports(s):
             tasks.extend(walk(child))
         if tasks:
             rows[name] = dict(total=len(tasks), verified=sum(
-                s['tasks'][k]['state']=='VERIFIED' for k in tasks),
-                blockers=[k for k in tasks if s['tasks'][k]['state']=='BLOCKED'])
+                s['tasks'][k]['state']=='VERIFIED' and k not in unverified for k in tasks),
+                blockers=[k for k in tasks if k in unverified or
+                          (s.get('state')!='CANCELLED' and s['tasks'][k]['state']=='BLOCKED')])
         return tasks
     walk('chief')
     return rows

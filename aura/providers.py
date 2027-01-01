@@ -15,6 +15,7 @@ from threading import TIMEOUT_MAX
 from urllib.parse import urlsplit
 
 from .engineering import MAX_BYTES, require, unique_object
+from .envelopes import decode_object
 
 
 ENDPOINTS = {
@@ -288,11 +289,15 @@ def _custom(packet, profile):
     module, function = profile["adapter"].split(":")
     try:
         callback = getattr(importlib.import_module(module), function)
+    except (TimeoutError, ProviderTimeout):
+        raise ProviderTimeout("custom adapter timed out during loading") from None
     except Exception:
         raise ValueError("cannot load custom adapter, check installation and module:function") from None
     require(callable(callback), "custom adapter must be callable")
     try:
         return callback(packet, profile.copy())
+    except (TimeoutError, ProviderTimeout):
+        raise ProviderTimeout("custom adapter timed out") from None
     except Exception:
         raise ValueError("custom adapter failed, check its configuration") from None
 
@@ -317,7 +322,11 @@ def lead(request, instructions, profile):
     body = _chat_payload(profile, instructions, request, 'json')
     reply = _decode(_request(url, profile, key, body))
     model = _reported_model(reply, profile, key)
-    data = _decode(_content(reply, profile['kind']))
+    if profile['kind']=='ollama' and 'max_tokens' in profile and 'eval_count' in reply:
+        count = reply['eval_count']
+        require(type(count) is int and 0<count<=profile['max_tokens'],
+                'reported generation outside the approved budget')
+    data = decode_object(_content(reply, profile['kind']),_decode)
     require(not key or key not in json.dumps(data,ensure_ascii=False), 'credential echoed in draft')
     return data, model
 
@@ -342,7 +351,13 @@ def propose(packet: dict, profile: dict, *, receipt=None, usage=None) -> dict:
                 value = reply.get(metric)
                 if type(value) is int and value >= 0:
                     usage[field] = value
-        files = _decode(_content(reply, profile["kind"]))
+            # Optional local telemetry, stored on the same bound request receipt.
+            for metric, field in [('load_duration','load_ns'), ('prompt_eval_duration','prompt_eval_ns'),
+                                  ('eval_duration','generation_ns')]:
+                value = reply.get(metric)
+                if type(value) is int and 0 <= value < 10**15:
+                    usage[field] = value
+        files = decode_object(_content(reply, profile["kind"]),_decode)
     require(isinstance(files, dict) and files.keys() == packet["files"].keys(),
             "proposal must replace exactly the assigned files")
     require(files != packet["files"], "provider proposed no change")

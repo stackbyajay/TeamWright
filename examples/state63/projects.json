@@ -1,0 +1,143 @@
+{
+  "lockout": {
+    "causes": {
+      "A": "Every rejected request restarts the block.",
+      "B": "A new block lasts one tick too long.",
+      "C": "Idle ticks count as accepted requests.",
+      "D": "Idle ticks fail to reduce the remaining block."
+    },
+    "checks": {
+      "P": [
+        [
+          1,
+          1,
+          1,
+          1
+        ],
+        2
+      ],
+      "Q": [
+        [
+          1,
+          0,
+          1
+        ],
+        1
+      ],
+      "R": [
+        [
+          0,
+          1,
+          0
+        ],
+        2
+      ]
+    },
+    "probe": [
+      [
+        0,
+        0,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      2
+    ],
+    "source": "def lockout(requests, delay):\n    remaining = 0\n    out = []\n    for request in requests:\n        accepted = 0\n        if remaining:\n            remaining -= request\n        elif request:\n            remaining = delay\n            accepted = 1\n        out.append(accepted)\n    return out",
+    "spec": "lockout(requests, delay) starts ready. Accept a 1 when ready, blocking the next delay ticks. During a block, reject requests and count down each tick, including idle zeros. Return 1 on acceptance, else 0. Binary requests, positive delay.",
+    "state": "remaining"
+  },
+  "streak": {
+    "causes": {
+      "A": "A zero is counted as the start of a run.",
+      "B": "The threshold comparison excludes equality.",
+      "C": "A one increments the run twice.",
+      "D": "Output uses the run before the update."
+    },
+    "checks": {
+      "P": [
+        [
+          1,
+          1,
+          1
+        ],
+        3
+      ],
+      "Q": [
+        [
+          1,
+          0,
+          0
+        ],
+        2
+      ],
+      "R": [
+        [
+          0,
+          1
+        ],
+        2
+      ]
+    },
+    "probe": [
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        0
+      ],
+      3
+    ],
+    "source": "def streak(bits, threshold):\n    run = 0\n    out = []\n    for bit in bits:\n        if bit:\n            run += 1\n        else:\n            run = 1\n        out.append(int(run >= threshold))\n    return out",
+    "spec": "streak(bits, threshold) tracks consecutive ones from run 0. A zero resets run to zero. After each binary digit return 1 if run is at least threshold, else 0. threshold >= 2.",
+    "state": "run"
+  },
+  "tank": {
+    "causes": {
+      "A": "Arrivals are used before delivery.",
+      "B": "Only one unit can be delivered per tick.",
+      "C": "The storage cap excludes one usable unit.",
+      "D": "Delivery is never subtracted."
+    },
+    "checks": {
+      "P": [
+        [
+          3,
+          0,
+          0
+        ],
+        2
+      ],
+      "Q": [
+        [
+          0,
+          1
+        ],
+        3
+      ],
+      "R": [
+        [
+          5
+        ],
+        4
+      ]
+    },
+    "probe": [
+      [
+        1,
+        5,
+        0,
+        0,
+        1
+      ],
+      4
+    ],
+    "source": "def tank(arrivals, capacity):\n    stock = 0\n    out = []\n    for amount in arrivals:\n        sent = min(stock, 2)\n        stock -= sent\n        stock = min(capacity - 1, stock + amount)\n        out.append(sent)\n    return out",
+    "spec": "tank(arrivals, capacity) starts with stock 0. Each tick first deliver up to two stored units, then add the nonnegative arrival, limiting stock to the positive capacity. Return deliveries.",
+    "state": "stock"
+  }
+}

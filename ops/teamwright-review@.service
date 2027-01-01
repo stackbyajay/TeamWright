@@ -1,0 +1,19 @@
+[Unit]
+Description=TeamWright local reviewer for %i
+After=network.target
+StartLimitIntervalSec=3600
+StartLimitBurst=3
+
+[Service]
+Type=exec
+NotifyAccess=main
+WatchdogSec=60
+WorkingDirectory=%h/TeamWright
+ExecStart=/usr/bin/python3 -B -m aura.durable run %h/.local/state/teamwright/%i
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=default.target

@@ -7,7 +7,7 @@ from .engineering import require
 from .organisation import assemble
 
 
-def _scenario(edges, order, cap, build, review, integration):
+def _scenario(edges, order, cap, build, review, integration, members):
     # Dependency bound with unlimited seats and no wait for a reviewer.
     finish, paths = {}, {}
     for name in order:
@@ -24,6 +24,8 @@ def _scenario(edges, order, cap, build, review, integration):
         for name, needs in edges.items():
             if len(active) == cap:
                 break
+            if members.get(name) and any(members.get(k)==members[name] for k in active):
+                continue
             if name not in schedule and verified.issuperset(needs):
                 active[name] = now + build[name]
                 schedule[name] = dict(start=now, submit=active[name])
@@ -60,7 +62,8 @@ def estimate(jobs, cap, effort, review, integration):
         edges[name] = needs
     order = list(TopologicalSorter(edges).static_order())  # CycleError is a ValueError.
     low, high = (_scenario(edges, order, cap, {n: effort[n][i] for n in jobs},
-                           review[i], integration[i]) for i in (0, 1))
+                           review[i], integration[i],
+                          {n:job.get("member") for n,job in jobs.items()}) for i in (0, 1))
 
     people = assemble(jobs)['people']
     counts = Counter(person['role'] for person in people.values())
@@ -98,6 +101,8 @@ def planning_ceiling(jobs, cap, effort, review, integration):
             for name, job in jobs.items():
                 if len(submits) == cap:
                     break
+                if job.get('member') and any(jobs[k].get('member')==job['member'] for k in submits):
+                    continue
                 if name not in done and name not in submits and done.issuperset(job['needs']):
                     submits[name] = now + effort[name][1]
             # The first submission is no later than the minimum upper bound,

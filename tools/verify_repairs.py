@@ -89,7 +89,8 @@ def collect(folder):
     with TemporaryDirectory() as tmp:
         project=Path(tmp)/'source'
         prepare_project(project,contract)
-        proposal,report=prepare(project)
+        # Reconstruct the consent format that was actually presented.
+        proposal,report=prepare(project,review='review_plan' in scope)
         expected=lock_plan(proposal,report,scope['agreement'])
     require(type(state['attempt_limit']) is int and state['attempt_limit']==2
             and type(state['cap']) is int and state['cap']==1

@@ -37,7 +37,10 @@ def plans():
             and all(work[k]['files'] == [m[0]] and work[k]['reviewer'] == 'quality'
                     for k, m in MODULES.items())
             and [row['needs'] for row in work.values()] == [[], [], ['a', 'b']]
-            and report['staffing']['reviewers'] == 1 and report['staffing']['managers'] == 3
+            and report['staffing']['verifiers'] == 1 and report['staffing']['managers'] == 3
+            and report['staffing']['reviewers'] == len(report['review_plan']['reviewers']) == 2
+            and report['review_plan']['verifier'] == 'quality'
+            and report['review_plan']['status'] == 'PLANNED'
             and len(rec['coordination_seats']) == 1, 'unexpected telemetry team')
     require([row['cap'] for row in rec['options']] == [1, 2, 3]
             and rec['selected'] == rec['options'][1] and rec['deadline_minutes'] is None,

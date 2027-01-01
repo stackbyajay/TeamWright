@@ -1,0 +1,1 @@
+Implement `clips(frames)`. Each (sequence, left, right) tuple is an observed stereo packet with signed 16-bit PCM samples. Return the number of samples equal to -32768 or 32767. Count both channels and every observed row, including retransmissions.

@@ -1,0 +1,7 @@
+{
+  "goal": "Repair DMA position decoding and PCM period accounting for a trace with explicit wrap counts.",
+  "tasks": [
+    {"id": "position", "module": "dma_position", "needs": []},
+    {"id": "periods", "module": "pcm_periods", "needs": []}
+  ]
+}

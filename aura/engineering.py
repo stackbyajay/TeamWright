@@ -52,6 +52,27 @@ def packet(job, ticket, scope=None):
         context = {k:scope[k] for k in ('goal','restatement','acceptance','constraints','decisions','answers')}
         if 'lead_update' in scope:
             context['lead_update'] = scope['lead_update']
+        if scope.get('agreement', {}).get('delegation_version') == 1:
+            from .hierarchy import hierarchy
+            # Give the engineer only the public handoff for this write target.
+            items = hierarchy(scope)['assignments'].items()
+            matches = [(k,v) for k,v in items if set(v['files']) == set(job['files'])]
+            require(len(matches) == 1, 'expected one module owner')
+            name, item = matches[0]
+            context['assignment'] = dict(task=name, manager=item['manager'], builder=item['builder'],
+                                         reviewer=item['reviewer'], handoffs=item['handoffs'],
+                                         outputs=item['outputs'], checks=item['checks'])
+            route = scope.get('recommendation', {}).get('routing')
+            if route:
+                assigned = route['assignments'][name]
+                context['assignment']['skills'] = assigned['skills']
+                team = scope['recommendation'].get('management')
+                if team:
+                    context['project_brief'] = team.get('brief', [])
+            correction = scope.get('revision', {}).get('correction')
+            if correction and correction['task'] == name:
+                context['assignment']['advisory_correction'] = {
+                    key: correction[key] for key in ('message','steps')}
         brief = 'Accepted mission\n' + json.dumps(context, ensure_ascii=False) + '\n\n' + brief
     return {'ticket': ticket, 'brief': brief, 'files': dict(job['files']),
             'public_tests': dict(job['public']), 'instructions': job['instructions']}
@@ -91,8 +112,23 @@ class Evidence(unittest.TextTestResult):
         super().__init__(*args,**kwargs)
         self.started = []
         self.subtests = []
+        self.observations = []
+    def note(self, test, err):
+        # Short assertion or exception only, never attach a traceback or stdout.
+        if not REPORT_PUBLIC_DETAILS:
+            return
+        self.observations.append(dict(test=test.id(), kind=err[0].__name__,
+                                      detail=str(err[1]).split('\\n')[0][:140]))
+    def addFailure(self, test, err):
+        self.note(test, err)
+        super().addFailure(test, err)
+    def addError(self, test, err):
+        self.note(test, err)
+        super().addError(test, err)
     def addSubTest(self, test, subtest, err):
         self.subtests.append(subtest.id())
+        if err:
+            self.note(subtest, err)
         super().addSubTest(test, subtest, err)
 warnings.filterwarnings('error', message='It is deprecated to return a value.*',
                         category=DeprecationWarning)
@@ -103,11 +139,13 @@ counts = dict(ids=sorted(result.started), subtests=sorted(result.subtests),
               ran=result.testsRun, failures=len(result.failures),
               errors=len(result.errors), skipped=len(result.skipped),
               expected=len(result.expectedFailures), unexpected=len(result.unexpectedSuccesses))
+if REPORT_PUBLIC_DETAILS:
+    counts['observations'] = result.observations
 Path('counts.json').write_text(json.dumps(counts))
 """
 
 
-def run_suite(code, tests, timeout=10):
+def run_suite(code, tests, timeout=10, *, public_details=False):
     """Fresh copies avoid stale imports. Trusted input only. No sandbox."""
     check_sources(code)
     check_sources(tests)
@@ -122,8 +160,9 @@ def run_suite(code, tests, timeout=10):
             for name, text in files.items():
                 (root/folder/name).write_text(text, encoding='utf-8')
         record = dict(source=digest(code), suite=digest(tests), status='ERROR')
+        script = 'REPORT_PUBLIC_DETAILS = ' + str(public_details is True) + '\n' + _RUNNER
         with (root/'log').open('w+b') as output:
-            proc = subprocess.Popen([sys.executable, '-I', '-B', '-c', _RUNNER],
+            proc = subprocess.Popen([sys.executable, '-I', '-B', '-c', script],
                                     cwd=root, stdin=subprocess.DEVNULL, stdout=output,
                                     stderr=subprocess.STDOUT, start_new_session=True,
                                     env={'PATH': os.defpath, 'HOME': tmp, 'TMPDIR': tmp})

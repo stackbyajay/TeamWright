@@ -1,0 +1,17 @@
+{
+  "outcome": "Schedule packed PCM frames at a fixed tick frequency without accumulating rounding drift.",
+  "acceptance": [
+    "Count only whole frames completed by the specified tick.",
+    "Compute a single payload in bytes and preserve the total over any interval.",
+    "Cover exact and fractional rates, zero-frame packets, invalid inputs and large ticks."
+  ],
+  "constraints": [
+    "Preserve the public signatures and validation. Change only the return arithmetic.",
+    "Use a fixed number of integer operations. The modules must be independently testable."
+  ],
+  "review": {"required": true, "owners": ["code-review", "test-review"], "risks": ["complex_subsystem"]},
+  "questions": {},
+  "work_minutes": {"boundary": [1, 3], "packet": [1, 3]},
+  "review_minutes": [1, 2],
+  "integration_minutes": [1, 2]
+}

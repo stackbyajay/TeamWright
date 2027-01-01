@@ -10,3 +10,9 @@ Open the existing run. Reconcile expired work against the saved attempt. An expi
 4. Resume on the existing directory. Run `aura dispatch RUN` or `aura follow RUN --rounds 10 --interval 2` to reconcile and fill open slots. Never reuse an expired ticket, relabel old work as new, or repeat a completed sibling job. Stop stale consumers separately when safe.
 5. If only the requirements lock survived an interrupted first launch and no dispatch occurred, the same confirmation on unchanged inputs can resume it. If the identity file or work artifacts exist but the database is missing, stop. Restore a consistent copy of the run. Never delete the identity marker to clear an error.
 6. Inspect the combined suite decision. All component checks may pass while integration fails. Preserve failed evidence and the reason, refuse export, and send the issue to the quality lead. Never start a new ticket solely to hide a blocked integration.
+
+## Single-attempt designs
+
+Use `aura status RUN` first. Resume on the same host with the original files. If only the coordinator stopped, surviving workers can still produce receipts. Wait for them or for expiry. Calling `aura parallel RUN --profile NAME` again can start other eligible tickets. A previously picked-up ticket cannot spend a second request. Do not issue a manual pickup for a provider worker or reuse any reserved provider label.
+
+An absent outbox packet can be restored from its active assignment with `aura follow RUN --rounds 1`. Preserve conflicting packets, incomplete evidence and failure receipts for review. If a worker died after pickup, escalate the ambiguous request. The reservation remains until expiry and the one-attempt contract forbids a retry. A cancelled mission accepts no late handoff or export. Verify unaffected work independently whenever it remains eligible.

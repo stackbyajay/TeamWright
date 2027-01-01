@@ -15,6 +15,8 @@ def delegation(report):
     work = report['work']
     capacity = report['staffing']['cap']
     ready = [key for key, item in work.items() if not item['needs']]
+    from .team import window
+    first = window(report.get('recommendation',{}), ready)[:capacity]
     ready_for_confirmation = report['status']=='AWAITING_CONFIRMATION' and not report['questions']
     assignments = {}
     for key, item in work.items():
@@ -27,8 +29,8 @@ def delegation(report):
                 requires_revision=report['status']=='NEEDS_REVISION',
                 interface_owner='engineering' if 'engineering' in tree['people'] else 'chief',
                 follow_up_owner='programme', integration_reviewer=tree['integration_reviewer'],
-                first_after_confirmation=ready[:capacity] if ready_for_confirmation else [],
-                waiting_for_capacity=ready[capacity:] if ready_for_confirmation else [],
+                first_after_confirmation=first if ready_for_confirmation else [],
+                waiting_for_capacity=[k for k in ready if k not in first] if ready_for_confirmation else [],
                 waiting_for_dependencies=[k for k,v in work.items() if v['needs']],
                 peak_builders=report['staffing']['peak_builders'])
 
@@ -38,7 +40,11 @@ def display(report):
     if 'work' not in report or report.get('status') not in (
             'AWAITING_CONFIRMATION','NEEDS_INPUT','NEEDS_REVISION'):
         return report
-    return dict(report,delegation=delegation(report))
+    view = dict(report,delegation=delegation(report))
+    if 'recommendation' in report:
+        from .hierarchy import hierarchy
+        view['hierarchy'] = hierarchy(report)
+    return view
 
 
 def review(request, draft, cap, budget):
@@ -70,6 +76,8 @@ def review(request, draft, cap, budget):
     require(not set(briefs).intersection('test_'+m for m in briefs)
             and 'test_integrated' not in briefs,'module overlaps a test')
     preview = intake.forecast(request,jobs,scope,cap,{},budget)
+    from .review_plan import allocate, attach
+    attach(preview, allocate(jobs, {}))
     if budget is not None:
         scope['budget_minutes'] = budget
     return dict(status='NEEDS_INPUT' if preview['questions'] else 'DRAFT',

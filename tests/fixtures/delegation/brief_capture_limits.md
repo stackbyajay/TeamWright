@@ -1,0 +1,1 @@
+Implement `limits(max_clips, max_missing)` returning the two values as a tuple in this order. Both must be non-negative built-in integers. Raise ValueError for any other input, including floats and booleans.

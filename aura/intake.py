@@ -47,10 +47,10 @@ def questions(decisions, answers):
     return pending
 
 
-def forecast(goal, jobs, inputs, cap, answers, budget, *, historical=False):
+def forecast(goal, jobs, inputs, cap, answers, budget, *, historical=False, management=None):
     required = {'outcome', 'acceptance', 'constraints', 'questions', 'work_minutes',
                 'review_minutes', 'integration_minutes'}
-    require(isinstance(inputs, dict) and required <= inputs.keys() <= required | {'approval','budget_minutes','cap'},
+    require(isinstance(inputs, dict) and required <= inputs.keys() <= required | {'approval','budget_minutes','cap','review'},
             'provide outcome, acceptance, constraints, questions and three minute estimates')
     require(text(goal) and text(inputs['outcome']), 'provide a concrete goal and outcome')
     for name in ('acceptance', 'constraints'):
@@ -58,8 +58,10 @@ def forecast(goal, jobs, inputs, cap, answers, budget, *, historical=False):
         require(isinstance(values, list) and values and all(map(text, values)),
                 'specify ' + name)
     pending = questions(inputs['questions'], answers)
+    from .team import attach
+    jobs = attach(jobs, management)
     result = estimate(jobs, cap, inputs['work_minutes'], inputs['review_minutes'], inputs['integration_minutes'])
-    require(all(pair[1] <= 55 for pair in inputs['work_minutes'].values()),
+    require(management is not None or all(pair[1] <= 55 for pair in inputs['work_minutes'].values()),
             'split work over 55 minutes to fit a builder lease')
     require(inputs.get('approval','automatic') in ('automatic','confirm'), 'invalid approval setting')
     limits = [inputs['budget_minutes']] if 'budget_minutes' in inputs else []
@@ -87,17 +89,18 @@ def forecast(goal, jobs, inputs, cap, answers, budget, *, historical=False):
                 requested_budget_minutes=budget, work=work, **result)
 
 
-def prepare(project, cap=None, *, answers=None, budget=None, historical=False, prior=None):
+def prepare(project, cap=None, *, answers=None, budget=None, historical=False, prior=None, revision=None, review=False):
     """Read one copy of the inputs for both review and queue creation."""
     design_path = Path(project)/'design.json'
     auto = None
+    require(revision is None or design_path.is_file(), 'a revised mission needs a design project')
     if design_path.exists():
         from .design import design
         require(design_path.resolve().is_relative_to(Path(project).resolve()),'design file outside project')
         require(not any((Path(project)/file).exists() for file in ('mission.json','scope.json')),
                 'use design.json or a prepared mission and scope, never both')
         spec = json.loads(design_path.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
-        auto = design(spec,cap,budget)
+        auto = design(spec,cap,budget,allocate_reviews=review)
         plan = load_project(project, config=auto['mission'])
         cap = auto['scope']['cap']
     else:
@@ -140,7 +143,8 @@ def prepare(project, cap=None, *, answers=None, budget=None, historical=False, p
         return plan, dict(status='NEEDS_INPUT', goal=plan['goal'], questions=gaps,
                           decisions=inputs.get('questions',{}), answers=answers,
                           next_action='Complete missing fields in scope.json and supply any decisions with --answer.')
-    report = forecast(plan['goal'], plan['jobs'], inputs, cap, answers, budget, historical=historical)
+    report = forecast(plan['goal'], plan['jobs'], inputs, cap, answers, budget, historical=historical,
+                      management=auto['recommendation'].get('management') if auto else None)
     if auto:
         proposal = report['recommendation'] = auto['recommendation']
         if report['questions']:
@@ -148,6 +152,11 @@ def prepare(project, cap=None, *, answers=None, budget=None, historical=False, p
         if proposal['blockers']:
             report.update(status='NEEDS_REVISION',approval_reasons=proposal['blockers'],
                           prompt='Resolve the planning constraints and present an updated plan.')
+    if review or 'review' in inputs or auto and 'review_plan' in auto:
+        from .review_plan import allocate, attach
+        attach(report, auto['review_plan'] if auto else allocate(plan['jobs'], inputs.get('review', {})))
+    if revision is not None:
+        report['revision'] = revision
     # Canonical JSON sorts mapping keys. Bind dispatch order separately.
     report['scope_id'] = digest([plan, list(plan['jobs']), inputs, report])
     return plan, report
@@ -158,7 +167,8 @@ def rebuild(project, saved):
     historical = old.get('approval')=='automatic'
     cap = old.get('recommendation',{}).get('requested_cap',saved['cap'])
     plan, report = prepare(project, cap, answers=old['answers'],
-                           budget=old['requested_budget_minutes'], historical=historical)
+                           budget=old['requested_budget_minutes'], historical=historical,
+                           revision=old.get('revision'), review='review_plan' in old)
     if 'recommendation' in old:
         require(saved['cap']==report['staffing']['cap'], 'queue differs from selected staffing')
     if historical:
@@ -166,3 +176,20 @@ def rebuild(project, saved):
         return dict(plan,scope=dict(report,status='ACCEPTED',approval='automatic'))
     from .dialogue import lock_plan
     return lock_plan(plan,report,old['agreement'])
+
+
+def ensure_current(root, state):
+    """Before spending a design ticket, reconcile frozen and current inputs."""
+    scope = state['plan'].get('scope', {})
+    if 'recommendation' not in scope and not scope.get('review_plan', {}).get('required'):
+        return
+    from .dialogue import history, read
+    require(digest(history(root)) == digest(scope['agreement']['turns']),
+            'confirmation history changed')
+    origin = read(root / 'project.json')
+    require(digest(origin.get('revision')) == digest(scope.get('revision')),
+            'replan history changed')
+    rebuilt = rebuild(origin['project'], state)
+    require(digest(rebuilt) == state['plan_id']
+            and list(rebuilt['jobs']) == list(state['plan']['jobs']),
+            'approved project differs from current inputs')

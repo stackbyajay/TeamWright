@@ -45,12 +45,20 @@ def presentation(report, note, source=None):
         updated['lead_model'] = source
     if note:
         updated['lead_update'] = note
+    correction = report.get('revision',{}).get('correction')
+    if correction:
+        updated['restatement'] = report['revision']['correction_outcome']
+    elif note:
         updated['restatement'] = note
     if report['status']=='AWAITING_CONFIRMATION':
         updated['prompt'] = ('Does this goal, staffing, timing and acceptance plan match your intent? '
                              'Reply yes to lock and start, no to pause, or type a correction.')
     elif report['status']=='NEEDS_INPUT':
         updated['prompt'] = 'Resolve outstanding questions before confirmation. For yes/no choices use revise with --answer id=value.'
+    if correction:
+        updated['prompt'] = ('This correction keeps the previously agreed outcome. Revision text is a '
+                             'discussion note only. For a new goal or outcome, replan without the correction. '
+                             + updated.get('prompt',''))
     return updated
 
 
@@ -66,13 +74,116 @@ def record(run, turns, action, reply, shown, options, source=None):
 def begin(run, project, cap=None, *, answers=None, budget=None):
     run = Path(run)
     opts = dict(cap=cap,budget=budget,answers=answers or {})
+    return _present(run, project, opts)
+
+
+def _correction_binding(plan, report, revision):
+    """Bind a correction to its original job and named incoming and outgoing interfaces."""
+    from .hierarchy import hierarchy
+    note = revision['correction']
+    name = note['task']
+    tasks = hierarchy(report)['assignments']
+    require(name in revision['failed_tasks'] and name in tasks, 'correction needs the failed task')
+    task = tasks[name]
+    require(note['module'] == task['module'] and note['engineer'] == task['builder']
+            and note['manager'] == task['manager'], 'correction owner or module changed')
+    links = [(src, tasks[src]['module'], value, dst, row['module'])
+             for dst, row in tasks.items() for value, src in sorted(row['handoffs'].items())
+             if name in (src, dst)]
+    # Retain only a digest of the original inputs, including the target and
+    # integration checks. Sibling implementation changes may be proposed.
+    # Freeze all public design terms (including the goal, outcome, consumer
+    # checks and decision definitions). Staffing flags may still be revisited.
+    answers = revision['correction_answers']
+    require(all(answers.get(k) == digest(v) for k,v in report['answers'].items()),
+            'changed decision invalidates the correction, replan without advice')
+    return digest([note, task, links, plan['jobs'][name], plan['final'],
+                   report['recommendation']['design_id'], revision['correction_outcome'], answers])
+
+
+def _check_correction(plan, report):
+    revision = report.get('revision', {})
+    fields = {'correction','correction_binding','correction_answers','correction_outcome'}
+    if fields & revision.keys():
+        require(fields <= revision.keys() and
+                revision.get('correction_binding') == _correction_binding(plan, report, revision),
+                'manager correction no longer matches the approved task')
+
+
+def _prepare_offer(project, **opts):
+    plan, report = prepare(project, review=True, **opts)
+    _check_correction(plan, report)
+    from .workforce import gate
+    with gate(report):
+        return plan, report
+
+
+def replan(run, destination, *, project=None, cap=None, budget=None, correction=None):
+    """Start a new discussion after a terminal failure. Never reopen a spent ticket."""
+    root, target = Path(run).resolve(), Path(destination).resolve()
+    state = Queue(root/'run.db').snapshot()
+    scope = state['plan'].get('scope', {})
+    require(state['state'] == 'BLOCKED' and 'recommendation' in scope,
+            'replan requires a blocked designed mission')
+    require(digest(history(root)) == digest(scope['agreement']['turns']),
+            'previous confirmation history changed')
+    original = Path(read(root/'project.json')['project']).resolve()
+    source = original if project is None else Path(project).resolve()
+    require(not target.exists() and all(not target.is_relative_to(p) for p in (root, source, original)),
+            'place the new discussion outside previous runs and project inputs')
+    # These counts describe the failed assignment. Nothing is inherited as a
+    # solution, an answer to a new question, a fresh authorisation or credit.
+    previous = scope['recommendation']
+    if 'routing' in previous:
+        from .progress import progress
+        decision = progress(root, state=state)['supervision']
+        require(decision['replan_allowed'], 'reconcile approval, handoff and review evidence before replanning')
+    ceiling = previous['requested_cap'] or previous['compute']['workers']
+    revision = dict(parent_mission=state['id'], parent_plan=state['plan_id'],
+                    previous_worker_limit=min(ceiling, previous['compute']['workers']),
+                    parent_snapshot=digest(state), previous_goal=scope['goal'],
+                    previous_budget_minutes=scope['budget_minutes'], previous_cap=state['cap'],
+                    previous_attempts=sum(t['attempt'] for t in state['tasks'].values()),
+                    failed_tasks=[k for k,t in state['tasks'].items() if t['state']=='BLOCKED'],
+                    verified_tasks=[k for k,t in state['tasks'].items() if t['state']=='VERIFIED'],
+                    last_event=state['events'][-1]['action'],
+                    integration=state.get('integration',{}).get('status','NOT_TESTED'),
+                    policy='Fresh mission and budget. Review all tasks again. No past approvals or calls transfer.')
+    if correction is not None:
+        from .coaching import correction_for
+        note = correction_for(state, correction)
+        require(note['ref'] == correction, 'incorrect manager correction reference')
+        revision['correction'] = note
+        revision['correction_outcome'] = scope['restatement']
+        revision['correction_answers'] = {k:digest(v) for k,v in scope['answers'].items()}
+        revision['correction_binding'] = _correction_binding(state['plan'], scope, revision)
+    # Re-evaluate all previously permitted options. A short deadline may
+    # require more engineers than the last plan actually staffed.
+    opts = dict(cap=revision['previous_worker_limit'] if cap is None else cap,
+                budget=scope['budget_minutes'] if budget is None else budget,
+                answers={}, revision=revision)
+    return _present(target, source, opts)
+
+
+def _present(run, project, opts):
+    # Validate the draft before allocating a destination or creating intake.lock.
+    _, report = _prepare_offer(project, **opts)
     with exclusive(run):
         require(not (run/'run.db').exists() and not history(run)
                 and not (run/'requirements.json').exists(), 'use a fresh run folder')
         guard_start(run)
-        _,report = prepare(project,**opts)
-        dump(run/'project.json',{'project':str(Path(project).resolve())})
+        origin = {'project':str(Path(project).resolve())}
+        if 'revision' in opts:
+            origin['revision'] = opts['revision']
+        dump(run/'project.json', origin)
         return record(run, [], 'present', '',presentation(report,None),opts)
+
+
+def _check_lineage(turns, revision):
+    expected = digest(revision)
+    require(all(digest(item['options'].get('revision')) == expected and
+                digest(item['presentation'].get('revision')) == expected for item in turns),
+            'replan history changed')
 
 
 def lock_plan(plan, report, agreement):
@@ -87,10 +198,19 @@ def lock_plan(plan, report, agreement):
             digest(presentation(report,shown.get('lead_update'),last.get('source'))) == digest(shown)
             and agreement['presentation_id']==digest(shown),
             'agreement does not match the final presentation')
+    if 'revision' in report or any('revision' in t.get('options',{}) or
+                                   'revision' in t['presentation'] for t in turns):
+        _check_lineage(turns, report.get('revision'))
+    _check_correction(plan, report)
+    if 'correction' in report.get('revision', {}):
+        version = agreement.get('delegation_version')
+        require(type(version) is int and version == 1, 'manager correction requires task delegation')
     scope = dict(report,status='ACCEPTED',approval='explicit',agreement=agreement)
     if 'recommendation' in report:
         require(agreement.get('attempt_limit')==1, 'designed missions allow a single attempt per task')
-    if 'lead_update' in shown:
+    if 'correction' in report.get('revision',{}):
+        scope['restatement'] = report['revision']['correction_outcome']
+    elif 'lead_update' in shown:
         scope['restatement'] = shown['lead_update']
     return dict(plan,scope=scope)
 
@@ -107,7 +227,9 @@ def respond(run, message, *, revise=False, answers=None, cap=None, budget=None, 
         guard_start(run)
         turns = history(run)
         require(turns,'start the discussion with new')
-        project = read(run/'project.json')['project']
+        origin = read(run/'project.json')
+        _check_lineage(turns, origin.get('revision'))
+        project = origin['project']
         last = turns[-1]
         old = last['presentation']
         opts = dict(last['options'],answers=last['options']['answers'].copy())
@@ -117,7 +239,7 @@ def respond(run, message, *, revise=False, answers=None, cap=None, budget=None, 
         if locked.exists():
             require(not revise and decision=='yes','a lock exists, resume the approved start with yes')
         def refresh():
-            plan, report = prepare(project,prior=old.get('decisions',{}),**opts)
+            plan, report = _prepare_offer(project,prior=old.get('decisions',{}),**opts)
             opts['answers'] = report['answers'].copy()
             return plan, report
 
@@ -137,7 +259,7 @@ def respond(run, message, *, revise=False, answers=None, cap=None, budget=None, 
             if callable(answers):
                 answers = answers()
             opts['answers'].update(answers or {})
-            _,report = prepare(project,**opts)
+            _,report = _prepare_offer(project,**opts)
             return record(run,turns,'revise',message,presentation(report,message),opts)
         require(not answers and cap is None and budget is None,'use revise for scope changes')
         if decision!='yes':
@@ -169,7 +291,7 @@ def respond(run, message, *, revise=False, answers=None, cap=None, budget=None, 
             opts['answers'].update(data['answers'])
             if data['cap'] is not None:
                 opts['cap'] = data['cap']
-            _, report = prepare(project,**opts)
+            _, report = _prepare_offer(project,**opts)
             shown = presentation(report,data['restatement'],source)
             if data['question'] is not None:
                 shown.update(status='NEEDS_REVISION',prompt=data['question'])
@@ -195,7 +317,9 @@ def respond(run, message, *, revise=False, answers=None, cap=None, budget=None, 
             agreement = dict(turns=turns,turn=len(turns),reply=message,at=timestamp(),
                              attempt_limit=attempt_limit,
                              presentation_id=digest(shown),source='demo_replay' if fixture else 'operator')
+        if not locked.exists() and 'recommendation' in report:
+            agreement['delegation_version'] = 1
         frozen = lock_plan(plan,report,agreement)
         dump(locked,frozen['scope'])
         Queue(run/'run.db').create(frozen,cap=report['staffing']['cap'],attempt_limit=attempt_limit)
-        return dispatch(run)
+        return dispatch(run, detailed=True)

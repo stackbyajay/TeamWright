@@ -25,7 +25,8 @@ class Worker(unittest.TestCase):
         self.path=Path(self.enterContext(tempfile.TemporaryDirectory()))/'mission'
         self.queue=Queue(self.path/'run.db')
         dialogue.begin(self.path,PROJECT)
-        dialogue.respond(self.path,'yes',fixture=True)
+        # Exercise the operator path under mocked provider transport only.
+        dialogue.respond(self.path,'yes')
 
     def call(self, name='a', legacy=False):
         cli=['ollama',str(self.path),name,'--model','local-tiny'] if legacy else [

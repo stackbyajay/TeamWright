@@ -1,0 +1,66 @@
+{
+  "mode": "offline_fixture",
+  "live_model": "NOT_TESTED",
+  "success": {
+    "state": "READY_FOR_REVIEW",
+    "workers": {
+      "a": {
+        "pid": 10,
+        "start_ns": 147893666,
+        "end_ns": 3818844480
+      },
+      "b": {
+        "pid": 11,
+        "start_ns": 0,
+        "end_ns": 3821783693
+      }
+    },
+    "overlap_ns": 3670950814,
+    "calls": 3,
+    "joins": 1,
+    "replay": "PASS",
+    "tests": 8,
+    "events": [
+      "CREATED",
+      "CLAIM/a",
+      "CLAIM/b",
+      "PICKUP/b",
+      "PICKUP/a",
+      "SUBMIT/a",
+      "CHECK/a",
+      "CHECKED/a",
+      "SUBMIT/b",
+      "CHECK/b",
+      "CHECKED/b",
+      "CLAIM/c",
+      "PICKUP/c",
+      "SUBMIT/c",
+      "CHECK/c",
+      "CHECKED/c",
+      "JOIN",
+      "JOINED"
+    ]
+  },
+  "cancellation": {
+    "state": "CANCELLED",
+    "calls": 2,
+    "stale": "REJECTED",
+    "export": "REFUSED"
+  },
+  "restart": {
+    "interruption": "SIGKILL",
+    "calls_at_recovery": 2,
+    "recovered": [
+      "a",
+      "b"
+    ],
+    "duplicates": 0,
+    "dependent_attempts_at_recovery": 0,
+    "state": "READY_FOR_REVIEW",
+    "calls": 3,
+    "joins": 1,
+    "replay": "PASS",
+    "tests": 8
+  },
+  "result": "PASS"
+}

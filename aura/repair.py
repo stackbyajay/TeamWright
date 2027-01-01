@@ -56,7 +56,7 @@ def choose(report, *, remaining):
 
 
 def _assertion(expr):
-    """Only a direct equality or a single call inside assertRaises(ValueError)."""
+    """Recognize only supported, direct public test patterns."""
     if isinstance(expr, ast.With) and len(expr.items) == len(expr.body) == 1:
         item, = expr.items
         inner, = expr.body
@@ -65,6 +65,15 @@ def _assertion(expr):
             return inner.value, 'ValueError'
     if isinstance(expr, ast.Expr) and isinstance(expr.value, ast.Call):
         check = expr.value
+        # A strict integer check needs an identity witness. Plain equality
+        # would silently accept both a matching float and a Boolean.
+        if ast.unparse(check.func) == 'self.assertIs' and len(check.args) == 2 and not check.keywords:
+            inspect_type, expected = check.args
+            if (isinstance(inspect_type, ast.Call) and isinstance(inspect_type.func, ast.Name)
+                    and inspect_type.func.id == 'type' and len(inspect_type.args) == 1
+                    and not inspect_type.keywords and isinstance(expected, ast.Name)
+                    and expected.id == 'int'):
+                return inspect_type.args[0], int
         if ast.unparse(check.func) == 'self.assertEqual' and len(check.args) == 2 and not check.keywords:
             try:
                 return check.args[0], repr(ast.literal_eval(check.args[1]))
@@ -94,6 +103,9 @@ def _example(job,failures):
                 if (not isinstance(call,ast.Call) or not isinstance(call.func,ast.Name)
                         or call.func.id not in names or call.keywords):
                     continue
+                if expected is int and any(isinstance(n, ast.Call)
+                                           for a in call.args for n in ast.walk(a)):
+                    continue
                 try:
                     args=[repr(ast.literal_eval(a)) for a in call.args]
                 except (ValueError,TypeError):
@@ -114,6 +126,8 @@ def observe(job, baseline):
             'public baseline did not reproduce')
     case,module,name,args,expected=_example(job,failures)
     call=f'{name}({args})'
+    if expected is int:
+        call, expected = f'type({call}) is int', 'True'
     source=f"""import json, unittest
 from {module} import {name}
 class Trace(unittest.TestCase):

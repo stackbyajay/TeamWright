@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TeamWright · Manager advice and verification</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#162d30;font-family:system-ui,-apple-system,sans-serif;line-height:1.48}
+main{max-width:1100px;margin:auto;padding:27px 28px}header,footer,.line,.pills,.metric{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #ccd4ce;padding-bottom:17px}header b{font-size:20px;letter-spacing:-.6px}
+header b:before{content:'TW';font:700 13px ui-monospace,monospace;display:inline-block;color:#ebffdb;background:#174644;padding:9px 6px;border-radius:9px;margin-right:9px;vertical-align:2px}
+small,footer,.note{color:#495e5c;font-size:13px}.eyebrow, .tag, .team{font:700 12px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(28px,5.4vw,51px);line-height:1.07;letter-spacing:-.045em;margin:12px 0}
+.intro{max-width:765px;color:#425957;margin:0 0 19px;font-size:16px}
+.hero{padding:26px 0 4px}.eyebrow,.team{color:#196460}
+.pills{display:grid;grid-template-columns:repeat(3,1fr);background:#e2e6df;padding:5px;border-radius:12px;gap:5px}
+label{font-size:14px;font-weight:650;cursor:pointer;display:grid;place-items:center;padding:10px 6px;text-align:center;border-radius:9px;line-height:1.3}
+label:hover{background:#d5ded6}input{position:absolute;opacity:0;width:1px;height:1px}
+#good:checked~.pills [for=good],#bad:checked~.pills [for=bad],#new:checked~.pills [for=new]{background:#153e3f;color:#fff}
+#good:focus-visible~.pills [for=good],#bad:focus-visible~.pills [for=bad],#new:focus-visible~.pills [for=new]{outline:3px solid #c4841d}
+section{display:none}#good:checked~.good,#bad:checked~.bad,#new:checked~.new{display:block}
+.metric{margin:18px 0 14px;padding:19px 22px;background:#d9efe5;border-radius:12px}.bad .metric{background:#f8e4da}.new .metric{background:#dce7f4}
+h2{letter-spacing:-.03em;font-size:23px;line-height:1.2;margin:4px 0}p{margin:5px 0 0}.metric strong{font-size:29px;letter-spacing:-.04em}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}article,.box{background:white;border:1px solid #d5dcd4;border-radius:13px;padding:16px}
+h3{margin:4px 0 12px;font-size:19px;letter-spacing:-.02em}.job{border-top:1px solid #e2e6df;padding-top:12px;margin-top:12px}.job b{font-size:15px}
+.job small{display:block;margin:3px 0 8px}.tag{font-size:10.5px;display:inline-block;letter-spacing:.045em;border-radius:5px;padding:5px 8px}
+.ok{background:#e0f4e7;color:#175239}.fail{color:#912d16;background:#fde5de}.wait{color:#624710;background:#f9edc8}.next{color:#284e80;background:#e1edff}
+.box{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:24px}.box h3{margin:0 0 5px;font-size:16px}.box p{font-size:14px}
+.note{margin:15px 0}footer{border-top:1px solid #c9d1cc;margin-top:18px;padding-top:13px}
+@media(max-width:680px){main{padding:17px 14px}.hero{padding:21px 0 0}.grid,.box{grid-template-columns:1fr;gap:10px}header small{font-size:11px}header b{font-size:17px}label{font-size:12px;padding:10px 3px}.intro{font-size:14px}.metric{padding:14px}.metric strong{font-size:23px}.job{display:grid;grid-template-columns:1fr auto;gap:2px}.job small{grid-column:1/-1;grid-row:2;margin:0}.tag{align-self:start}.job b{font-size:14px}.box{gap:15px}}
+@media print{section{display:block;break-inside:avoid}.pills{display:none}.grid{grid-template-columns:repeat(3,1fr)}main{padding:0}}
+
+html{color-scheme:light} .metric p{max-width:650px}
+article p{font-size:14px}.job{display:flex;justify-content:space-between;align-items:baseline;gap:5px;flex-wrap:wrap}
+.fact{padding:12px 0 2px;display:block;font-size:15px;font-weight:600}
+@media(max-width:680px){.metric{gap:6px}.metric strong{font-size:18px}h2{font-size:19px}.job{display:flex}.tag{font-size:10px}.grid,.box{gap:10px}.job b{font-size:14px}article,.box{padding:14px}.metric p{font-size:14px}}
+</style></head><body><main>
+<header><b>TeamWright</b><small>v0.4.3 &nbsp; / &nbsp; 27 December 2026</small></header>
+<div class="hero"><div class="eyebrow">Engineering study &nbsp; / &nbsp; Stereo PCM</div>
+<h1>One failed check, two blocked tasks</h1>
+<p class="intro">Follow the manager’s response to an invalid input limit. The first two views replay inspected code. The last view shows what a local model actually recommended.</p></div>
+<div role="group" aria-label="Evidence view">
+<input id="bad" type="radio" name="case" checked><input id="good" type="radio" name="case"><input id="new" type="radio" name="case">
+<div class="pills"><label for="bad">1 · Failure</label><label for="good">2 · Correction</label><label for="new">3 · Local model</label></div>
+<section class="bad"><div class="metric"><div><h2>Original mission blocked</h2><p>Public examples passed. The verifier caught a Boolean passed as an integer limit.</p></div><strong>3 of 6 verified</strong></div>
+<div class="grid"><article><span class="team">Engineering 1</span><h3>Capture inputs</h3><div class="job"><b>A · Read frames</b><span class="tag ok">Verified</span></div><div class="job"><b>B · Validate limits</b><span class="tag fail">Failed</span></div></article><article><span class="team">Engineering 2</span><h3>Signal analysis</h3><div class="job"><b>C · Count clipping</b><span class="tag ok">Verified</span></div><div class="job"><b>D · Count gaps</b><span class="tag ok">Verified</span></div></article><article><span class="team">Engineering 3</span><h3>Final report</h3><div class="job"><b>E · Grade capture</b><span class="tag wait">Blocked</span></div><div class="job"><b>F · Build report</b><span class="tag wait">Blocked</span></div></article></div>
+<div class="box"><div><h3>Why did the other team keep working?</h3><p>C and D need only the frames from A. Their manager asked how to count repeated frames. The engineer confirmed that both channels on every received row count.</p></div><div><h3>Why was export refused?</h3><p>E needs B, C and D. F needs the grade from E. B failed its only attempt, so the queue withheld both downstream tickets. The programme manager escalated the failure.</p></div></div><p class="note">Green means verified. Red marks a failed independent check. Amber means the task never started. The original mission remains closed.</p></section>
+<section class="good"><div class="metric"><div><h2>Fresh mission ready for human review</h2><p>The owner confirmation was simulated. Every assignment received a new ticket.</p></div><strong>6 of 6 verified</strong></div>
+<div class="grid"><article><span class="team">Engineering 1</span><h3>Capture inputs</h3><div class="job"><b>A · Read frames</b><span class="tag ok">Verified</span></div><div class="job"><b>B · Validate limits</b><span class="tag ok">Verified</span></div></article><article><span class="team">Engineering 2</span><h3>Signal analysis</h3><div class="job"><b>C · Count clipping</b><span class="tag ok">Verified</span></div><div class="job"><b>D · Count gaps</b><span class="tag ok">Verified</span></div></article><article><span class="team">Engineering 3</span><h3>Final report</h3><div class="job"><b>E · Grade capture</b><span class="tag ok">Verified</span></div><div class="job"><b>F · Build report</b><span class="tag ok">Verified</span></div></article></div>
+<div class="box"><div><h3>What changed for B?</h3><p>Only the limits engineer received the correction. Check the exact integer type, then reject negative values. The operator inspected the resulting code before verification.</p></div><div><h3>How was the result checked?</h3><p>One integration passed and 22 test methods replayed. The auditor rejected an altered manager assessment and a changed worker receipt in separate checks.</p></div></div><p class="note">Green means verified again. All checks ran on reviewed teaching code. The scripted manager and workers establish how the workflow behaves.</p></section>
+<section class="new"><div class="metric"><div><h2>Qwen2.5-Coder 7B on local Ollama</h2><p>Four public planning calls. Each had a 180-second deadline and a 512-token output limit. No engineering work was dispatched.</p></div><strong>2 replies · 2 timeouts</strong></div>
+<div class="grid"><article><span class="team">Limits · Initial</span><h3>Two steps</h3><span class="tag wait">Incomplete</span><p class="fact">The reply took 120.2 s. It covered non-negative values and boundaries, but missed the Boolean edge case.</p></article><article><span class="team">Limits · Revised</span><h3>Six steps</h3><span class="tag fail">Off topic</span><p class="fact">The reply took 160.4 s. It assigned counting and grading to the limits engineer. The final validator rejects this step count.</p></article><article><span class="team">Packet gaps · Both</span><h3>No usable reply</h3><span class="tag wait">Timed out twice</span><p class="fact">Both calls reached the deadline. The model’s ability to reason about wraparound remains unknown.</p></article></div>
+<div class="box"><div><h3>What the validator catches</h3><p>For one check the host requires exactly two distinct steps. It refuses extra actions, unsupported check numbers and changes to the response structure.</p></div><div><h3>What still needs review</h3><p>Two off-topic steps can pass the format check. Read the advice against the module contract, inspect the resulting code and keep independent verification.</p></div></div><p class="note">Amber means incomplete evidence. Red marks an observed scope error. The second prompt also included the expected outcome. These four calls cannot establish model reliability.</p></section>
+</div><footer><span>Ajay Kumar Nandam · Assisted by OpenAI</span><span>Local evaluation · No release or deployment</span></footer></main></body></html>

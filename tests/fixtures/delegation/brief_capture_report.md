@@ -1,0 +1,1 @@
+Implement `report(clips, missing, accepted)` returning a dict with exactly three keys. Use `clipped_samples` for clips, `missing_packets` for missing and `passed` for the boolean accepted. Preserve the original values and types.

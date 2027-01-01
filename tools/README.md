@@ -7,6 +7,8 @@ Use the [project guide](../README.md) for normal work. The scripts in this direc
 Run these commands from the repository root after reviewing the teaching code.
 
 ```sh
+python3 -I -B tools/check_delegation42.py
+python3 -I -B tools/check_parallel.py
 python3 -B tools/team_view.py /tmp/team-plan.html
 python3 -I -B evidence/recovery-study/qa/verify.py
 python3 -B tools/recovery_view.py evidence/recovery-study/trial /tmp/recovery.html

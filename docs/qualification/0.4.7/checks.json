@@ -1,0 +1,155 @@
+{
+  "version": "0.4.7",
+  "date": "2026-12-27",
+  "suite": "public",
+  "platform": "Linux",
+  "python": "3.12.16",
+  "command": "python3 -B -m unittest discover -v",
+  "result": "PASS",
+  "tests": 570,
+  "elapsed_seconds": 540.161,
+  "new_tests": 41,
+  "prior_tests": 529,
+  "full_suite_log_sha256": "38bdd54f3532225123f521e68c8ffaec32406fe60b8ef0e50a392678674e4f45",
+  "tested_snapshot_tree": "949862cb2ae6ad38f9372c2c90774c3dd9169daa",
+  "snapshot_note": "All Python package sources, tests and pyproject match the full-suite snapshot. The final demonstration script changed a comment and one assertion message. The demonstration was rerun and output matched. Documentation and the new operator skill were checked separately.",
+  "operator_checks": [
+    "offline install in a clean venv",
+    "installed version and skill",
+    "installed plan matches checkout",
+    "installed demo and independent rerun",
+    "source demo and independent rerun",
+    "make audit capture lab native",
+    "route descriptor matched proposed design"
+  ],
+  "new_tests_by_file": {
+    "routing": 14,
+    "dispatch": 12,
+    "supervision": 15
+  },
+  "adversarial_reviews": 2,
+  "legacy_grade_replay": {
+    "0.4.5": "b22a3b0980c110125f6a29f8c86a505847f37a41afe03ee3b8ee34c93f8bd557",
+    "0.4.6": "b1da246df783953419b5694d6dae17c669dc4869cda5252eff8513e19dce1b91",
+    "comparison": "identical bytes",
+    "new_candidate": false
+  },
+  "supervised_pcm": {
+    "result": "PASS",
+    "transport": "offline fixture",
+    "live_model_calls": 0,
+    "exercise": "32b56d2695243131b3240ccd84b1078aacb05a418b7577986134d8f3511202f2",
+    "isolated": {
+      "waves": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ]
+      ],
+      "pick_ups": 4,
+      "state": "BLOCKED",
+      "preserved": [
+        "a",
+        "c",
+        "d"
+      ],
+      "profiles": {
+        "a": "signals",
+        "b": "validation",
+        "c": "signals",
+        "d": "signals",
+        "e": "reporting",
+        "f": "reporting"
+      },
+      "blocked_by_b": [
+        "e",
+        "f"
+      ],
+      "integration": "NOT_TESTED",
+      "qualified_fixture_records": 0,
+      "available_handoffs": 6,
+      "consumed_handoffs": 2
+    },
+    "complete": {
+      "waves": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c",
+          "d"
+        ],
+        [
+          "e"
+        ],
+        [
+          "f"
+        ]
+      ],
+      "pick_ups": 6,
+      "state": "READY_FOR_REVIEW",
+      "preserved": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e",
+        "f"
+      ],
+      "profiles": {
+        "a": "signals",
+        "b": "validation",
+        "c": "signals",
+        "d": "signals",
+        "e": "reporting",
+        "f": "reporting"
+      },
+      "blocked_by_b": [],
+      "integration": "PASS",
+      "qualified_fixture_records": 6,
+      "available_handoffs": 8,
+      "consumed_handoffs": 8
+    }
+  },
+  "new_live_exercise": {
+    "status": "BLOCKED",
+    "mode": "TRIAL",
+    "name": "vibration monitor",
+    "live_calls": 2,
+    "tests_run": 7,
+    "tests_planned": 33,
+    "details": "live.json",
+    "plan_sha256": "0fea47050d048743ec2ddb831dd0bf6a7049e9ec6def67f59f9e9807aafe1c69"
+  },
+  "wheel": {
+    "name": "aura_engineering_fresh-0.4.7-py3-none-any.whl",
+    "sha256": "dd11ccf3850e8402e4180127025cefeda0f150ae5a0728b48bd6bab81bdd7f25"
+  },
+  "file_sha256": {
+    "aura/__main__.py": "bda901772355be10bbaa1e6e773bdba77dc030f62ac63d8627bb3f1f8e5f9f25",
+    "aura/audit.py": "dafa4651b3177423d3964d4b767f48c566c60b9209a5f1b45802afcf2f042558",
+    "aura/coaching.py": "36b65e15dc9d67d0cb3bbdd32fcc3567d8b7b67a4eafb8b583f955197814ca7f",
+    "aura/design.py": "47a6345ad61e59dc5f750366e71d4f2e48d1c6128fdd751af75b964d3a9999cc",
+    "aura/engineering.py": "28aea2719ecee071828c91a94e8ab83af08abf19f054a177f03396f1449686c8",
+    "aura/manager.py": "f8fdf316bcdde81a899f2979793ed32f8acbb0de4dfd6c4dc98a8f08d785a760",
+    "aura/pool.py": "bb3b4ee89c6a5bfe8593adfb4c4921900525159c325f94f87621cdd5fffa97bf",
+    "aura/progress.py": "390dde6bc7aeda7714b19b1d4e6c08b317b7e094583e727d883b6bfb804f32c7",
+    "aura/queue.py": "50013f0ca5de0b268722e671d27d66c91e0480221dbd8a3baf623db4f385cb93",
+    "aura/routing.py": "4ca7548c57575d740df93e772db5bf049bd659f996efdd373f40440962805c6f",
+    "aura/supervision.py": "c9870f7708e95a5de31e97b88a5ef97ddf80a1052122608df74ba6cc7e73d5cd",
+    "aura/worker.py": "3835736fc5d21e85e8503c2bcf15c058fb8cb3df9c684d56db5207b4de12f7a4",
+    "tests/test_dispatch47.py": "787422a94da1f8f56262166202423a790cf357cf075f69f0eec9cf41c1ced217",
+    "tests/test_routing47.py": "32e57f6e21f1c1311773950f19f0871a04929c48e41317a8ae8b2fb46820aad4",
+    "tests/test_supervision47.py": "15816dde63ea52595842a8af095fa324c2333b4f1c66f0e99397147a673df14a",
+    "tools/check_supervision47.py": "390045d77142462ef38fdf80dd0fa71b462034c28801462cf3ec7781a51cfe7a",
+    "skills/orchestration/supervise.md": "56c4f0bad9f628fd9126565179639234199eb452b61d4aef66934892fb1ce3de",
+    "docs/vibration-plan/design.json": "53e97dc0bd93bf2a13f179d210fe59984212b08d2ff387151d086ee2c993d984",
+    "docs/vibration-plan/local.toml": "3ab97c8684d2ebea05c1ef0378f210904b266244f5d9498ec89a99ec5c27d461",
+    "pyproject.toml": "d51eb513f14e9659057dc3f75f86d62ab861b2263ef4daebd12815164da25440"
+  }
+}

@@ -1,0 +1,2 @@
+windows(events,stop): list of (tick,channel,level) tuples in capture order. Exact ints only (no bool), tick and stop 0..255, channel 0..3, level 0/1. First tick absolute. Each next tick including stop advances time by (new-old)%256, max 127. Invalid input raises ValueError. No mutation.
+Channels start low. Each rise opens a high pulse, fall closes it. Ignore repeated levels. Close highs at stop. Return sorted list of (absolute_start,absolute_end,channel) tuples. Drop zero durations. Never join pulses. Empty gives [].

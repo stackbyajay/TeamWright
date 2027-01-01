@@ -1,0 +1,12 @@
+{
+  "buffer_frames": 192,
+  "period_frames": 48,
+  "snapshots": [
+    {"wraps": 0, "offset_frames": 191},
+    {"wraps": 1, "offset_frames": 0},
+    {"wraps": 1, "offset_frames": 0},
+    {"wraps": 1, "offset_frames": 49},
+    {"wraps": 3, "offset_frames": 49},
+    {"wraps": 3, "offset_frames": 96}
+  ]
+}

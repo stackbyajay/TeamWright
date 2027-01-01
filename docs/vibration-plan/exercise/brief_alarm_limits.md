@@ -1,0 +1,1 @@
+Implement limits(threshold, min_run). Return the tuple (threshold, min_run). Both must be built-in integers, excluding booleans. Require 1 <= threshold <= 4095 and min_run >= 1 with no upper bound. Raise ValueError for any invalid input.
