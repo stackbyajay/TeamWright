@@ -1,0 +1,4 @@
+{
+  "goal":"Build an offline engineering test-results page and a numerical solver for heat flow along a rod. Verify the page interactively and the solver against an exact solution.",
+  "tasks":[{"id":"web","module":"evidence_page","needs":[]},{"id":"math","module":"heat_rod","needs":[]}]
+}

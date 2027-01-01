@@ -1,0 +1,11 @@
+{
+  "developers": [
+    {"name": "timing-engineer", "tasks": ["boundary"], "script": "develop.py"},
+    {"name": "packet-engineer", "tasks": ["boundary", "packet"], "script": "develop.py"}
+  ],
+  "reviewers": {
+    "code-review": "review_code.py",
+    "test-review": "review_tests.py"
+  },
+  "timeout_seconds": 10
+}

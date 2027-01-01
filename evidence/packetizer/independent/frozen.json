@@ -1,0 +1,64 @@
+{
+  "pinned_sha256": {
+    "evidence/packetizer/reference/pcm_packets.py": "d9aee4205928f043523ce53397db52cfd81c3d55aa05b48f9b1dfe91d625b609",
+    "examples/packetizer/base/pcm_packets.py": "f097a6d73e1265eb54878ab935896ce5342bbb1144f061946b6592d05fa5418c",
+    "examples/packetizer/brief_pcm_packets.md": "c322150cad4079b2159f91f25520b9852dc4a93d023694b315d9c32a8df4f5e9",
+    "examples/packetizer/private/test_integrated.py": "fad731c68627d79a740dc877101dabb600472c49183964558c04825a27d23f8f",
+    "examples/packetizer/private/test_pcm_packets.py": "66195056ab4ab8e14667cf4d68ecb507a39c67d8406d1ea9489e1afe2a6dde96",
+    "examples/packetizer/public/test_pcm_packets.py": "885243e330c7ed451d1e0c4ffc0fcf4c3c0179e01e90eb37ba642185d328fa6d"
+  },
+  "project_commit": "e7280e592cc8a428e1fcbf6136107b2ab8c94a85",
+  "suites": {
+    "integrated": {
+      "file": "private/test_integrated.py",
+      "ids": [
+        "test_integrated.Streaming.test_idle_callbacks_and_silence_leave_partial_frame",
+        "test_integrated.Streaming.test_interleaved_recorders_have_independent_tails",
+        "test_integrated.Streaming.test_large_burst_followed_by_a_short_read",
+        "test_integrated.Streaming.test_packed_stereo_24_bit_channel_order",
+        "test_integrated.Streaming.test_seeded_variable_reads_across_pcm_formats",
+        "test_integrated.Streaming.test_signed_mono_one_byte_per_callback"
+      ],
+      "raw_sha256": "fad731c68627d79a740dc877101dabb600472c49183964558c04825a27d23f8f",
+      "suite_digest": "21d05482091047b2a622a23253ee1ec3b9a31435a2c695242112f91fd89e51de"
+    },
+    "packets/private": {
+      "file": "private/test_pcm_packets.py",
+      "ids": [
+        "test_pcm_packets.InvalidInputs.test_boolean_and_subclass_dimensions",
+        "test_pcm_packets.InvalidInputs.test_carry_cannot_contain_a_complete_packet",
+        "test_pcm_packets.InvalidInputs.test_carry_must_be_exact_bytes_even_if_empty",
+        "test_pcm_packets.InvalidInputs.test_chunk_must_be_exact_bytes_even_if_empty",
+        "test_pcm_packets.InvalidInputs.test_exact_list_required",
+        "test_pcm_packets.InvalidInputs.test_late_invalid_chunk_preserves_input",
+        "test_pcm_packets.InvalidInputs.test_non_integer_dimensions",
+        "test_pcm_packets.InvalidInputs.test_nonpositive_dimensions_even_without_data",
+        "test_pcm_packets.PacketBoundaries.test_carry_does_not_change_input_list",
+        "test_pcm_packets.PacketBoundaries.test_exact_output_types_and_keyword_arguments",
+        "test_pcm_packets.PacketBoundaries.test_last_byte_of_packet",
+        "test_pcm_packets.PacketBoundaries.test_many_tiny_chunks_in_one_packet",
+        "test_pcm_packets.PacketBoundaries.test_no_arrivals_preserve_unaligned_carry",
+        "test_pcm_packets.PacketBoundaries.test_one_byte_packets_preserve_zero_and_repeated_bytes",
+        "test_pcm_packets.PacketBoundaries.test_packet_crosses_multiple_partial_frames",
+        "test_pcm_packets.PacketBoundaries.test_packet_list_is_fresh_even_for_aligned_or_empty_input",
+        "test_pcm_packets.PacketBoundaries.test_short_stream_with_width_beyond_index_range",
+        "test_pcm_packets.PacketBoundaries.test_tail_contains_complete_and_partial_frames"
+      ],
+      "raw_sha256": "66195056ab4ab8e14667cf4d68ecb507a39c67d8406d1ea9489e1afe2a6dde96",
+      "suite_digest": "daa0b92db9d0e9b6e06377bfa0512b3514d98558849bb40a91107fe22b6f2a41"
+    },
+    "packets/public": {
+      "file": "public/test_pcm_packets.py",
+      "ids": [
+        "test_pcm_packets.Examples.test_carry",
+        "test_pcm_packets.Examples.test_empty_chunk",
+        "test_pcm_packets.Examples.test_invalid",
+        "test_pcm_packets.Examples.test_long",
+        "test_pcm_packets.Examples.test_no_chunks",
+        "test_pcm_packets.Examples.test_split_frame"
+      ],
+      "raw_sha256": "885243e330c7ed451d1e0c4ffc0fcf4c3c0179e01e90eb37ba642185d328fa6d",
+      "suite_digest": "65e50f867fb6acbc4d502fd5f3339a754e08498917d972b759cfb8ed6f0d5e06"
+    }
+  }
+}

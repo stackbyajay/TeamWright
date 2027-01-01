@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>AURA · Staffing a telemetry assignment</title>
+<style>
+:root{--ink:#142f40;--sub:#476072;--line:#cedce2;--green:#066b60;--blue:#275ba4;--mint:#e9f7f2}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f7f8;color:var(--ink);font:15px/1.5 system-ui,Arial,sans-serif;font-variant-numeric:tabular-nums}
+main,.bar{max-width:1080px;margin:auto;padding:0 24px}
+header{background:#102d3e;color:#d1e3ed}
+.bar,.top,.key,.axis>div,.card,.metrics{display:flex;align-items:center}
+.bar,.top,.axis>div{justify-content:space-between}
+.bar{height:51px;font-size:14px}
+.brand{color:#fff;letter-spacing:3px;font-size:17px;margin-right:9px}
+.brand:before{content:"";display:inline-block;height:15px;width:5px;border-left:4px solid #74d8b5;border-right:4px solid #74d8b5;margin-right:11px;transform:skew(-20deg)}
+h1,h2,p,ol{margin:0}
+h1,h2{letter-spacing:-.03em;line-height:1.2}
+h1{font-size:35px;margin:24px 0 7px}
+h2{font-size:21px}
+.goal{font-size:17px;color:#354f60}
+.note,footer,.axis,.key,.times{font-size:13px;color:var(--sub)}
+.note{margin:7px 0 16px}
+.explorer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;position:relative}
+input{position:absolute;opacity:0;width:1px;height:1px}
+label,summary{cursor:pointer}
+.card,.panel,details{background:white;border:1px solid var(--line);border-radius:11px}
+.card{padding:13px 16px;flex-direction:column;align-items:flex-start;gap:1px}
+.card span{font-weight:650}
+.card span:before{content:"";display:inline-block;height:10px;width:10px;border:2px solid #8b9faa;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.card b{font-size:24px;letter-spacing:-.04em}
+.card small{font-size:13px;color:var(--sub)}
+.card.recommended small{font-weight:700;color:var(--green)}
+label:hover,summary:hover{background:#f1f7fc}
+input:focus-visible + label,summary:focus-visible{outline:3px solid #b25b14;outline-offset:3px}
+input:checked + .card{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue);background:#f6faff}
+input:checked + .card span:before{background:var(--blue);border-color:var(--blue);box-shadow:inset 0 0 0 2px white}
+.panel{grid-column:1/-1;padding:16px 21px 18px}
+.top{flex-wrap:wrap}
+.toggle{display:flex;border:1px solid var(--line);padding:3px;border-radius:8px;background:#f1f5f8}
+.toggle label{border-radius:5px;padding:7px 14px;font-size:14px;font-weight:600}
+#low:checked ~ .panel [for=low], #high:checked ~ .panel [for=high]{background:var(--ink);color:white}
+#low:focus-visible ~ .panel [for=low],#high:focus-visible ~ .panel [for=high]{outline:3px solid #b25b14;outline-offset:2px}
+.key{flex-wrap:wrap;margin:7px 0 9px}
+.key span{margin:2px 15px 2px 0}
+.key span:last-child{margin-right:0}
+.key i{display:inline-block;width:14px;height:11px;border-radius:2px;margin-right:6px}
+.build{background:var(--blue)}
+.wait{background:repeating-linear-gradient(120deg,#eceff2 0,#eceff2 3px,#b1c4cf 3px,#b1c4cf 5px)}
+.verify{background:#09836d}
+.join{background:#7a549e}
+.chart{display:none}
+#s1:checked ~ #low:checked ~ .panel .slots-1.low,#s2:checked ~ #low:checked ~ .panel .slots-2.low,#s3:checked ~ #low:checked ~ .panel .slots-3.low,
+#s1:checked ~ #high:checked ~ .panel .slots-1.high,#s2:checked ~ #high:checked ~ .panel .slots-2.high,#s3:checked ~ #high:checked ~ .panel .slots-3.high{display:block}
+ol{list-style:none;padding:0}
+.axis,li{display:grid;grid-template-columns:210px minmax(0,1fr)}
+.axis{padding-bottom:6px}
+li{border-top:1px solid #e4ebef;padding:10px 0 7px}
+.name{font-weight:600;font-size:14px}
+.name b{display:inline-block;width:25px;color:var(--blue)}
+.track{position:relative;height:20px;background:linear-gradient(90deg,#dae4ea 1px,transparent 1px) 0 0/25% 100%,#f2f6f9;box-shadow:inset -1px 0 #dae4ea;border-radius:4px}
+.part{position:absolute;top:0;height:100%;border-radius:3px}
+.times{grid-column:2;margin-top:3px}
+.metrics{margin-top:8px;background:#edf3f7;border-radius:7px;padding:11px 0}
+.metrics div{flex:1;text-align:center;font-size:13px;color:var(--sub);padding:0 4px}
+.metrics div+div{border-left:1px solid #cddbe3}
+.metrics b{display:block;font-size:18px;color:var(--ink);letter-spacing:-.02em}
+.insight{padding:16px 19px;border-left:4px solid var(--green);background:var(--mint);margin:14px 0;border-radius:0 8px 8px 0}
+.insight b{color:var(--green)}
+details{margin:10px 0}
+summary{padding:13px 17px;font-weight:650;border-radius:10px}
+details p{padding:0 17px 12px;font-size:14px}
+footer{margin:18px 0 32px}
+@media(max-width:720px){
+ main,.bar{padding:0 14px}
+ h1{font-size:28px;margin-top:17px}
+ h2{font-size:19px}
+ .goal{font-size:15px}
+ .panel{padding:14px 12px}
+ .axis,li{grid-template-columns:1fr;gap:5px}
+ .axis>span{display:none}
+ .times{grid-column:1;margin:0;font-size:12px}
+ .explorer{gap:8px}
+ .card{padding:12px 3px;align-items:center;text-align:center}
+ .card span{font-size:14px}
+ .card b{font-size:19px}
+ .card small{font-size:12px}
+ .metrics div{font-size:12px}
+ .metrics b{font-size:16px}
+ .insight{font-size:14px;padding:12px}
+}
+@media(max-width:490px){
+ .bar{font-size:12px;height:46px}
+ .card span:before{margin-right:4px;width:8px;height:8px}
+ .card b{font-size:16px}
+ .card small{font-size:11px}
+ .card{padding:10px 0}
+ .toggle{width:100%;margin-top:6px}
+ .toggle label{flex:1;text-align:center;padding:9px 3px}
+ .key{font-size:12px;margin-top:12px}
+}
+@media(max-width:370px){
+ main,.bar{padding:0 9px}
+ .explorer{gap:5px}
+ .card b{font-size:15px}
+ .card small{font-size:10px}
+ .metrics div{font-size:11px}
+ .key span{margin-right:9px}
+}
+@media print{*{print-color-adjust:exact;-webkit-print-color-adjust:exact}body{background:white}.panel,li,.insight{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="bar"><span><b class="brand">TeamWright</b>0.5.2</span><span>Team planning</span></div></header>
+<main>
+<h1>Staffing a telemetry assignment</h1>
+<p class="goal">$goal</p>
+<p class="note">All times are planning estimates. Select a worker limit and a time scenario to compare schedules.</p>
+<div class="explorer" role="group" aria-label="Worker slots and time estimates">
+<input id="s1" type="radio" name="slots" aria-controls="timeline"><label class="card" for="s1"><span>1 slot</span><b>${range1} min</b><small>Serial</small></label>
+<input id="s2" type="radio" name="slots" aria-controls="timeline" checked><label class="card recommended" for="s2"><span>2 slots</span><b>${range2} min</b><small>Recommended</small></label>
+<input id="s3" type="radio" name="slots" aria-controls="timeline"><label class="card" for="s3"><span>3 slots</span><b>${range3} min</b><small>One idle</small></label>
+<input id="low" type="radio" name="duration" aria-controls="timeline">
+<input id="high" type="radio" name="duration" aria-controls="timeline" checked>
+<div class="panel">
+<div class="top"><h2>Estimated schedule</h2>
+<div class="toggle"><label for="low">Low estimate</label><label for="high">High estimate</label></div></div>
+<div class="key"><span><i class="build"></i>Build</span><span><i class="wait"></i>Wait</span><span><i class="verify"></i>Review</span><span><i class="join"></i>Integration</span></div>
+<div id="timeline" aria-live="polite">$charts</div>
+</div></div>
+<p class="insight"><b>Why two slots?</b> A and B can start together, saving ${lowdiff}–${highdiff} minutes compared with one slot. C waits for both reviews, so a third slot adds no speed.</p>
+<details open><summary>Team and compute limits</summary>
+<p>One person can coordinate the work, manage the programme and lead engineering. Three assignments share the selected slots. One independent verifier checks each submission and the combined report. Two additional reviewers are planned for implementation and evidence. Their time is outside the schedule.</p>
+<p>Up to $calls calls, $tokens_per_call output tokens and $seconds_per_call seconds per call. The overall limit is $output_ceiling output tokens. $escalation</p>
+</details>
+<details><summary>How the planner estimates time</summary>
+<p>$reason $estimates</p>
+<p>Each job keeps its slot through review. The verifier handles one submission at a time. A striped segment marks a wait for a slot, an input or review. Elapsed time includes integration. Total effort adds build, review and integration minutes across roles.</p>
+<p>Both scenarios assume one successful pass. Approval, staffing, coordination and retries are excluded. The estimates do not predict local model throughput.</p>
+</details>
+<footer>Offline planning preview · No live engineering verdict or execution history</footer>
+</main>
+</body>
+</html>

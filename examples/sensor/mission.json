@@ -1,0 +1,15 @@
+{
+  "goal": "Compare one local coding engineer and two specialists on the same unseen sensor-data repair.",
+  "tasks": [
+    {
+      "id": "counter",
+      "module": "sensor_counter",
+      "needs": []
+    },
+    {
+      "id": "gaps",
+      "module": "missing_ranges",
+      "needs": []
+    }
+  ]
+}

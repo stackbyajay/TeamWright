@@ -1,0 +1,175 @@
+{
+  "digest": "001",
+  "reviewed": "2027-01-01",
+  "coverage": "25–31 December 2026",
+  "version": "0.8.13",
+  "baseline": "0.8.12",
+  "entries": [
+    {
+      "id": "D001-01",
+      "area": "Independent verification",
+      "priority": "P0",
+      "owner": "Verifier",
+      "status": "Partial",
+      "source": "What Agent Benchmark Scores Miss When Tools Are Repaired",
+      "published": "2026-12-28",
+      "link": "https://arxiv.org/abs/2612.44186v1",
+      "section": "§§4.1–4.2, Table 2",
+      "finding": "Of 40 corrected bookings, 38 kept the same score. Only 180 of 312 traces qualified for this analysis. The definition of a correct booking mattered.",
+      "strength": "Each assignment has hand-calculated controls. The evaluator checks these examples against the reference as well as the submitted function.",
+      "weakness": "Two calculations that use the same reference can agree on an incorrect answer. The controls cover selected inputs only.",
+      "gap": "Add an independently derived control whenever review exposes a missed edge case. Check whether the control rejects a faulty reference and a faulty submission.",
+      "evidence": "tools/digest813_checks.py · tests/test_lease_check813.py",
+      "checkpoints": [
+        "E2",
+        "E8"
+      ],
+      "lesson": "Freeze independent controls before a trial. Record new counterexamples separately so the original benchmark remains comparable."
+    },
+    {
+      "id": "D001-02",
+      "area": "Complete all required roles",
+      "priority": "P0",
+      "owner": "Orchestrator",
+      "status": "Partial",
+      "source": "ProtoGuard",
+      "published": "2026-12-30",
+      "link": "https://arxiv.org/abs/2612.48936v1",
+      "section": "Appendices I–J, Tables 17–19",
+      "finding": "In the React experiment all 30 local-contract trials passed task checks, but 16 stopped early. Both enforced variants finished all 30 protocols. The extra completion effect of scheduling was statistically uncertain.",
+      "strength": "The replay gate requires independent readings of the diagnosis, a measured repair and a lead acknowledgment before owner review.",
+      "weakness": "The caller supplies the reader identities. A matching digest alone cannot authenticate a reviewer.",
+      "gap": "Block self-review, duplicates, obsolete evidence and early completion. Require a distinct verifier, reconciled counts and final lead acknowledgement before owner review. Test these rules again on a live workflow.",
+      "evidence": "aura/protocol813.py · tests/test_signoff813.py",
+      "checkpoints": [
+        "O4",
+        "O10",
+        "T1"
+      ],
+      "lesson": "Authenticate each reader separately. Reject duplicate readers, obsolete evidence and premature completion. Recheck the inspected source at signoff."
+    },
+    {
+      "id": "D001-03",
+      "area": "Recovery after a changed checkout",
+      "priority": "P1",
+      "owner": "Runtime maintainer",
+      "status": "Open",
+      "source": "HandoffHarness",
+      "published": "2026-12-28",
+      "link": "https://arxiv.org/abs/2612.44234v1",
+      "section": "Tables 2 and 11",
+      "finding": "Recovery increased from 57.48% to 68.15% in 1,397 matched, assessable mobile agent–task pairs out of 2,600 possible. The study did not test engineering worker crashes.",
+      "strength": "The local runtime records reservations and blocks duplicate issues after an ambiguous outcome. Existing recovery tests distinguish an unused slot from an uncertain request.",
+      "weakness": "A restarted process can still hold evidence for an older checkout. Local interruption tests cannot establish recovery after a host rollback.",
+      "gap": "Interrupt work, edit source, verifier or configuration, then reopen from disk. Invalidate affected approvals, preserve the edit and spent slots, and show zero repeated requests. Report unresolved cases separately.",
+      "evidence": "tools/recovery813.py · tests/test_interrupt813.py",
+      "checkpoints": [
+        "O5",
+        "O6"
+      ],
+      "lesson": "On restart, compare the current task, source, verifier and environment with the checkpoint. Invalidate stale approvals, preserve edits and retain consumed attempts."
+    },
+    {
+      "id": "D001-04",
+      "area": "Delegation and routing",
+      "priority": "P1",
+      "owner": "Engineering lead",
+      "status": "Deferred",
+      "source": "Beyond Model Selection, CATOM",
+      "published": "2026-12-30",
+      "link": "https://arxiv.org/abs/2612.47866v1",
+      "section": "Tables 2–3 and evaluation runs",
+      "finding": "Against the stronger model alone, four configurations across two benchmarks cost less in every setting, while four settings lost accuracy. The evidence-only handoff comparison used one model pairing.",
+      "strength": "The role-specific packets keep diagnosis and repair separate. The developer gets the original task and public example without reviewer suggestions.",
+      "weakness": "A successful repair alone cannot establish a team advantage. A matched solo comparison is still needed.",
+      "gap": "Qualify 20 fresh assignments first. Then compare solo and team runs on the same unseen tasks with equal limits, blinded grading and failed calls included in cost per verified repair.",
+      "evidence": "tools/qualify813.py · docs/engineering-qualification.md",
+      "checkpoints": [
+        "E10",
+        "T6",
+        "T10"
+      ],
+      "lesson": "First establish repeatable quality on the new assignments. Then compare delegation with a solo run under equal budgets and blinded evaluation."
+    },
+    {
+      "id": "D001-05",
+      "area": "Handoff time and billing",
+      "priority": "P1",
+      "owner": "Runtime maintainer",
+      "status": "Open",
+      "source": "TeamWright request accounting tests",
+      "published": "2027-01-01",
+      "link": "tests/test_journal813.py",
+      "section": "Nonfinal usage and missing state",
+      "finding": "An interim token count can arrive before a request finishes. Treating it as the final charge can release more work while the true cost remains unknown.",
+      "strength": "The offline dispatcher keeps provisional token counts separate from the confirmed subtotal and holds unresolved requests.",
+      "weakness": "A gap between request timestamps can include queuing, communication, review and preflight. The elapsed time alone cannot distinguish them.",
+      "gap": "Record delivery, acknowledgment, review, preflight and dispatch times separately. Include thinking tokens and input overhead. Reconcile final charges before allowing more work.",
+      "evidence": "tools/dispatch813.py · tests/test_journal813.py · tests/test_signoff813.py",
+      "checkpoints": [
+        "O7",
+        "O9"
+      ],
+      "lesson": "Separate model runtime from handoff delays. Track provisional usage without treating it as final. Missing state means that spend is unknown."
+    },
+    {
+      "id": "D001-06",
+      "area": "Output reuse and incorrect reference predictions",
+      "priority": "P0",
+      "owner": "Verifier",
+      "status": "Closed",
+      "source": "TeamWright verifier regression checks",
+      "published": "2027-01-01",
+      "link": "tools/mutation813.py",
+      "section": "Reusable outputs and a boundary case",
+      "finding": "A function can return the expected values while reusing one mutable list. A competing explanation can also have an incorrect prediction.",
+      "strength": "The tests retain returned lists and check a competing prediction with a separate calculation.",
+      "weakness": "Value checks alone miss an alias that lets a later call change an earlier result. A reference prediction can also be incorrect even if it selects the same probe.",
+      "gap": "Closed for the examples tested. Repeat both checks after changing the comparator or fixtures.",
+      "evidence": "tools/mutation813.py · tests/test_digest813.py",
+      "checkpoints": [
+        "E2",
+        "E8"
+      ],
+      "lesson": "Check object identity as well as returned values. Derive boundary cases from the contract and keep a regression test for each confirmed defect."
+    }
+  ],
+  "execution": [
+    {
+      "id": "D001-01",
+      "date": "2027-01-01",
+      "source": "tools/digest813_checks.py",
+      "result": "The independent controls rejected 20 deliberately incorrect reference calculations and 20 defective starters. Each injected error targeted one separate hand-calculated example. Untested errors can still escape."
+    },
+    {
+      "id": "D001-02",
+      "date": "2027-01-01",
+      "source": "tools/digest813_checks.py",
+      "result": "The replay gate rejected 35 invalid histories and withheld completion at 10 incomplete stages. One complete fixture reached owner review. Reviewer authentication remains a separate requirement."
+    },
+    {
+      "id": "D001-03",
+      "date": "2027-01-01",
+      "source": "tools/recovery813.py",
+      "result": "Twelve local child processes were interrupted. Eight modified fixtures required replanning, two uncertain attempts stayed spent and two intact checkpoints resumed. No simulated request was repeated. A live service restart remains untested."
+    },
+    {
+      "id": "D001-04",
+      "date": "2027-01-01",
+      "source": "tools/qualify813.py",
+      "result": "The public practice set groups 20 examples in two balanced panels. The original programs in this teaching set failed 7,031 of 10,343 checks. These are offline baselines."
+    },
+    {
+      "id": "D001-05",
+      "date": "2027-01-01",
+      "source": "tests/test_journal813.py",
+      "result": "In simulated requests, a provisional response blocked further dispatch. A missing journal produced an unknown status instead of a zero charge."
+    },
+    {
+      "id": "D001-06",
+      "date": "2027-01-01",
+      "source": "tools/mutation813.py",
+      "result": "The checker rejects reuse of a returned list. A capped offset prediction agrees with a separate calculation."
+    }
+  ]
+}

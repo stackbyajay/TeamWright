@@ -1,0 +1,123 @@
+{
+  "mission": "40fab530fc1a364f6af15540",
+  "scenario": "negative",
+  "steps": [
+    {
+      "action": "PRESENTED",
+      "at": 1798305270.8952577,
+      "pid": 47,
+      "queue_exists": false,
+      "outbox_exists": false
+    },
+    {
+      "action": "DISPATCHED",
+      "at": 1798305270.9336455,
+      "pid": 47,
+      "waiting_for": {
+        "b": [
+          "a"
+        ]
+      }
+    },
+    {
+      "action": "WORKER_READY",
+      "at": 1798305271.0614367,
+      "pid": 48,
+      "task": "a",
+      "attempt": 1,
+      "deadline": 1798305279.0536358
+    },
+    {
+      "action": "WORKER_READY",
+      "at": 1798305271.4405565,
+      "pid": 49,
+      "task": "c",
+      "attempt": 1,
+      "deadline": 1798306170.9245584
+    },
+    {
+      "action": "WORKER_KILLED",
+      "at": 1798305271.4469275,
+      "task": "a",
+      "attempt": 1,
+      "pid": 48,
+      "returncode": -9,
+      "early": "task unavailable",
+      "duplicate": "assignment already picked up"
+    },
+    {
+      "action": "VERIFIED",
+      "at": 1798305272.6988504,
+      "task": "c",
+      "attempt": 1,
+      "pid": 50
+    },
+    {
+      "action": "COORDINATOR_STOPPED",
+      "at": 1798305272.7570395,
+      "pid": 47
+    },
+    {
+      "action": "RESTARTED",
+      "at": 1798305272.8617492,
+      "pid": 55
+    },
+    {
+      "action": "REASSIGNED",
+      "at": 1798305279.0958514,
+      "task": "a",
+      "attempt": 2,
+      "ticket": "383c37af86931f2c91461bb8c0e3a662"
+    },
+    {
+      "action": "STALE_REJECTED",
+      "at": 1798305279.0985813,
+      "task": "a",
+      "attempt": 1,
+      "ticket": "9872dfc5ad618553e3d664f78ba29bd1",
+      "reason": "stale or wrong assignment"
+    },
+    {
+      "action": "WORKER_READY",
+      "at": 1798305279.3592124,
+      "pid": 56,
+      "task": "a",
+      "attempt": 2,
+      "deadline": 1798306299.0873296
+    },
+    {
+      "action": "VERIFIED",
+      "at": 1798305280.2394495,
+      "task": "a",
+      "attempt": 2,
+      "pid": 57
+    },
+    {
+      "action": "WORKER_READY",
+      "at": 1798305280.5805602,
+      "pid": 62,
+      "task": "b",
+      "attempt": 1,
+      "deadline": 1798306300.2834055
+    },
+    {
+      "action": "VERIFIED",
+      "at": 1798305281.8895576,
+      "task": "b",
+      "attempt": 1,
+      "pid": 63
+    },
+    {
+      "action": "JOINED",
+      "at": 1798305285.721031,
+      "status": "FAIL",
+      "pid": 68
+    },
+    {
+      "action": "SECOND_JOIN_REJECTED",
+      "at": 1798305285.7925313,
+      "reason": "all tasks must be verified"
+    }
+  ],
+  "completed": "07e58a92227a433c1ddda9b0b5ab48114dbce22c357441bd7800906d2331c471"
+}

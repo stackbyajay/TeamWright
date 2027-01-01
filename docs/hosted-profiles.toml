@@ -1,0 +1,31 @@
+# Example configuration for the proposal client only. No default or automatic fallback.
+# Select an authorised model explicitly. Keep API keys outside this file.
+# Offline check only, for example
+# aura doctor --config docs/hosted-profiles.toml --profile openai --model MODEL_ID
+
+[profiles.openai]
+kind = "openai"
+model = "choose-your-chat-model"
+key_env = "OPENAI_API_KEY"
+max_tokens = 1024
+timeout = 900
+
+# https://ai.google.dev/gemini-api/docs/openai
+[profiles.gemini]
+kind = "openai"
+model = "choose-your-gemini-model"
+endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+key_env = "GEMINI_API_KEY"
+max_tokens = 1024
+token_field = "max_tokens"
+timeout = 900
+
+# https://docs.z.ai/api-reference/llm/chat-completion
+[profiles.glm]
+kind = "openai"
+model = "choose-your-glm-model"
+endpoint = "https://api.z.ai/api/paas/v4/chat/completions"
+key_env = "ZAI_API_KEY"
+max_tokens = 1024
+token_field = "max_tokens"
+timeout = 900

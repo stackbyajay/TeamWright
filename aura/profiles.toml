@@ -1,0 +1,33 @@
+# Use model names available in your own account or local installation.
+# Use key_env to name a variable. Never paste a secret into this file.
+default = "local"
+
+[profiles.local]
+kind = "ollama"
+model = "qwen2.5:3b"
+endpoint = "http://127.0.0.1:11434/api/chat"
+timeout = 120
+
+[profiles.openai]
+kind = "openai"
+model = "choose-your-chat-model"
+key_env = "OPENAI_API_KEY"
+
+[profiles.compatible]
+kind = "openai"
+model = "choose-your-model"
+endpoint = "https://example.invalid/v1/chat/completions"
+key_env = "PROVIDER_API_KEY"
+
+[profiles.anthropic]
+kind = "anthropic"
+model = "choose-your-messages-model"
+key_env = "ANTHROPIC_API_KEY"
+max_tokens = 4096
+
+# For a different protocol install a trusted adapter in AURA's environment.
+# [profiles.specialist]
+# kind = "custom"
+# adapter = "my_adapter:propose"
+# model = "your-model"
+# key_env = "TEAM_MODEL_KEY"

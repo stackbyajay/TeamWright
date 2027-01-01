@@ -1,0 +1,18 @@
+{
+  "outcome": "Decode complete payloads in order and preserve the exact unfinished frame across calls.",
+  "acceptance": [
+    "Explain the observed public failure, its cause and the required result.",
+    "Pass every frozen public, private and integration check on the independently reviewed source.",
+    "Preserve the specified interface, exact types, input ownership and linear runtime."
+  ],
+  "constraints": [
+    "Change only frames.py. Use the Python standard library and local data.",
+    "Allow at most two attempts for this assignment, each with up to 1024 combined output tokens and 900 seconds of model time. Keep private checks out of worker requests."
+  ],
+  "questions": {},
+  "approval": "confirm",
+  "cap": 1,
+  "work_minutes": {"frames": [5, 15]},
+  "review_minutes": [1, 3],
+  "integration_minutes": [1, 2]
+}

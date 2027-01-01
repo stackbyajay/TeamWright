@@ -1,0 +1,314 @@
+{
+  "audio": {
+    "suite": "audio-1",
+    "lock": "10b2f80a775ea1326968f79ec09c0e9d97b4b8c16dbac92b5cdbb99cdfb6bdac",
+    "model": {
+      "name": "qwen2.5-coder:3b",
+      "digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+      "quantization": "Q4_K_M",
+      "ollama": "0.40.26"
+    },
+    "rows": [
+      {
+        "task": "debug",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "RUBRIC",
+        "checks": [
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "score": 6,
+        "seconds": 13.588901359999909,
+        "eval_count": 24,
+        "eval_duration": 8070483000,
+        "tokens_per_second": 2.9737997093854234
+      },
+      {
+        "task": "design",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "RUBRIC",
+        "checks": [
+          false,
+          true,
+          false,
+          false,
+          true
+        ],
+        "score": 4,
+        "seconds": 22.166231800999867,
+        "eval_count": 40,
+        "eval_duration": 15431227000,
+        "tokens_per_second": 2.592146431388768
+      },
+      {
+        "task": "learn",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "RUBRIC",
+        "checks": [
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "score": 0,
+        "seconds": 22.16676844800031,
+        "eval_count": 52,
+        "eval_duration": 17249979000,
+        "tokens_per_second": 3.014496423444921
+      },
+      {
+        "task": "teach",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "INDEPENDENT_REVIEW",
+        "checks": [
+          false,
+          true,
+          true,
+          true,
+          false
+        ],
+        "score": 6,
+        "seconds": 43.752456293999785,
+        "eval_count": 122,
+        "eval_duration": 41108483000,
+        "tokens_per_second": 2.9677572874678932
+      },
+      {
+        "task": "plan",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "RUBRIC",
+        "checks": [
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        "score": 8,
+        "seconds": 16.92831486799969,
+        "eval_count": 29,
+        "eval_duration": 12033946000,
+        "tokens_per_second": 2.409849603779176
+      }
+    ],
+    "counts": {
+      "planned": 5,
+      "completed": 5,
+      "graded": 5,
+      "solved": 0,
+      "failed": 5,
+      "errors": 0,
+      "timeouts": 0,
+      "blocked": 0,
+      "measured": 5
+    },
+    "seconds": 118.67254007700012,
+    "points": 24,
+    "possible": 50,
+    "score_out_of_10": 4.8,
+    "eval_count": 267,
+    "eval_duration": 93894118000,
+    "tokens_per_second": 2.8436286072786796,
+    "completed_per_minute": 2.527964765946245,
+    "solved_per_minute": 0.0,
+    "induction_seconds": 36.20836575200019,
+    "attempts": 5,
+    "record": "701b400e9f4ff60fb23e744e482f550cb3d9fe79ab92c90f395afa2d1b6d0ab0"
+  },
+  "human": {
+    "suite": "humaneval-0-9",
+    "lock": "6c867f4a3f34c78d89084dbc997c40437d9fb3106dad8dbd198686df5e227fa7",
+    "model": {
+      "name": "qwen2.5-coder:3b",
+      "digest": "f72c60cabf6237b07f6e632b2c48d533cef25eda2efbd34bed21c5e9c01e6225",
+      "quantization": "Q4_K_M",
+      "ollama": "0.40.26"
+    },
+    "rows": [
+      {
+        "task": "HumanEval/0",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "BODY_ONLY_REQUIRED",
+        "checks": null,
+        "score": 0,
+        "seconds": 31.656337478000296,
+        "eval_count": 43,
+        "eval_duration": 23191735000,
+        "tokens_per_second": 1.8541088021228251
+      },
+      {
+        "task": "HumanEval/1",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "BODY_ONLY_REQUIRED",
+        "checks": null,
+        "score": 0,
+        "seconds": 54.290985786999954,
+        "eval_count": 91,
+        "eval_duration": 47611445000,
+        "tokens_per_second": 1.9113051494236313
+      },
+      {
+        "task": "HumanEval/2",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "BODY_ONLY_REQUIRED",
+        "checks": null,
+        "score": 0,
+        "seconds": 6.0177653209998425,
+        "eval_count": 11,
+        "eval_duration": 2355181000,
+        "tokens_per_second": 4.670553982899828
+      },
+      {
+        "task": "HumanEval/3",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "BODY_ONLY_REQUIRED",
+        "checks": null,
+        "score": 0,
+        "seconds": 20.33624059199974,
+        "eval_count": 36,
+        "eval_duration": 16299525000,
+        "tokens_per_second": 2.208653319651953
+      },
+      {
+        "task": "HumanEval/4",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "BODY_ONLY_REQUIRED",
+        "checks": null,
+        "score": 0,
+        "seconds": 22.872888356000203,
+        "eval_count": 36,
+        "eval_duration": 16562220000,
+        "tokens_per_second": 2.173621652169818
+      },
+      {
+        "task": "HumanEval/5",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "BODY_ONLY_REQUIRED",
+        "checks": null,
+        "score": 0,
+        "seconds": 27.197141667000324,
+        "eval_count": 41,
+        "eval_duration": 22461627000,
+        "tokens_per_second": 1.825335270681861
+      },
+      {
+        "task": "HumanEval/6",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "BODY_ONLY_REQUIRED",
+        "checks": null,
+        "score": 0,
+        "seconds": 34.382489093000004,
+        "eval_count": 83,
+        "eval_duration": 28048221000,
+        "tokens_per_second": 2.959189461606139
+      },
+      {
+        "task": "HumanEval/7",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "BODY_ONLY_REQUIRED",
+        "checks": null,
+        "score": 0,
+        "seconds": 5.7760392729996965,
+        "eval_count": 17,
+        "eval_duration": 3210955000,
+        "tokens_per_second": 5.294375037955998
+      },
+      {
+        "task": "HumanEval/8",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "BODY_ONLY_REQUIRED",
+        "checks": null,
+        "score": 0,
+        "seconds": 16.79856677600037,
+        "eval_count": 44,
+        "eval_duration": 13801921000,
+        "tokens_per_second": 3.187962023547302
+      },
+      {
+        "task": "HumanEval/9",
+        "status": "RETURNED",
+        "verdict": "FAIL",
+        "reason": "BODY_ONLY_REQUIRED",
+        "checks": null,
+        "score": 0,
+        "seconds": 14.25630113499983,
+        "eval_count": 59,
+        "eval_duration": 11655737000,
+        "tokens_per_second": 5.061884975613297
+      }
+    ],
+    "counts": {
+      "planned": 10,
+      "completed": 10,
+      "graded": 10,
+      "solved": 0,
+      "failed": 10,
+      "errors": 0,
+      "timeouts": 0,
+      "blocked": 0,
+      "measured": 10
+    },
+    "seconds": 233.80095035900013,
+    "points": 0,
+    "possible": 100,
+    "score_out_of_10": 0.0,
+    "eval_count": 461,
+    "eval_duration": 185198567000,
+    "tokens_per_second": 2.4892201244732095,
+    "completed_per_minute": 2.566285547935982,
+    "solved_per_minute": 0.0,
+    "induction_seconds": 36.20836575200019,
+    "attempts": 10,
+    "record": "ea1e85b2a023438da6a33a614e4c8c9229fcd04472e1ee1ba3d56ba1005f3bbe"
+  },
+  "post_hoc_format_diagnostic": {
+    "protocol": "post-hoc-single-outer-fence-v1",
+    "primary_measure": false,
+    "model_calls": 0,
+    "record": "ea1e85b2a023438da6a33a614e4c8c9229fcd04472e1ee1ba3d56ba1005f3bbe",
+    "rule": "Remove only an entire outer pair of three-backtick lines with no label or the exact label python. Preserve interior bytes, including line endings. Keep the strict result for plain, refused or unreturned answers.",
+    "diagnostic": {
+      "planned": 10,
+      "graded": 10,
+      "solved": 10,
+      "failed": 0,
+      "ungraded": 0,
+      "points": 100,
+      "possible": 100,
+      "score_out_of_10": 10.0
+    },
+    "actions": {
+      "UNWRAPPED": 10
+    },
+    "additional_passes": [
+      "HumanEval/0",
+      "HumanEval/1",
+      "HumanEval/2",
+      "HumanEval/3",
+      "HumanEval/4",
+      "HumanEval/5",
+      "HumanEval/6",
+      "HumanEval/7",
+      "HumanEval/8",
+      "HumanEval/9"
+    ]
+  }
+}

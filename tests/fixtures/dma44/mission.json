@@ -1,0 +1,4 @@
+{
+  "goal": "Plan an ordered scatter-gather DMA batch on a wrapping ring.",
+  "tasks": [{"id":"a","module":"dma_plan","needs":[]}]
+}

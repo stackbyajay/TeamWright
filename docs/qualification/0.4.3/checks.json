@@ -1,0 +1,264 @@
+{
+  "date": "2026-12-27",
+  "version": "0.4.3",
+  "suite": "public",
+  "platform": "Linux",
+  "python": "3.12.16",
+  "previous_source_tree": "d423d2ea636fbc37de70b991d9790762a16418ff",
+  "tests": 431,
+  "seconds": 307.881,
+  "added_tests": {
+    "coaching_model": 11,
+    "coach_plan": 1,
+    "coaching": 11,
+    "corrective_delegation": 12
+  },
+  "regression": "PASS",
+  "checks": "Full unittest discovery, demo and trusted audit, make audit capture lab native",
+  "independent_offline_pcm": {
+    "result": "PASS",
+    "mode": "offline_scripted_workers",
+    "live_model": "NOT_TESTED",
+    "consent": "demo_replay",
+    "fixture": "e61eb68d9847ecfce9d366c7e9ce03ea639165ff79b7a3594e30b834011a4c67",
+    "clarification": {
+      "task": "c",
+      "wrong_engineer": "REFUSED",
+      "repeated_answer": "REFUSED",
+      "early_pickup": "REFUSED",
+      "worker_received_steps": true,
+      "original_packet_preserved": true
+    },
+    "parent": {
+      "state": "BLOCKED",
+      "failed": "b",
+      "verified": [
+        "a",
+        "c",
+        "d"
+      ],
+      "decisions": [
+        "ask",
+        "guide",
+        "assess",
+        "correct"
+      ],
+      "withheld": [
+        "e",
+        "f"
+      ],
+      "public": "PASS",
+      "independent": "FAIL",
+      "export": "REFUSED"
+    },
+    "correction": {
+      "task": "b",
+      "fresh_consent_required": true,
+      "original_preserved": true,
+      "worker_received_steps": true,
+      "reassessed": true
+    },
+    "audit": {
+      "altered_assessment": "REFUSED",
+      "altered_receipt": "REFUSED"
+    },
+    "rerun": {
+      "state": "READY_FOR_REVIEW",
+      "verified": 6,
+      "integration": "PASS",
+      "joins": 1,
+      "scoped_worker": [
+        "c"
+      ],
+      "cross_team_handoffs": 7,
+      "methods": 22,
+      "replay": "PASS",
+      "decisions": [
+        "guide",
+        "assess"
+      ]
+    }
+  },
+  "delegation_regression": "PASS",
+  "concurrency": {
+    "status": "PASS",
+    "observed_overlap_ms": 488.714,
+    "cancellation": {
+      "state": "CANCELLED",
+      "calls": 2,
+      "stale": "REJECTED",
+      "export": "REFUSED"
+    },
+    "restart": {
+      "interruption": "SIGKILL",
+      "calls_at_recovery": 2,
+      "recovered": [
+        "a",
+        "b"
+      ],
+      "duplicates": 0,
+      "dependent_attempts_at_recovery": 0,
+      "state": "READY_FOR_REVIEW",
+      "calls": 3,
+      "joins": 1,
+      "replay": "PASS",
+      "tests": 8
+    }
+  },
+  "cross_version_run": {
+    "consistency": "PASS",
+    "scope": "CHECKED",
+    "agreement_source": "demo_replay",
+    "saved_failure_ids": "CHECKED",
+    "saved_subtests": "MATCH",
+    "baseline_replay": "PASS",
+    "rerun": "PASS",
+    "tasks": 3,
+    "test_methods": 8,
+    "source": "4c89c2e25aa7bfc02ee5cb0ac3f83537703ef775f787c992768fb087957dbbd8"
+  },
+  "wheel_sha256": "de9bcc506d651653e1dda6345f48dd4b7ea12b4c9781b94dba77ae605c3a7779",
+  "wheel_replay": "PASS",
+  "public_wheel_without_source": "PASS",
+  "live_planning": {
+    "mode": "public_contract_planning_only",
+    "kind": "ollama",
+    "model": "qwen2.5-coder:7b",
+    "max_requested_output": 512,
+    "seconds_per_call": 180,
+    "calls": [
+      {
+        "prompt": "preview",
+        "task": "b",
+        "skill_sha256": "c7db879e4c0e134cee5f32c85eb1a7ec6b3ce3bfe299d651a9fd7e2edf1193fd",
+        "dispatched": false,
+        "original_result": "RETURNED",
+        "decision": {
+          "action": "guide",
+          "message": "Ensure the limits are non-negative integers and inclusive.",
+          "steps": [
+            {
+              "do": "Verify that 'max_clips' and 'max_missing' are non-negative integers.",
+              "check": 1
+            },
+            {
+              "do": "Check that 'max_clips' and 'max_missing' are inclusive of the boundary values.",
+              "check": 1
+            }
+          ]
+        },
+        "receipt": {
+          "provider": "ollama",
+          "requested_model": "qwen2.5-coder:7b",
+          "reported_model": "qwen2.5-coder:7b",
+          "max_output": 512,
+          "timeout_seconds": 180,
+          "started": "2026-12-27T03:53:01.005818+00:00",
+          "ended": "2026-12-27T03:55:01.191735+00:00",
+          "elapsed_seconds": 120.185
+        },
+        "context_digest": "1cf8cc8bf45752bd3a98e5aa45d2b158191f946f5eb4c6360a9124abf873f78b",
+        "final_validator_replay": "ACCEPTED",
+        "human_reading": "Incomplete coverage of exact integers"
+      },
+      {
+        "prompt": "preview",
+        "task": "d",
+        "skill_sha256": "c7db879e4c0e134cee5f32c85eb1a7ec6b3ce3bfe299d651a9fd7e2edf1193fd",
+        "dispatched": false,
+        "original_result": "TIMEOUT",
+        "final_validator_replay": "NO_REPLY"
+      },
+      {
+        "prompt": "compact",
+        "task": "d",
+        "skill_sha256": "9039477935570286262bea39b06ba913a522654be2f0d83e31d43ecc6588cc5e",
+        "dispatched": false,
+        "original_result": "TIMEOUT",
+        "final_validator_replay": "NO_REPLY"
+      },
+      {
+        "prompt": "compact",
+        "task": "b",
+        "skill_sha256": "9039477935570286262bea39b06ba913a522654be2f0d83e31d43ecc6588cc5e",
+        "dispatched": false,
+        "original_result": "RETURNED",
+        "decision": {
+          "action": "guide",
+          "message": "Identify the observed clipping and missing packets.",
+          "steps": [
+            {
+              "do": "Count the number of clips in the capture.",
+              "check": 1
+            },
+            {
+              "do": "Count the number of missing packets in the capture.",
+              "check": 1
+            },
+            {
+              "do": "Compare the observed clipping count against the max_clips limit.",
+              "check": 1
+            },
+            {
+              "do": "Compare the observed missing packets count against the max_missing limit.",
+              "check": 1
+            },
+            {
+              "do": "Report the observed clipping and missing packets counts.",
+              "check": 1
+            },
+            {
+              "do": "Decide whether the capture fits both limits.",
+              "check": 1
+            }
+          ]
+        },
+        "receipt": {
+          "provider": "ollama",
+          "requested_model": "qwen2.5-coder:7b",
+          "reported_model": "qwen2.5-coder:7b",
+          "max_output": 512,
+          "timeout_seconds": 180,
+          "started": "2026-12-27T04:01:40.051003+00:00",
+          "ended": "2026-12-27T04:04:20.479424+00:00",
+          "elapsed_seconds": 160.428
+        },
+        "context_digest": "1a1d8e67e82e9d3ef8e56b961bf6c126d65c897d01c7eab1f765c55e1f95bb26",
+        "final_validator_replay": "REJECTED_STEP_COUNT",
+        "human_reading": "Drifted to counting and grading"
+      }
+    ],
+    "protocol_change": "The second prompt added the expected outcome, requested shorter wording and specified two steps for one check. The two-step limit was enforced after observing its six-step response.",
+    "live_worker": "NOT_TESTED",
+    "live_correction": "NOT_TESTED",
+    "semantic_quality_gate": "NOT_IMPLEMENTED"
+  },
+  "limits": [
+    "No newly generated source executed",
+    "No hosted model or external access test",
+    "No deployment or real remote worker",
+    "Walkthrough data and HTML structure checked, graphical rendering unverified"
+  ],
+  "source_hashes": {
+    "aura/__main__.py": "20371aefbd0d15487ce6fac72fb98a922b79bbbe252f930e9231d9cf6f9bdbfb",
+    "aura/audit.py": "dd96b346a2fb5a9683f8e656c8cbc4c07cbf5d2d23bbd2297d8a4a83689e0f0d",
+    "aura/coaching.py": "4a73f09a96eb34a3216934888b807b80cd5aec9934734eda493516cdf42cdd85",
+    "aura/coaching_model.py": "978cd8c43ea9e68a66d4f77132a9c4af505e8831ce1bfb74135591af6dbe0acc",
+    "aura/dialogue.py": "c0e74bc7dac165252515bbea5d1d80488a90fea64ad907a7a68f6106083c514a",
+    "aura/engineering.py": "040bb5a408aba24451ef4e009b0c44805641871219195ab9f70ae5f9a34bc504",
+    "aura/manager.py": "b2839907c5e3ffcea60df9e57ffa7addec021df800e1ac8c45ac41a26cedc31a",
+    "aura/progress.py": "60e15abb655861b8c3411b39af664a815b6488ea7d15b98dec7e69492b007ed7",
+    "aura/queue.py": "3a85db3fd21453bd6624699351013836645827fd175e28aad678348e1ca9ad4a",
+    "aura/worker.py": "13958c7b5c8b7cf8cccb910bf29c1b4cdfb9c9d8713dcb3fddcc73f013307d81",
+    "pyproject.toml": "83ebf0247fbb189c0b65c1bfc6e7ac6430d36fd1adcc78d5dab7b86c2ef0cdfd",
+    "roles/domain-lead.md": "254edcb4c505456efaea1364dea64835f830c767c5b7b0f1111bb80804412bef",
+    "roles/engineer.md": "13795244ebc9bf5cf30fdb1467011075ac24155b17f1408ba076911330cdd06c",
+    "skills/organisation/coach.md": "9039477935570286262bea39b06ba913a522654be2f0d83e31d43ecc6588cc5e",
+    "skills/organisation/follow-up.md": "3cfc3208f2ca3c5a219daaf882870a612b1f0f6ecd92735688822af5145d580f",
+    "tests/test_coach_plan.py": "6df13efb84bc6357279f362a5a9e4f061d4de15288491d0482dd0eb9c97ddd69",
+    "tests/test_coaching.py": "9c1030c690e3beccb9a8290ecb6bc58a982fbaa43b82a62593aa2e656b4e946b",
+    "tests/test_coaching_model.py": "ee145031495f8eeb537dfb7e9cdd10ac70c33b1b67db42e2b88f75c83139e592",
+    "tests/test_corrective_delegation.py": "2696368af6445309c55833e21d3856b0cfd75132e79878472655a3c68dd9fd18",
+    "tools/check_coaching.py": "6c7a7c3dc8d14051c3e86e44126f65dfa19d2b7e00de55213596bb058f619893"
+  }
+}

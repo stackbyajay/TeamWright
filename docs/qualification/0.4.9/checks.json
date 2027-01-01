@@ -1,0 +1,235 @@
+{
+  "version": "0.4.9",
+  "date_IST": "2026-12-27",
+  "distribution": "TeamWright",
+  "offline": "PASS",
+  "new_live": "NOT_TESTED",
+  "live_calls": 0,
+  "live_credits": 0,
+  "legacy_replay": "MATCH",
+  "prior_vibration": "BLOCKED",
+  "regression": {
+    "command": "python3 -B -m unittest discover -v",
+    "passed": 661,
+    "seconds": 370.544,
+    "included_new_tests": {
+      "team": 17,
+      "fixture": 3,
+      "retrospective": 22,
+      "resource": 7
+    },
+    "log_sha256": "a8eeacd4750b967e2b5e70a4421ff4030de9b72c01aa9f1e03cc507bddae90ca",
+    "source_manifest_sha256": "50f5599707e2e20c38388e6240271815e500e6077a323732bc6ad158845cde09"
+  },
+  "installation": {
+    "offline": "PASS",
+    "demo": "PASS",
+    "replay": "PASS",
+    "make_targets": [
+      "audit",
+      "capture",
+      "lab",
+      "native"
+    ],
+    "make_result": "PASS",
+    "wheel_sha256": "121f272714c98ff8bdfc061734cd2b857475a39f36ec4ccab2be6ab9631588a6"
+  },
+  "management": {
+    "archived_scenario_status": "DRAFT",
+    "proposed": {
+      "cap": 1,
+      "low": 44,
+      "high": 122,
+      "ceiling": 122,
+      "fits_deadline": true
+    },
+    "warnings": [
+      {
+        "task": "a",
+        "profile": "local_coder",
+        "signal": "TIME_LIMIT",
+        "action": "Review demand and explicit request limits before approval. No limit will be raised."
+      },
+      {
+        "task": "c",
+        "profile": "local_coder",
+        "signal": "TIME_LIMIT",
+        "action": "Review demand and explicit request limits before approval. No limit will be raised."
+      },
+      {
+        "task": "d",
+        "profile": "local_coder",
+        "signal": "TIME_LIMIT",
+        "action": "Review demand and explicit request limits before approval. No limit will be raised."
+      },
+      {
+        "signal": "TARGET_AT_RISK",
+        "target_minutes": 60,
+        "action": "Discuss schedule risks. Continue under approved limits."
+      }
+    ],
+    "dispatched": false
+  },
+  "controls": {
+    "result": "PASS",
+    "transport": "offline fixtures",
+    "live_calls": 0,
+    "decisions": "two separate simulated approvals",
+    "isolated": {
+      "waves": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c"
+        ],
+        [
+          "d"
+        ]
+      ],
+      "staffing": {
+        "a": "operations",
+        "b": "compliance",
+        "c": "analysis",
+        "d": "analysis",
+        "e": "reporting"
+      },
+      "temporary": [
+        "compliance"
+      ],
+      "approved_minutes": [
+        48,
+        116
+      ],
+      "component_methods_passed": 15,
+      "component_methods_failed": 1,
+      "preserved": [
+        "a",
+        "c",
+        "d"
+      ],
+      "gate": "WITHHELD",
+      "incident": {
+        "task": "b",
+        "cause": "IMPLEMENTATION_FAILED",
+        "owner": "engineering-1",
+        "action": "Review the public contract and boundary cases. Keep private checks with quality.",
+        "blocked": [
+          "e"
+        ],
+        "alternatives": [],
+        "alternative_reason": "NO_OTHER_FIT"
+      },
+      "integration": "NOT_TESTED"
+    },
+    "shortage": {
+      "task": "b",
+      "module": "freight_limit",
+      "required_skills": [
+        "validation"
+      ],
+      "request": "Propose an available profile covering the full assignment."
+    },
+    "lessons": {
+      "imported": 2,
+      "planning_only": "DRAFT",
+      "observations": {
+        "b": "FAILED",
+        "c": "EARLY"
+      }
+    },
+    "original_unchanged": true,
+    "complete": {
+      "waves": [
+        [
+          "a",
+          "b"
+        ],
+        [
+          "c"
+        ],
+        [
+          "d"
+        ],
+        [
+          "e"
+        ]
+      ],
+      "staffing": {
+        "a": "operations",
+        "b": "compliance",
+        "c": "analysis",
+        "d": "analysis",
+        "e": "reporting"
+      },
+      "temporary": [
+        "compliance"
+      ],
+      "approved_minutes": [
+        48,
+        116
+      ],
+      "component_methods_passed": 20,
+      "component_methods_failed": 0,
+      "preserved": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "gate": "READY",
+      "integration": "PASS",
+      "integration_methods": 3,
+      "after_join": "COMPLETE",
+      "replay": "PASS",
+      "fixture_records": 5
+    }
+  },
+  "timing": {
+    "mode": "Controlled clocks and reviewed reference code",
+    "live_calls": 0,
+    "observations": [
+      {
+        "estimate_minutes": [
+          8,
+          16
+        ],
+        "during_work": "IN_PROGRESS",
+        "build_seconds": 460,
+        "separate_review_wait_seconds": 20,
+        "component": "PASS",
+        "finish": "EARLY",
+        "saved_review": {
+          "reason": "The reference source was ready to reuse. The controlled finish was 20 seconds before the low scenario.",
+          "missed": "The baseline assumed fresh implementation.",
+          "change": "Check whether reviewed work already exists before estimating a fresh implementation."
+        }
+      },
+      {
+        "estimate_minutes": [
+          8,
+          16
+        ],
+        "during_work": "OVERRUN",
+        "build_seconds": 980,
+        "separate_review_wait_seconds": 20,
+        "component": "PASS",
+        "finish": "LATE",
+        "saved_review": {
+          "reason": "The controlled clock added 20 seconds beyond the high scenario before submission.",
+          "missed": "The estimate did not include the deliberately injected delay.",
+          "change": "Budget separately for handoff waits when the next assignment needs them."
+        }
+      }
+    ]
+  },
+  "adversarial": {
+    "reviews": 2,
+    "record": "docs/review-0.4.9.md",
+    "graphs": 500,
+    "schedules": 2500,
+    "mixed": 1500
+  }
+}

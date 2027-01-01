@@ -1,0 +1,435 @@
+{
+  "id": "0d4f9a2befb8ba899cf4ab0e",
+  "plan": {
+    "goal": "Correct transfer length and elapsed period counts in two independent PCM modules.",
+    "jobs": {
+      "size": {
+        "files": {
+          "pcm_size.py": "\"\"\"Length of a PCM DMA transfer.\"\"\"\n\n\ndef payload_bytes(frames, channels, sample_format):\n    widths = {\"S16_LE\": 2, \"S24_3LE\": 3, \"S24_LE\": 3, \"S32_LE\": 4}\n    return frames * channels * widths[sample_format]\n"
+        },
+        "brief": "# Calculate the byte count of an interleaved PCM transfer\n\nRepair `payload_bytes(frames, channels, sample_format)` in `pcm_size.py`. The DMA\ntransfer length must include every channel of every frame. Return the exact\npayload length in bytes as a plain Python integer, without rounding or a header.\nOne frame contains one sample per channel.\n\n| Format | Bytes in memory per channel sample |\n| --- | ---: |\n| S16_LE | 2 |\n| S24_3LE | 3 |\n| S24_LE | 4 |\n| S32_LE | 4 |\n\nThe two 24-bit formats carry the same precision but occupy different amounts\nof memory. Use the exact, case-sensitive format names above. Accept only a\nbuilt-in string for the format, and built-in integers for frame and channel\ncounts. Zero frames is valid. Channels must be positive. Reject negative\nframe counts, unsupported formats, booleans and all other invalid inputs with\n`ValueError`. No upper limit applies. Do not use floating-point arithmetic.\n\nKeep the function name and parameters. Change only `pcm_size.py`. Use the\nPython standard library and keep the module independent of other project files.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [],
+        "public": {
+          "test_pcm_size.py": "import unittest\n\nfrom pcm_size import payload_bytes\n\n\nclass TransferExamples(unittest.TestCase):\n    def test_stereo_s16(self):\n        self.assertEqual(payload_bytes(48, 2, \"S16_LE\"), 192)\n\n    def test_packed_and_padded(self):\n        self.assertEqual(payload_bytes(8, 2, \"S24_3LE\"), 48)\n        self.assertEqual(payload_bytes(8, 2, \"S24_LE\"), 64)\n\n    def test_invalid_channels(self):\n        with self.assertRaises(ValueError):\n            payload_bytes(48, 0, \"S16_LE\")\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        },
+        "private": {
+          "test_pcm_size.py": "import unittest\n\nfrom pcm_size import payload_bytes\n\n\nclass TransferChecks(unittest.TestCase):\n    def test_all_sample_containers(self):\n        # Physical sizes for 119 frames, 7 channels. Precision can differ from width.\n        for fmt, expected in [\n            (\"S16_LE\", 1666), (\"S24_3LE\", 2499),\n            (\"S24_LE\", 3332), (\"S32_LE\", 3332),\n        ]:\n            with self.subTest(fmt=fmt):\n                observed = payload_bytes(frames=119, channels=7, sample_format=fmt)\n                self.assertIs(type(observed), int)\n                self.assertEqual(observed, expected)\n\n    def test_no_data(self):\n        result = payload_bytes(0, 1, \"S32_LE\")\n        self.assertIs(type(result), int)\n        self.assertEqual(result, 0)\n\n    def test_exact_large_counts(self):\n        self.assertEqual(payload_bytes(2**65 + 1, 1, \"S24_3LE\"), 3 * 2**65 + 3)\n\n    def test_bad_counts(self):\n        for frames, channels in [\n            (True, 1), (False, 1), (1, True), (-1, 2), (1, -2),\n            (0, 0), (0, 1.0), (2.0, 2), (\"2\", 2), (1, None),\n        ]:\n            with self.subTest(frames=frames, channels=channels):\n                with self.assertRaises(ValueError):\n                    payload_bytes(frames, channels, \"S16_LE\")\n\n    def test_bad_formats_even_if_empty(self):\n        class Alias(str):\n            pass\n\n        for fmt in [\"S20_3LE\", \"s16_le\", \"S16_LE \", Alias(\"S16_LE\"), None, []]:\n            with self.subTest(fmt=fmt):\n                with self.assertRaises(ValueError):\n                    payload_bytes(0, 2, fmt)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      },
+      "period": {
+        "files": {
+          "periods.py": "\"\"\"PCM period notifications.\"\"\"\n\n\ndef elapsed_periods(previous_frames, current_frames, period_frames):\n    return (current_frames - previous_frames) // period_frames\n"
+        },
+        "brief": "# Count period callbacks between two DMA observations\n\nRepair `elapsed_periods(previous_frames, current_frames, period_frames)` in\n`periods.py`. Both observations are absolute cumulative frame counts from\nstream start. They are neither byte positions nor ring buffer offsets. Emit no\nevents directly. Return the exact number of newly crossed period boundaries\nas a plain Python integer.\n\nBoundaries occur at positive multiples of `period_frames`. Exclude a boundary\nequal to the previous count and include a boundary equal to the current count.\nThe observations can be equal or many periods apart. For example, 63 to 129\nwith a 64-frame period crosses 64 and 128, so the result is 2.\n\nRequire built-in integer inputs only. Reject booleans, negatives, a zero\nperiod, a decrease in cumulative frames, and all other invalid inputs with\n`ValueError`. There is no counter wrap or upper limit. Use constant many\ninteger arithmetic operations, even after a very long delay.\n\nKeep the function name and parameters. Change only `periods.py`. Use the\nPython standard library and keep the module independent of other project files.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [],
+        "public": {
+          "test_periods.py": "import unittest\n\nfrom periods import elapsed_periods\n\n\nclass CallbackExamples(unittest.TestCase):\n    def test_exact_boundary(self):\n        self.assertEqual(elapsed_periods(0, 64, 64), 1)\n        self.assertEqual(elapsed_periods(64, 64, 64), 0)\n\n    def test_delayed_callback(self):\n        self.assertEqual(elapsed_periods(63, 129, 64), 2)\n\n    def test_backwards_counter(self):\n        with self.assertRaises(ValueError):\n            elapsed_periods(128, 64, 64)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        },
+        "private": {
+          "test_periods.py": "import unittest\n\nfrom periods import elapsed_periods\n\n\nclass BoundaryChecks(unittest.TestCase):\n    def test_short_streams_by_enumeration(self):\n        # Compute ground truth by visiting boundaries, independently of any\n        # constant-operation formula used in production.\n        for period in (1, 3, 7, 32):\n            marks = tuple(range(period, 66, period))\n            for left in range(0, 66):\n                for right in range(left, 66):\n                    expected = sum(left < mark <= right for mark in marks)\n                    observed = elapsed_periods(left, right, period)\n                    self.assertIs(type(observed), int)\n                    self.assertEqual(observed, expected, (left, right, period))\n\n    def test_large_absolute_counter(self):\n        boundary = 7 * (2**65 + 3)\n        self.assertEqual(elapsed_periods(\n            previous_frames=boundary - 1, current_frames=boundary, period_frames=7\n        ), 1)\n        self.assertEqual(elapsed_periods(boundary, boundary + 6, 7), 0)\n\n    def test_long_delay(self):\n        self.assertEqual(elapsed_periods(8, 9 * 10**18, 9), 10**18)\n\n    def test_invalid_ranges(self):\n        for values in [(-2, -1, 4), (-1, 0, 4), (10, 9, 4), (0, 1, 0), (0, 0, -1)]:\n            with self.subTest(values=values):\n                with self.assertRaises(ValueError):\n                    elapsed_periods(*values)\n\n    def test_invalid_types(self):\n        class Counter(int):\n            pass\n\n        for values in [\n            (False, 0, 1), (0, True, 1), (0, 1, True), (Counter(1), 2, 1),\n            (0.0, 1, 1), (0, 1.0, 1), (0, 0, 3.0), (\"0\", 1, 1), (0, 0, None),\n        ]:\n            with self.subTest(values=values):\n                with self.assertRaises(ValueError):\n                    elapsed_periods(*values)\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+        }
+      }
+    },
+    "final": {
+      "test_integrated.py": "import unittest\n\nfrom pcm_size import payload_bytes\nfrom periods import elapsed_periods\n\n\nclass AudioTransferScenario(unittest.TestCase):\n    def test_stream_with_uneven_observations(self):\n        # 205 frames total; two full 96-frame periods and 13 residual frames.\n        for fmt, expected_bytes, period_bytes in [\n            (\"S24_LE\", 1640, 768), (\"S24_3LE\", 1230, 576)\n        ]:\n            with self.subTest(fmt=fmt):\n                position = transferred = callbacks = 0\n                for chunk in (95, 0, 3, 107):\n                    transferred += payload_bytes(chunk, 2, fmt)\n                    callbacks += elapsed_periods(position, position + chunk, 96)\n                    position += chunk\n                self.assertEqual(callbacks, 2)\n                self.assertEqual(transferred, expected_bytes)\n                self.assertEqual(transferred - callbacks * period_bytes,\n                                 payload_bytes(13, 2, fmt))\n\n\nif __name__ == \"__main__\":\n    unittest.main()\n"
+    }
+  },
+  "plan_id": "6d1138d17b988b1954214c87722f9233f158a68d3b888d4939825089f3ffade1",
+  "state": "READY_FOR_REVIEW",
+  "tasks": {
+    "size": {
+      "state": "VERIFIED",
+      "attempt": 1,
+      "history": [
+        {
+          "ticket": "31418f8e4ebe02028d31e605d6ca4875",
+          "builder": "engineer-size",
+          "reviewer": "independent-reviewer",
+          "candidate": "c7862adf231b40a908df4ac5f5ad656842b1413ca3cc422b45232f86e18a7998",
+          "baseline": {
+            "source": "ce4f4956c45dce7575b688ffa7be43a499af144a085f47416f87b1033e65c867",
+            "suite": "f0d5f9c55dc758d3492cd39b0bc376b8855526b0c3451617179c4a1d12c7ecd8",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_pcm_size.TransferExamples.test_invalid_channels",
+              "test_pcm_size.TransferExamples.test_packed_and_padded",
+              "test_pcm_size.TransferExamples.test_stereo_s16"
+            ],
+            "ran": 3,
+            "failures": 2,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "c7862adf231b40a908df4ac5f5ad656842b1413ca3cc422b45232f86e18a7998",
+            "suite": "f0d5f9c55dc758d3492cd39b0bc376b8855526b0c3451617179c4a1d12c7ecd8",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_pcm_size.TransferExamples.test_invalid_channels",
+              "test_pcm_size.TransferExamples.test_packed_and_padded",
+              "test_pcm_size.TransferExamples.test_stereo_s16"
+            ],
+            "ran": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "c7862adf231b40a908df4ac5f5ad656842b1413ca3cc422b45232f86e18a7998",
+            "suite": "8d22fa549f2ccf2ff2eb20272b89a1993896c153d414385b476e0c7eb77150e3",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_pcm_size.TransferChecks.test_all_sample_containers",
+              "test_pcm_size.TransferChecks.test_bad_counts",
+              "test_pcm_size.TransferChecks.test_bad_formats_even_if_empty",
+              "test_pcm_size.TransferChecks.test_exact_large_counts",
+              "test_pcm_size.TransferChecks.test_no_data"
+            ],
+            "ran": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "ce4f4956c45dce7575b688ffa7be43a499af144a085f47416f87b1033e65c867",
+            "suite": "8d22fa549f2ccf2ff2eb20272b89a1993896c153d414385b476e0c7eb77150e3",
+            "status": "ERROR",
+            "runner_exit": 0,
+            "ids": [
+              "test_pcm_size.TransferChecks.test_all_sample_containers",
+              "test_pcm_size.TransferChecks.test_bad_counts",
+              "test_pcm_size.TransferChecks.test_bad_formats_even_if_empty",
+              "test_pcm_size.TransferChecks.test_exact_large_counts",
+              "test_pcm_size.TransferChecks.test_no_data"
+            ],
+            "ran": 5,
+            "failures": 11,
+            "errors": 6,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-size"
+      ],
+      "ticket": "31418f8e4ebe02028d31e605d6ca4875",
+      "until": null,
+      "builder": "engineer-size",
+      "proposal": {
+        "ticket": "31418f8e4ebe02028d31e605d6ca4875",
+        "files": {
+          "pcm_size.py": "\"\"\"Length of a PCM DMA transfer.\"\"\"\n\n_BYTES_PER_SAMPLE = {\"S16_LE\": 2, \"S24_3LE\": 3, \"S24_LE\": 4, \"S32_LE\": 4}\n\n\ndef payload_bytes(frames, channels, sample_format):\n    \"\"\"Return the interleaved payload size in bytes, including sample padding.\"\"\"\n    if type(frames) is not int or frames < 0:\n        raise ValueError(\"frames must be a nonnegative integer\")\n    if type(channels) is not int or channels <= 0:\n        raise ValueError(\"channels must be a positive integer\")\n    if type(sample_format) is not str or sample_format not in _BYTES_PER_SAMPLE:\n        raise ValueError(\"unsupported sample format\")\n    return frames * channels * _BYTES_PER_SAMPLE[sample_format]\n"
+        }
+      },
+      "checks": 1,
+      "check_token": "5121ba0c1ba2e59253f14368285eaa7e"
+    },
+    "period": {
+      "state": "VERIFIED",
+      "attempt": 1,
+      "history": [
+        {
+          "ticket": "22f9fc172fb47d2f7891e5acd94a6b84",
+          "builder": "engineer-period",
+          "reviewer": "independent-reviewer",
+          "candidate": "0eac9b1df6165be30a9ae3aa4de85a5cff1c3d5747f869e3eda3149d24544674",
+          "baseline": {
+            "source": "5b80dec3c43e814469ae11140b4a3f6e4744e438a8f17f648aa51c4aabb00f36",
+            "suite": "d0b6a85de5665cfab14a42877de7065f4d0b2d59f9caee914b3721cc50ad5f72",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_periods.CallbackExamples.test_backwards_counter",
+              "test_periods.CallbackExamples.test_delayed_callback",
+              "test_periods.CallbackExamples.test_exact_boundary"
+            ],
+            "ran": 3,
+            "failures": 2,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "0eac9b1df6165be30a9ae3aa4de85a5cff1c3d5747f869e3eda3149d24544674",
+            "suite": "d0b6a85de5665cfab14a42877de7065f4d0b2d59f9caee914b3721cc50ad5f72",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_periods.CallbackExamples.test_backwards_counter",
+              "test_periods.CallbackExamples.test_delayed_callback",
+              "test_periods.CallbackExamples.test_exact_boundary"
+            ],
+            "ran": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "0eac9b1df6165be30a9ae3aa4de85a5cff1c3d5747f869e3eda3149d24544674",
+            "suite": "0cf44bb15ddacec4c2a833476efb285df9c20b2eb5b2355984a833e790210dd3",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_periods.BoundaryChecks.test_invalid_ranges",
+              "test_periods.BoundaryChecks.test_invalid_types",
+              "test_periods.BoundaryChecks.test_large_absolute_counter",
+              "test_periods.BoundaryChecks.test_long_delay",
+              "test_periods.BoundaryChecks.test_short_streams_by_enumeration"
+            ],
+            "ran": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "5b80dec3c43e814469ae11140b4a3f6e4744e438a8f17f648aa51c4aabb00f36",
+            "suite": "0cf44bb15ddacec4c2a833476efb285df9c20b2eb5b2355984a833e790210dd3",
+            "status": "ERROR",
+            "runner_exit": 0,
+            "ids": [
+              "test_periods.BoundaryChecks.test_invalid_ranges",
+              "test_periods.BoundaryChecks.test_invalid_types",
+              "test_periods.BoundaryChecks.test_large_absolute_counter",
+              "test_periods.BoundaryChecks.test_long_delay",
+              "test_periods.BoundaryChecks.test_short_streams_by_enumeration"
+            ],
+            "ran": 5,
+            "failures": 14,
+            "errors": 3,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-period"
+      ],
+      "ticket": "22f9fc172fb47d2f7891e5acd94a6b84",
+      "until": null,
+      "builder": "engineer-period",
+      "proposal": {
+        "ticket": "22f9fc172fb47d2f7891e5acd94a6b84",
+        "files": {
+          "periods.py": "\"\"\"PCM period notifications.\"\"\"\n\n\ndef elapsed_periods(previous_frames, current_frames, period_frames):\n    \"\"\"Count period boundaries in (previous_frames, current_frames].\"\"\"\n    if any(type(n) is not int for n in (previous_frames, current_frames, period_frames)):\n        raise ValueError(\"Frame counts and period size must be built-in integers\")\n    if previous_frames < 0 or current_frames < previous_frames or period_frames <= 0:\n        raise ValueError(\"Expected nondecreasing, nonnegative counts and a positive period\")\n\n    return current_frames // period_frames - previous_frames // period_frames\n"
+        }
+      },
+      "checks": 1,
+      "check_token": "5d8a77d0cef9cb433826f7edc4f0b1a9"
+    }
+  },
+  "cap": 2,
+  "attempt_limit": 3,
+  "joins": 1,
+  "events": [
+    {
+      "at": 1798270014.351808,
+      "action": "CREATED",
+      "plan": "6d1138d17b988b1954214c87722f9233f158a68d3b888d4939825089f3ffade1"
+    },
+    {
+      "at": 1798270014.4008615,
+      "action": "CLAIM",
+      "task": "size",
+      "builder": "engineer-size",
+      "attempt": 1
+    },
+    {
+      "at": 1798270014.4130526,
+      "action": "CLAIM",
+      "task": "period",
+      "builder": "engineer-period",
+      "attempt": 1
+    },
+    {
+      "at": 1798270060.5557182,
+      "action": "SUBMIT",
+      "task": "size",
+      "candidate": "c7862adf231b40a908df4ac5f5ad656842b1413ca3cc422b45232f86e18a7998"
+    },
+    {
+      "at": 1798270060.57882,
+      "action": "SUBMIT",
+      "task": "period",
+      "candidate": "0eac9b1df6165be30a9ae3aa4de85a5cff1c3d5747f869e3eda3149d24544674"
+    },
+    {
+      "at": 1798270060.602608,
+      "action": "CHECK",
+      "task": "period",
+      "reviewer": "independent-reviewer"
+    },
+    {
+      "at": 1798270060.6326072,
+      "action": "CHECK",
+      "task": "size",
+      "reviewer": "independent-reviewer"
+    },
+    {
+      "at": 1798270060.958032,
+      "action": "CHECKED",
+      "task": "size",
+      "status": "PASS"
+    },
+    {
+      "at": 1798270061.1888006,
+      "action": "CHECKED",
+      "task": "period",
+      "status": "PASS"
+    },
+    {
+      "at": 1798270061.2030778,
+      "action": "JOIN",
+      "reviewer": "integration-reviewer"
+    },
+    {
+      "at": 1798270062.1882055,
+      "action": "JOINED",
+      "status": "PASS",
+      "candidate": "63172387b24ad26438d8539443742864d11cfc6f848e7e261446dc034ee13b4f"
+    }
+  ],
+  "join_token": "2c7a899db4c53601dadee9d349aee82e",
+  "join_until": 1798270961.2030778,
+  "integration": {
+    "candidate": "63172387b24ad26438d8539443742864d11cfc6f848e7e261446dc034ee13b4f",
+    "suites": {
+      "size/public": {
+        "source": "63172387b24ad26438d8539443742864d11cfc6f848e7e261446dc034ee13b4f",
+        "suite": "f0d5f9c55dc758d3492cd39b0bc376b8855526b0c3451617179c4a1d12c7ecd8",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_pcm_size.TransferExamples.test_invalid_channels",
+          "test_pcm_size.TransferExamples.test_packed_and_padded",
+          "test_pcm_size.TransferExamples.test_stereo_s16"
+        ],
+        "ran": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_pcm_size.TransferExamples.test_invalid_channels",
+          "test_pcm_size.TransferExamples.test_packed_and_padded",
+          "test_pcm_size.TransferExamples.test_stereo_s16"
+        ]
+      },
+      "size/private": {
+        "source": "63172387b24ad26438d8539443742864d11cfc6f848e7e261446dc034ee13b4f",
+        "suite": "8d22fa549f2ccf2ff2eb20272b89a1993896c153d414385b476e0c7eb77150e3",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_pcm_size.TransferChecks.test_all_sample_containers",
+          "test_pcm_size.TransferChecks.test_bad_counts",
+          "test_pcm_size.TransferChecks.test_bad_formats_even_if_empty",
+          "test_pcm_size.TransferChecks.test_exact_large_counts",
+          "test_pcm_size.TransferChecks.test_no_data"
+        ],
+        "ran": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_pcm_size.TransferChecks.test_all_sample_containers",
+          "test_pcm_size.TransferChecks.test_bad_counts",
+          "test_pcm_size.TransferChecks.test_bad_formats_even_if_empty",
+          "test_pcm_size.TransferChecks.test_exact_large_counts",
+          "test_pcm_size.TransferChecks.test_no_data"
+        ]
+      },
+      "period/public": {
+        "source": "63172387b24ad26438d8539443742864d11cfc6f848e7e261446dc034ee13b4f",
+        "suite": "d0b6a85de5665cfab14a42877de7065f4d0b2d59f9caee914b3721cc50ad5f72",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_periods.CallbackExamples.test_backwards_counter",
+          "test_periods.CallbackExamples.test_delayed_callback",
+          "test_periods.CallbackExamples.test_exact_boundary"
+        ],
+        "ran": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_periods.CallbackExamples.test_backwards_counter",
+          "test_periods.CallbackExamples.test_delayed_callback",
+          "test_periods.CallbackExamples.test_exact_boundary"
+        ]
+      },
+      "period/private": {
+        "source": "63172387b24ad26438d8539443742864d11cfc6f848e7e261446dc034ee13b4f",
+        "suite": "0cf44bb15ddacec4c2a833476efb285df9c20b2eb5b2355984a833e790210dd3",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_periods.BoundaryChecks.test_invalid_ranges",
+          "test_periods.BoundaryChecks.test_invalid_types",
+          "test_periods.BoundaryChecks.test_large_absolute_counter",
+          "test_periods.BoundaryChecks.test_long_delay",
+          "test_periods.BoundaryChecks.test_short_streams_by_enumeration"
+        ],
+        "ran": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_periods.BoundaryChecks.test_invalid_ranges",
+          "test_periods.BoundaryChecks.test_invalid_types",
+          "test_periods.BoundaryChecks.test_large_absolute_counter",
+          "test_periods.BoundaryChecks.test_long_delay",
+          "test_periods.BoundaryChecks.test_short_streams_by_enumeration"
+        ]
+      },
+      "integrated": {
+        "source": "63172387b24ad26438d8539443742864d11cfc6f848e7e261446dc034ee13b4f",
+        "suite": "c36a1fa14d5291e70ec97aab76ccc823daa02a63eddf7b7fa91dfd98a209bb94",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_integrated.AudioTransferScenario.test_stream_with_uneven_observations"
+        ],
+        "ran": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_integrated.AudioTransferScenario.test_stream_with_uneven_observations"
+        ]
+      }
+    },
+    "status": "PASS",
+    "reviewer": "integration-reviewer"
+  }
+}

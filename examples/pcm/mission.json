@@ -1,0 +1,7 @@
+{
+  "goal": "Correct transfer length and elapsed period counts in two independent PCM modules.",
+  "tasks": [
+    {"id":"size", "module":"pcm_size", "needs":[]},
+    {"id":"period", "module":"periods", "needs":[]}
+  ]
+}

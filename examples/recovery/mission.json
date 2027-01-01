@@ -1,0 +1,8 @@
+{
+  "goal": "Summarize an offline build log without reporting success when no checks ran.",
+  "tasks": [
+    {"id": "a", "module": "build_log", "needs": []},
+    {"id": "b", "module": "build_status", "needs": ["a"]},
+    {"id": "c", "module": "build_report", "needs": []}
+  ]
+}

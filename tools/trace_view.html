@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>AURA 0.3.7 · Diagnosis comparison</title>
+<style>
+:root{--ink:#172e3d;--muted:#4e6473;--paper:#fff;--bg:#f4f7f6;--line:#cfdbdd;--navy:#132d3c;--green:#00695c;--rose:#963e1e;--blue:#335e9b}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);font:16px/1.48 system-ui,Arial,"DejaVu Sans",sans-serif;background:var(--bg)}
+main,header div{max-width:1170px;margin:auto;padding:0 4%}
+header{color:white;background:var(--navy)}header div{display:flex;align-items:center;justify-content:space-between;padding-top:15px;padding-bottom:15px}
+header strong{letter-spacing:4px}header span,.overline,.tag{font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:1.1px}
+header span{color:#b8e8da;text-align:right}.overline{color:var(--green)}
+section{margin:30px 0}p,h1,h2,h3{margin:0}h1{font:700 40px/1.17 system-ui,Arial,"DejaVu Sans",sans-serif;letter-spacing:-1.1px;margin:5px 0 10px}
+h2{font-size:24px;letter-spacing:-.6px;margin:6px 0}h3{font-size:18px;letter-spacing:-.2px;margin:3px 0 6px}
+p{overflow-wrap:anywhere}small,.detail,footer{font-size:14px;color:var(--muted)}.lead{max-width:830px;color:var(--muted);font-size:17px}
+.box,.card,details{background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.box{margin:16px 0 10px}.row{display:grid;grid-template-columns:1.45fr 1fr 1fr;align-items:center;padding:10px 18px;grid-gap:12px;font-size:15px;font-variant-numeric:tabular-nums}
+.row+.row{border-top:1px solid #e1e8e8}.row:first-child{background:var(--navy);color:white;font-weight:650}
+.row>span:nth-child(n+2){text-align:right}.row.primary{font-weight:720;font-size:18px;background:#ebf4f1}.row span{min-width:0;overflow-wrap:anywhere}
+.row.primary span:not(:first-child){font-size:25px}.row.primary span:last-child{color:var(--green)}
+.saved{font-size:14px;font-weight:500}.line{border-top:1px solid var(--line);padding-top:20px}
+button{padding:10px 14px;border:1px solid #9db5ba;color:var(--ink);font:650 14px/1.35 system-ui,Arial,"DejaVu Sans",sans-serif;border-radius:7px;background:white;cursor:pointer;margin:0 6px 6px 0}
+button:hover{background:#dfefea}button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:white}
+button:focus-visible,summary:focus-visible{outline:3px solid #bf670e;outline-offset:3px}
+.controls{margin:14px 0 4px}.grid{display:grid;grid-template-columns:1fr 1fr;grid-gap:16px;margin-top:12px}
+.card{padding:18px;min-width:0}.card.ordinary{border-top:4px solid var(--blue)}.card.traced{border-top:4px solid var(--green)}
+.ordinary h3{color:var(--blue)}.traced h3{color:var(--green)}
+.item{padding:15px 0 5px}.item+.item{border-top:1px solid var(--line);margin-top:14px}
+.tag{display:inline-block;letter-spacing:.4px;background:#ebf0f3;color:var(--ink);padding:4px 8px;margin:0 6px 5px 0;border-radius:4px}
+.yes{background:#dbf3e9;color:#025447}.no{background:#ffede5;color:var(--rose)}
+.item p{font-size:15px;margin:6px 0}.item .detail{font-size:13px}
+.quote{border-left:3px solid #afbec6;padding-left:12px;white-space:pre-wrap}
+.item h4{font-size:13px;margin:12px 0 3px;letter-spacing:.3px}.review{padding:12px 14px;background:#f2f6f7;border-radius:7px;margin:12px 0 4px;overflow-wrap:anywhere;font-size:14px}
+code,pre{font:14px/1.53 ui-monospace,Consolas,"DejaVu Sans Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+code{display:block;margin-top:5px}.strip{display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-gap:18px;margin:14px 0;background:#e4edef;border-radius:8px;padding:16px}
+.strip>div{min-width:0}details{margin:12px 0}summary{cursor:pointer;padding:13px 16px;font-size:15px;font-weight:660}
+.inside{padding:0 16px 16px}.dark{background:var(--navy);color:#f1f6f8;border-radius:7px;padding:12px 16px;max-height:385px;overflow:auto;font-size:13px;margin:8px 0}
+footer{padding:15px 0 32px;border-top:1px solid var(--line)}footer p{margin:7px 0}
+@media(max-width:740px){.grid,.strip{grid-template-columns:1fr;grid-gap:12px}.row{grid-template-columns:1.25fr .85fr .85fr;grid-gap:6px;font-size:13px;padding:10px}.row.primary{font-size:15px}.row.primary span:not(:first-child){font-size:19px}
+h1{font-size:30px}h2{font-size:22px}h3{font-size:16px}.card{padding:13px}.lead{font-size:16px}button{font-size:13px;padding:9px 10px;margin-right:4px}section{margin:22px 0}header span{font-size:10px;max-width:210px}.overline,.tag{font-size:11px}.tag{letter-spacing:0}.item p{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div><strong>AURA</strong><span>0.3.7 &nbsp; / &nbsp; Engineering study</span></div></header>
+<main>
+<section>
+<div class="overline">26 December 2026 &nbsp; · &nbsp; Qwen2.5-Coder 7B &nbsp; · &nbsp; Local Ollama</div>
+<h1>Did execution traces help?</h1>
+<p id="outcome" class="lead"></p>
+<div id="groups" class="controls" role="group" aria-label="Select evaluation set"></div>
+<div id="table" class="box" role="table" aria-label="Results by approach" aria-live="polite"></div>
+<p class="detail" id="callnote"></p>
+</section>
+<section class="line">
+<div class="overline">Independent verdicts</div>
+<h2>Inspect each assignment</h2>
+<p class="detail">The engineer saw the observed and expected outputs. The verifier judged the underlying mechanism, its effect and the proposed correction separately.</p>
+<div id="tabs" class="controls" role="group" aria-label="Select assignment"></div>
+<h3 id="name"></h3><p id="baseline" class="detail"></p>
+<div class="strip"><div><span class="overline">Public input</span><code id="input"></code></div><div><span class="overline">Observed</span><code id="actual"></code></div><div><span class="overline">Required</span><code id="wanted"></code></div></div>
+<div class="grid" id="cards"></div>
+<details><summary>View the starter, contract and execution trace</summary>
+<div class="inside">
+<p id="brief"></p><div class="grid"><div><h3>Numbered starter</h3><pre id="starter" class="dark"></pre></div>
+<div><h3>Additional input in the traced arm</h3><pre id="trace" class="dark"></pre></div></div>
+<p class="detail">Each arrow shows the executed line and the line reached next. Values show the changes observed at that transition. The original public example is the same in both arms.</p>
+</div></details>
+</section>
+<footer><strong>How to read the experiment</strong>
+<p>Both approaches used the same model, tests, starter, sampling settings and output limits. Each assignment allowed up to two attempts per approach. Each attempt had 900 seconds and 1,024 generated tokens, including up to 256 for diagnosis. A failed diagnosis spent that attempt. Only an independently verified explanation could unlock a fresh implementation request.</p>
+<p>The order reversed on the two familiar tasks. Both arms then faced the same held-out assignment, ordinary first. The independent reviewer saw source and public observations with the approach label withheld. Answers could reveal which information the engineer received. The same server cached matching input prefixes between otherwise independent requests. Timing includes cold starts and excludes review time.</p>
+<p>A qualified repair must pass all frozen checks with zero regressions, satisfy the complexity bound and pass independent source review. A missing candidate has no test score. This small trial cannot establish a general model ranking.</p>
+</footer>
+</main>
+<script>
+const evidence=@@EVIDENCE@@;
+const by=id=>document.getElementById(id);
+const set=(id,text)=>by(id).textContent=text;
+const arms=['ordinary','traced'];
+const names={ordinary:'Ordinary',traced:'Trace-assisted'};
+const tasks={pcm:'PCM packetizer',framing:'Frame decoder',loadcurve:'Load curve'};
+const detail={pcm:'PCM packetization · Comparison',framing:'Length-prefixed binary frames · Comparison',loadcurve:'Aggregate machine load · Unseen validation'};
+function add(container,kind,text,cls){
+ const v=document.createElement(kind);if(text!==undefined)v.textContent=text;if(cls)v.className=cls;container.appendChild(v);return v
+}
+function buttons(id,items,action,initial){
+ for(const [key,label] of Object.entries(items)){
+  const btn=add(by(id),'button',label);btn.id=id+'-'+key;
+  btn.onclick=()=>{for(const b of by(id).children)b.setAttribute('aria-pressed',String(b===btn));action(key)}
+ }
+ by(id+'-'+initial).click()
+}
+function row(label,left,right,cls){
+ let line=add(by('table'),'div',undefined,'row '+(cls||''));line.setAttribute('role','row');
+ for(const v of [label,left,right])add(line,'span',v).setAttribute('role',cls==='title'?'columnheader':'cell')
+}
+function draw(group){
+ const g=evidence.groups[group];by('table').textContent='';
+ row('Outcome','Ordinary','Trace-assisted','title');
+ const line=(name,fn,cls)=>row(name,...arms.map(a=>fn(g[a])),cls);
+ line('Repairs qualified',d=>d.qualified+' / '+d.tasks,'primary');
+ line('Diagnoses accepted',d=>d.accepted+' / '+d.attempts);
+ line('Value pairs matched',d=>d.values_matched+' / '+d.attempts);
+ line('Code submissions',d=>d.submissions);
+ line('Submissions tested',d=>d.independently_tested);
+ line('Model requests',d=>d.model_calls);
+ line('Input tokens reported',d=>d.prompt_tokens===null?'Unknown':d.prompt_tokens.toLocaleString('en-US'));
+ line('Generated tokens',d=>d.output_tokens===null?'Unknown':d.output_tokens.toLocaleString('en-US'));
+ line('Model time',d=>d.seconds.toFixed(1)+' s');
+ set('callnote','Repair counts use assignments. Diagnosis counts use attempts. The trace adds input tokens. Cached prompts and model loading affect elapsed time.');
+}
+function mark(parent,name,passed){add(parent,'span',name+(passed?' · Yes':' · No'),passed?'tag yes':'tag no')}
+function attempt(parent,r){
+ const item=add(parent,'div',undefined,'item');
+ const call=r.calls[0];
+ const states={DIAGNOSIS_REJECTED:'Diagnosis rejected',DIAGNOSIS_INCOMPLETE:'Incomplete diagnosis',IMPLEMENTATION_INCOMPLETE:'Incomplete implementation',REJECTED_BEFORE_EXECUTION:'Execution blocked',VERIFIED:'Repair qualified',REJECTED:'Repair rejected'};
+ add(item,'strong','Attempt '+r.attempt+' · '+(states[r.state]||r.state));
+ add(item,'p',r.calls.filter(c=>c.state!=='NOT_STARTED').map(c=>c.stage+' '+c.seconds.toFixed(1)+' s · '+(c.tokens===undefined?'usage unknown':c.tokens+' tokens')).join(' / '),'detail');
+ const d=call.diagnosis;
+ if(d){add(item,'h4','Model explanation');add(item,'p',d.cause,'quote');add(item,'h4','Proposed correction');add(item,'p',d.strategy,'quote')}
+ if(r.cause){
+  add(item,'h4','Independent review');
+  if(r.gate)mark(item,'Values',r.gate.trace.matches);
+  mark(item,'Mechanism',r.cause.mechanism);mark(item,'Effect',r.cause.effect);mark(item,'Correction',r.cause.correction);
+  add(item,'div',r.cause.rationale,'review')
+ }else{add(item,'p',call.reason||call.state,'detail')}
+ if(r.source){add(item,'h4','Source review');add(item,'p',r.source.rationale)}
+ if(r.counts){
+  add(item,'strong',r.counts.PASS+' / 30 tests passed · '+r.regressions.length+' regressions');
+  add(item,'p',Object.entries(r.suites).map(([k,v])=>k.split('/').pop()+' '+v.passed+'/'+v.ran).join(' · '),'detail')
+ }else{add(item,'p','Candidate tests were not run.','detail')}
+}
+function show(task){
+ const t=evidence.tasks[task];set('name',detail[task]);
+ set('baseline','Starting code '+t.counts.starter.PASS+'/30 · Independent reference '+t.counts.reference.PASS+'/30');
+ set('input',t.example.call);set('actual',t.example.observed);set('wanted',t.example.expected);set('brief',t.brief);
+ set('starter',Object.values(t.starter)[0].trimEnd().split('\n').map((s,i)=>'L'+(i+1)+' '+s).join('\n'));
+ set('trace',t.timeline+'\nReturn: '+t.example.observed);
+ const cards=by('cards');cards.textContent='';
+ for(const arm of arms){
+  const box=add(cards,'article',undefined,'card '+arm);add(box,'h3',names[arm]);
+  const rs=evidence.attempts.filter(r=>r.task===task&&r.arm===arm);
+  for(const r of rs)attempt(box,r);
+ }
+}
+const all=evidence.groups.all, valid=evidence.groups.validation;
+set('outcome','Ordinary diagnosis led to '+all.ordinary.qualified+' of 3 qualified repairs. Trace-assisted diagnosis led to '+all.traced.qualified+' of 3. '+(valid.ordinary.qualified+valid.traced.qualified===0?'Neither approach qualified a repair on the unseen assignment.':valid.ordinary.qualified&&valid.traced.qualified?'Both approaches qualified a repair on the unseen assignment.':(valid.ordinary.qualified?'Only ordinary':'Only trace-assisted')+' diagnosis qualified a repair on the unseen assignment.'));
+buttons('groups',{all:'All tasks',comparison:'Comparison',validation:'Unseen validation'},draw,'all');
+buttons('tabs',tasks,show,'pcm');
+</script></body></html>

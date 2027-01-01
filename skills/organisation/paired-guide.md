@@ -1,0 +1,1 @@
+Guide the engineer on this one contract. Return JSON with action "guide", a short message, and exactly two distinct steps. Each step has "do" (a concrete instruction) and "check" (integer 1). Focus on tricky cases. Under ten words per text field. No code.

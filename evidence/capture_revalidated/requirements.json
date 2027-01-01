@@ -1,0 +1,348 @@
+{
+  "goal": "Recover reordered 24-bit PCM packets into a WAV file and report channel levels without counting concealed frames as observed audio.",
+  "restatement": "Reconstruct an exact 24-bit capture timeline, mark losses and return a playable WAV with unbiased channel statistics.",
+  "status": "ACCEPTED",
+  "questions": {},
+  "approval_reasons": [
+    "Confirm the goal, assignments and estimate before starting."
+  ],
+  "acceptance": [
+    "Handle wrap, shuffled arrival, identical repeats, edge losses and conflicting duplicates.",
+    "Preserve observed bytes, merge erased ranges and exclude only those frames from peak, RMS and clip counts.",
+    "Round-trip signed samples through a WAV reader with the requested channels and sample rate."
+  ],
+  "constraints": [
+    "Offline Python standard library. Use bounded one-shot captures up to 16 MiB.",
+    "Do not access audio devices, upload captures or publish output.",
+    "Verify the frame representation before starting the WAV task."
+  ],
+  "decisions": {
+    "max_gap": {
+      "ask": "How many consecutive missing packets may the demonstration conceal before it must stop? The recovery API stays configurable.",
+      "choices": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  },
+  "answers": {
+    "max_gap": "2"
+  },
+  "budget_minutes": null,
+  "requested_budget_minutes": null,
+  "work": {
+    "restore": {
+      "builder": "engineer-restore",
+      "manager": "engineering",
+      "reviewer": "quality",
+      "needs": [],
+      "files": [
+        "capture_restore.py"
+      ],
+      "build_minutes": [
+        2,
+        6
+      ]
+    },
+    "measure": {
+      "builder": "engineer-measure",
+      "manager": "engineering",
+      "reviewer": "quality",
+      "needs": [],
+      "files": [
+        "capture_metrics.py"
+      ],
+      "build_minutes": [
+        2,
+        5
+      ]
+    },
+    "render": {
+      "builder": "engineer-render",
+      "manager": "engineering",
+      "reviewer": "quality",
+      "needs": [
+        "restore"
+      ],
+      "files": [
+        "capture_wave.py"
+      ],
+      "build_minutes": [
+        1,
+        4
+      ]
+    }
+  },
+  "staffing": {
+    "managers": 3,
+    "manager_roles": {
+      "coordinator": 1,
+      "programme-manager": 1,
+      "engineering-lead": 1,
+      "domain-lead": 0
+    },
+    "engineers": 3,
+    "reviewers": 1,
+    "cap": 2,
+    "peak_builders": 2
+  },
+  "low": {
+    "elapsed_minutes": 6,
+    "effort_minutes": 9,
+    "critical_path_minutes": 6,
+    "critical_path": [
+      "restore",
+      "render"
+    ],
+    "peak_builders": 2,
+    "schedule": {
+      "restore": {
+        "start": 0,
+        "submit": 2,
+        "review": 2,
+        "verified": 3
+      },
+      "measure": {
+        "start": 0,
+        "submit": 2,
+        "review": 3,
+        "verified": 4
+      },
+      "render": {
+        "start": 3,
+        "submit": 4,
+        "review": 4,
+        "verified": 5
+      }
+    },
+    "integration_start": 5
+  },
+  "high": {
+    "elapsed_minutes": 18,
+    "effort_minutes": 24,
+    "critical_path_minutes": 17,
+    "critical_path": [
+      "restore",
+      "render"
+    ],
+    "peak_builders": 2,
+    "schedule": {
+      "restore": {
+        "start": 0,
+        "submit": 6,
+        "review": 7,
+        "verified": 9
+      },
+      "measure": {
+        "start": 0,
+        "submit": 5,
+        "review": 5,
+        "verified": 7
+      },
+      "render": {
+        "start": 9,
+        "submit": 13,
+        "review": 13,
+        "verified": 15
+      }
+    },
+    "integration_start": 15
+  },
+  "assumptions": [
+    "Counts represent assigned roles. Peak builders count simultaneous builds.",
+    "Use the first eligible tasks in mission order. Hold each slot through verification.",
+    "One independent reviewer takes earliest submissions first. Dispatch order breaks ties.",
+    "Elapsed and effort include final integration. The dependency bound ignores resource waits.",
+    "Assume one successful pass within leases. Exclude staffing, coordination, retries and approval.",
+    "Low and high describe input durations. Changes to review order can change elapsed time."
+  ],
+  "scope_id": "af46ff614e1b7c6c5521907e427883a81058a03f7f21a2abc2de007abb4a0c2e",
+  "approval": "explicit",
+  "agreement": {
+    "turns": [
+      {
+        "turn": 1,
+        "at": "2026-12-26T09:57:36.537260+00:00",
+        "action": "present",
+        "text": "",
+        "presentation": {
+          "goal": "Recover reordered 24-bit PCM packets into a WAV file and report channel levels without counting concealed frames as observed audio.",
+          "restatement": "Reconstruct an exact 24-bit capture timeline, mark losses and return a playable WAV with unbiased channel statistics.",
+          "status": "AWAITING_CONFIRMATION",
+          "questions": {},
+          "approval_reasons": [
+            "Confirm the goal, assignments and estimate before starting."
+          ],
+          "acceptance": [
+            "Handle wrap, shuffled arrival, identical repeats, edge losses and conflicting duplicates.",
+            "Preserve observed bytes, merge erased ranges and exclude only those frames from peak, RMS and clip counts.",
+            "Round-trip signed samples through a WAV reader with the requested channels and sample rate."
+          ],
+          "constraints": [
+            "Offline Python standard library. Use bounded one-shot captures up to 16 MiB.",
+            "Do not access audio devices, upload captures or publish output.",
+            "Verify the frame representation before starting the WAV task."
+          ],
+          "decisions": {
+            "max_gap": {
+              "ask": "How many consecutive missing packets may the demonstration conceal before it must stop? The recovery API stays configurable.",
+              "choices": [
+                "0",
+                "1",
+                "2",
+                "3"
+              ]
+            }
+          },
+          "answers": {
+            "max_gap": "2"
+          },
+          "budget_minutes": null,
+          "requested_budget_minutes": null,
+          "work": {
+            "restore": {
+              "builder": "engineer-restore",
+              "manager": "engineering",
+              "reviewer": "quality",
+              "needs": [],
+              "files": [
+                "capture_restore.py"
+              ],
+              "build_minutes": [
+                2,
+                6
+              ]
+            },
+            "measure": {
+              "builder": "engineer-measure",
+              "manager": "engineering",
+              "reviewer": "quality",
+              "needs": [],
+              "files": [
+                "capture_metrics.py"
+              ],
+              "build_minutes": [
+                2,
+                5
+              ]
+            },
+            "render": {
+              "builder": "engineer-render",
+              "manager": "engineering",
+              "reviewer": "quality",
+              "needs": [
+                "restore"
+              ],
+              "files": [
+                "capture_wave.py"
+              ],
+              "build_minutes": [
+                1,
+                4
+              ]
+            }
+          },
+          "staffing": {
+            "managers": 3,
+            "manager_roles": {
+              "coordinator": 1,
+              "programme-manager": 1,
+              "engineering-lead": 1,
+              "domain-lead": 0
+            },
+            "engineers": 3,
+            "reviewers": 1,
+            "cap": 2,
+            "peak_builders": 2
+          },
+          "low": {
+            "elapsed_minutes": 6,
+            "effort_minutes": 9,
+            "critical_path_minutes": 6,
+            "critical_path": [
+              "restore",
+              "render"
+            ],
+            "peak_builders": 2,
+            "schedule": {
+              "restore": {
+                "start": 0,
+                "submit": 2,
+                "review": 2,
+                "verified": 3
+              },
+              "measure": {
+                "start": 0,
+                "submit": 2,
+                "review": 3,
+                "verified": 4
+              },
+              "render": {
+                "start": 3,
+                "submit": 4,
+                "review": 4,
+                "verified": 5
+              }
+            },
+            "integration_start": 5
+          },
+          "high": {
+            "elapsed_minutes": 18,
+            "effort_minutes": 24,
+            "critical_path_minutes": 17,
+            "critical_path": [
+              "restore",
+              "render"
+            ],
+            "peak_builders": 2,
+            "schedule": {
+              "restore": {
+                "start": 0,
+                "submit": 6,
+                "review": 7,
+                "verified": 9
+              },
+              "measure": {
+                "start": 0,
+                "submit": 5,
+                "review": 5,
+                "verified": 7
+              },
+              "render": {
+                "start": 9,
+                "submit": 13,
+                "review": 13,
+                "verified": 15
+              }
+            },
+            "integration_start": 15
+          },
+          "assumptions": [
+            "Counts represent assigned roles. Peak builders count simultaneous builds.",
+            "Use the first eligible tasks in mission order. Hold each slot through verification.",
+            "One independent reviewer takes earliest submissions first. Dispatch order breaks ties.",
+            "Elapsed and effort include final integration. The dependency bound ignores resource waits.",
+            "Assume one successful pass within leases. Exclude staffing, coordination, retries and approval.",
+            "Low and high describe input durations. Changes to review order can change elapsed time."
+          ],
+          "scope_id": "af46ff614e1b7c6c5521907e427883a81058a03f7f21a2abc2de007abb4a0c2e",
+          "prompt": "Does this goal, staffing, timing and acceptance plan match your intent? Reply yes to lock and start, no to pause, or type a correction."
+        },
+        "options": {
+          "cap": 2,
+          "budget": null,
+          "answers": {
+            "max_gap": "2"
+          }
+        }
+      }
+    ],
+    "turn": 1,
+    "reply": "yes",
+    "at": "2026-12-26T09:57:37.537260+00:00",
+    "presentation_id": "a0af74e056af3381013f9727f2d438544758d7d016ee97c710e7134434eed99a",
+    "source": "demo_replay"
+  }
+}

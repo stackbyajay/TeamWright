@@ -1,0 +1,966 @@
+{
+  "id": "1dbdf6fb50941f09201b8d66",
+  "plan": {
+    "goal": "Recover reordered 24-bit PCM packets into a WAV file and report channel levels without counting concealed frames as observed audio.",
+    "jobs": {
+      "restore": {
+        "files": {
+          "capture_restore.py": "\"\"\"Assemble packets indexed relative to the first captured sequence.\"\"\"\n\n\ndef restore(packets, *, start, count, channels, frames_per_packet, max_gap):\n    collected = dict(packets)\n    pcm = []\n    erasures = []\n    silence = bytes(channels * 3 * frames_per_packet)\n    for i in range(count):\n        if start + i in collected:\n            pcm.append(collected[start + i])\n        else:\n            erasures.append((i, i + 1))\n            pcm.append(silence)\n    return b\"\".join(pcm), erasures\n"
+        },
+        "brief": "# Recover the timeline of a packet capture\n\nRepair only `capture_restore.py` using the standard library. Keep the signature\n`restore(packets, *, start, count, channels, frames_per_packet, max_gap)`.\nReturn a pair `(pcm, erasures)` of immutable bytes and a list of plain\n`(first, end)` tuples of frame indices for maximal runs of missing audio.\nEach interval starts at first, excludes end and uses zero-based positions in\nthe complete output. Merge adjacent losses, in ascending order.\n\nThe caller supplies the exact recording window. Packet slot i (0 through\ncount minus one) has sequence number (start + i) modulo 65536. The recording\nhas count times frames_per_packet frames. Each frame has one packed 3-byte\nsigned little-endian sample per channel, interleaved. Preserve every byte.\nDo not treat a received all-zero packet as a loss.\n\n- Accept any finite iterable, including a one-pass iterator, of two-element built-in lists or tuples holding sequence number and payload. A payload must be built-in bytes of exactly one packet. Receive order is arbitrary.\n- Ignore identical repeats. Reject conflicting duplicates and any packet outside the window, even if the window was already filled.\n- Fill missing packets with zero bytes only if each consecutive gap is at most max_gap packets. This includes losses at either end and a completely missing window. Check gaps after reordering.\n- Require built-in integers, excluding booleans. Start and sequence numbers are 0 through 65535, count 1 through 32768, channels 1 through 8, frames_per_packet 1 through 4096 and max_gap 0 through 32768. Reject decoded output larger than 16 MiB (16 * 1024 * 1024 bytes) before allocating it.\n- Raise `ValueError` for invalid settings, malformed packets, conflicts, invalid sizes or excessive gaps. Do not mutate the caller's data. Keep memory proportional to the requested window, independent of repeat count. Avoid a search over all arrivals per slot.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [],
+        "public": {
+          "test_capture_restore.py": "import unittest\n\nfrom capture_restore import restore\n\n\nclass Restore(unittest.TestCase):\n    def test_wrap_with_one_real_loss(self):\n        arrivals = [(1, b'abcdef'), (65535, bytes(6)), (1, b'abcdef')]\n        self.assertEqual(restore(iter(arrivals), start=65535, count=3, channels=2,\n                                 frames_per_packet=1, max_gap=2),\n                         (bytes(12) + b'abcdef', [(1, 2)]))\n\n    def test_frame_ranges(self):\n        self.assertEqual(restore([], start=20, count=2, channels=1,\n                                 frames_per_packet=4, max_gap=2),\n                         (bytes(24), [(0, 8)]))\n\n    def test_conflict(self):\n        with self.assertRaises(ValueError):\n            restore([(0, b'abc'), (0, b'xyz')], start=0, count=1, channels=1,\n                    frames_per_packet=1, max_gap=0)\n\n    def test_exact_order(self):\n        self.assertEqual(restore([(8, b'abc'), (7, b'xyz')], start=7, count=2,\n                                 channels=1, frames_per_packet=1, max_gap=0),\n                         (b'xyzabc', []))\n"
+        },
+        "private": {
+          "test_capture_restore.py": "import random\nimport unittest\n\nfrom capture_restore import restore\n\n\nclass Timeline(unittest.TestCase):\n    def run_case(self, arrivals, **options):\n        config = dict(start=0, count=1, channels=1, frames_per_packet=1, max_gap=0)\n        return restore(arrivals, **(config | options))\n\n    def test_edges_and_separate_runs(self):\n        actual = self.run_case([(1, b'abcdef'), (4, bytes(6))], count=7,\n                               frames_per_packet=2, max_gap=2)\n        self.assertEqual(actual, (bytes(6) + b'abcdef' + bytes(30),\n                                  [(0, 2), (4, 8), (10, 14)]))\n\n    def test_losses_exceed_limit(self):\n        with self.assertRaises(ValueError):\n            self.run_case([], count=3, max_gap=2)\n        for slots in [(0, 4), (3, 4), (0, 1)]:\n            with self.assertRaises(ValueError):\n                self.run_case([(s, b'abc') for s in slots], count=5, max_gap=2)\n\n    def test_window_rejection(self):\n        for seq in [65533, 2, 65536, -1, 32766, True, 0.0]:\n            with self.assertRaises(ValueError):\n                self.run_case([(seq, b'abc')], start=65534, count=4, max_gap=4)\n\n    def test_repeated_arrivals(self):\n        arrivals = [[0, b'abc']] * 30 + [(1, b'xyz'), (0, b'abc')]\n        self.assertEqual(self.run_case(iter(arrivals), count=2), (b'abcxyz', []))\n        self.assertEqual(len(arrivals), 32)\n        with self.assertRaises(ValueError):\n            self.run_case([*arrivals, (1, b'xyZ')], count=2)\n\n    def test_packet_shape(self):\n        for packets in [[(0, b'ab')], [(0, b'abcd')], [(0, 'abc')],\n                        [(0, bytearray(b'abc'))], [(0, None)], [(0,)], [None], None,\n                        [(0, b'abc', None)], [dict.fromkeys([0, b'abc'])]]:\n            with self.assertRaises(ValueError):\n                self.run_case(packets)\n\n    def test_settings(self):\n        for field, values in dict(start=[False, -1, 65536], count=[True, 0, 32769],\n                                  channels=[True, 0, 9], frames_per_packet=[0, 4097, 1.0],\n                                  max_gap=[-1, 32769, False]).items():\n            for value in values:\n                with self.assertRaises(ValueError):\n                    self.run_case([(0, b'abc')], **{field: value})\n\n    def test_reject_big_window(self):\n        with self.assertRaises(ValueError):\n            self.run_case([], count=171, channels=8, frames_per_packet=4096, max_gap=171)\n\n    def test_long_window_at_rollover(self):\n        packets = [(32766, b'end'), (65535, b'abc'), (0, b'xyz')]\n        pcm, ranges = self.run_case(packets, start=65535, count=32768, max_gap=32768)\n        self.assertIs(type(pcm), bytes)\n        self.assertEqual(pcm, b'abcxyz' + bytes(32765*3) + b'end')\n        self.assertEqual(ranges, [(2, 32767)])\n\n    def test_seeded_shuffles(self):\n        # Derive the expected output in the original order, before any transport effects.\n        rng = random.Random(1931)\n        for _ in range(48):\n            size, channels, frames = rng.randint(12, 93), rng.randint(1, 8), rng.randint(1, 31)\n            start = 65536 - rng.randrange(1, size)\n            loss = [rng.random() < .18 for i in range(size)]\n            chunks = [rng.randbytes(3*channels*frames) for i in range(size)]\n            arrived = [((start + i) % 65536, chunk) for i, chunk in enumerate(chunks)\n                       if not loss[i]]\n            rng.shuffle(arrived)\n            arrived.extend(arrived[::7])\n            data = b''.join(bytes(len(chunk)) if loss[i] else chunk\n                            for i, chunk in enumerate(chunks))\n            changes = [i*frames for i, (a, b) in enumerate(zip([False] + loss, loss + [False]))\n                       if a != b]\n            ranges = list(zip(changes[::2], changes[1::2]))\n            self.assertEqual(self.run_case(iter(arrived), start=start, count=size,\n                                           channels=channels, frames_per_packet=frames,\n                                           max_gap=size), (data, ranges))\n"
+        }
+      },
+      "measure": {
+        "files": {
+          "capture_metrics.py": "\"\"\"Calculate channel metrics for a capture.\"\"\"\nimport math\n\n\ndef measure(pcm, channels, erasures):\n    frames = len(pcm) // (channels * 3)\n    stats = []\n    for channel in range(channels):\n        samples = [int.from_bytes(pcm[i:i+3], \"little\", signed=True)\n                   for i in range(channel * 3, len(pcm), channels * 3)]\n        stats.append(dict(peak=max(map(abs, samples), default=None),\n                          rms=math.sqrt(sum(x*x for x in samples) / frames) if frames else None,\n                          clipped=samples.count(8388607)))\n    return dict(frames=frames, valid_frames=frames, channels=stats)\n"
+        },
+        "brief": "# Measure observed audio without bias from concealed losses\n\nRepair only `capture_metrics.py` using the Python standard library. Keep\n`measure(pcm, channels, erasures)`. PCM consists of interleaved signed\nlittle-endian 24-bit packed samples, three bytes per channel per frame.\nUse raw sample units. Exclude every erased frame from all statistics, even\nif the bytes there are nonzero. Retain observed silence. Preserve channel order.\n\nReturn a plain dict with these exact keys.\n\n- `frames` is the total number of frames in the supplied bytes.\n- `valid_frames` counts only non-erased frames.\n- `channels` holds one dict per channel. Each has exactly `peak` (integer maximum absolute sample, up to 8388608), `rms` (floating square root of mean square, accurate to 1e-12 relative tolerance), and `clipped` (integer count of samples equal to either -8388608 or 8388607). Use exact integer sums of squares before the final calculation.\n- With no observed frames, peak and rms are both None and clipped is zero.\n\nRequire built-in bytes of at most 16 MiB (16 * 1024 * 1024 bytes), consisting\nof complete frames. Empty bytes are allowed. Use a built-in integer for\nchannels from 1 to 8. Erasures must be a built-in list of two-element tuples\nof zero-based frame indices (first, end). Each tuple represents the half-open\nrange first through end minus one. Require 0 <= first < end <= frames,\nstrictly ordered ranges, no overlaps and no adjacency. All indices must be\nbuilt-in integers. Reject booleans. Raise `ValueError` for malformed input.\n\nDo not modify inputs. Traverse in linear time, using bounded working memory\nper channel. Avoid materialising all samples or all erased frame indices.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [],
+        "public": {
+          "test_capture_metrics.py": "import unittest\n\nfrom capture_metrics import measure\n\n\nclass Levels(unittest.TestCase):\n    def test_observed_silence_and_loss(self):\n        pcm = b'\\x03\\x00\\x00' + bytes(9)\n        self.assertEqual(measure(pcm, 1, [(1, 4)]),\n                         dict(frames=4, valid_frames=1, channels=[\n                             dict(peak=3, rms=3.0, clipped=0)]))\n\n    def test_negative_full_scale(self):\n        self.assertEqual(measure(b'\\x00\\x00\\x80', 1, [])['channels'],\n                         [dict(peak=8388608, rms=8388608.0, clipped=1)])\n\n    def test_partial_frame(self):\n        with self.assertRaises(ValueError):\n            measure(bytes(5), 2, [])\n"
+        },
+        "private": {
+          "test_capture_metrics.py": "import math\nimport random\nimport unittest\n\nfrom capture_metrics import measure\n\n\nclass Levels(unittest.TestCase):\n    def check(self, frames, channels, gaps):\n        pcm = b''.join(x.to_bytes(3, 'little', signed=True) for frame in frames for x in frame)\n        kept = [row for i, row in enumerate(frames) if not any(a <= i < b for a, b in gaps)]\n        report = measure(pcm, channels, gaps)\n        self.assertIs(type(report), dict)\n        self.assertEqual(set(report), {'frames', 'valid_frames', 'channels'})\n        for key, count in [('frames', len(frames)), ('valid_frames', len(kept))]:\n            self.assertIs(type(report[key]), int)\n            self.assertEqual(report[key], count)\n        self.assertIs(type(report['channels']), list)\n        self.assertEqual(len(report['channels']), channels)\n        for i, stats in enumerate(report['channels']):\n            self.assertEqual(set(stats), {'peak', 'rms', 'clipped'})\n            values = [row[i] for row in kept]\n            self.assertIs(type(stats['clipped']), int)\n            self.assertEqual(stats['clipped'], sum(x in (-8388608, 8388607) for x in values))\n            if values:\n                self.assertIs(type(stats['peak']), int)\n                self.assertEqual(stats['peak'], max(map(abs, values)))\n                expected = math.sqrt(sum(x*x for x in values) / len(values))\n                self.assertIs(type(stats['rms']), float)\n                self.assertTrue(math.isclose(stats['rms'], expected, rel_tol=1e-12))\n            else:\n                self.assertIsNone(stats['rms'])\n                self.assertIsNone(stats['peak'])\n\n    def test_channel_order(self):\n        self.check([(-8388608, 0, -1), (8388607, -1, -8388607),\n                    (-8388608, 0, 123), (8388606, 0, 0)], 3, [])\n\n    def test_losses_with_nonzero_bytes(self):\n        self.check([(0, 0), (1, -3), (0, 0), (8388607, -8388608), (5, 9), (4, 8)],\n                   2, [(0, 1), (3, 5)])\n\n    def test_no_valid_frames(self):\n        self.check([], 8, [])\n        self.check([(1, -1)] * 4, 2, [(0, 4)])\n\n    def test_real_silence(self):\n        self.check([(0, 0)] * 5, 2, [(1, 4)])\n\n    def test_seeded_levels(self):\n        rng = random.Random(920)\n        for channels in (1, 2, 5, 8):\n            frames = [tuple(rng.randrange(-8388608, 8388608) for _ in range(channels))\n                      for _ in range(5000)]\n            self.check(frames, channels, [(0, 41), (230, 250), (4998, 5000)])\n\n    def test_invalid_ranges(self):\n        for ranges in [None, (), [1], [[1, 3]], [(1, 2, 3)], [(1, 1)], [(3, 2)],\n                       [(3, 5)], [(-1, 0)], [(1, 2.0)], [(False, 1)], [(0, 1), (1, 2)],\n                       [(2, 3), (0, 1)], [(0, 3), (2, 4)]]:\n            with self.assertRaises(ValueError):\n                measure(bytes(12), 1, ranges)\n\n    def test_invalid_audio(self):\n        for pcm, count in [(bytearray(6), 2), (bytes(3), True), (bytes(3), 0), (b'', 9),\n                           (b'', 1.0), (b'', -1), (b'b', 1), (None, 1), ('abc', 1)]:\n            with self.assertRaises(ValueError):\n                measure(pcm, count, [])\n\n    def test_oversize(self):\n        with self.assertRaises(ValueError):\n            measure(bytes(16777218), 1, [])\n"
+        }
+      },
+      "render": {
+        "files": {
+          "capture_wave.py": "\"\"\"Save a capture in the original device layout.\"\"\"\nimport io\nimport wave\n\n\ndef render(pcm, channels, sample_rate):\n    buffer = io.BytesIO()\n    with wave.open(buffer, \"wb\") as stream:\n        stream.setnchannels(channels)\n        stream.setsampwidth(4)\n        stream.setframerate(sample_rate)\n        stream.writeframes(pcm)\n    return buffer.getvalue()\n"
+        },
+        "brief": "# Publish the complete recovered timeline as PCM WAV bytes\n\nRepair only `capture_wave.py` using the Python standard library. Keep\n`render(pcm, channels, sample_rate)`. Return immutable bytes of a complete\nRIFF/WAVE file, including every supplied frame in the original byte order.\nKeep inserted silence. Input frames contain one packed signed little-endian\n24-bit sample per channel, interleaved.\n\nUse conventional integer PCM (format 1), 16-byte fmt chunk, then a single\ndata chunk. Include no other chunks. The data length is the exact number of\naudio bytes, even when odd. Both the Python wave module's unpadded final\nodd chunk and a single zero pad byte for odd length are acceptable. RIFF\nlength must equal file length minus eight. Set byte rate, block alignment,\nsample rate, channel count and sample width consistently. Prefer wave and\nio.BytesIO to writing headers by hand.\n\nInput pcm must be built-in bytes containing whole frames, at most 16 MiB\n(16 * 1024 * 1024 bytes). An empty recording is valid and still needs a\nreadable header. Require built-in integers, excluding booleans, for channels\n(1 through 8) and sample_rate (1 through 384000 Hz). Raise `ValueError`\nfor all invalid inputs. Return bytes only. Do not write to disk.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [
+          "restore"
+        ],
+        "public": {
+          "test_capture_wave.py": "import io\nimport unittest\nimport wave\n\nfrom capture_wave import render\n\n\nclass WaveFile(unittest.TestCase):\n    def test_stereo_frames(self):\n        payload = bytes(range(24))\n        with wave.open(io.BytesIO(render(payload, 2, 48000)), 'rb') as stream:\n            self.assertEqual(stream.getparams()[:4], (2, 3, 48000, 4))\n            self.assertEqual(stream.readframes(5), payload)\n\n    def test_incomplete_frame(self):\n        with self.assertRaises(ValueError):\n            render(bytes(3), 2, 48000)\n"
+        },
+        "private": {
+          "test_capture_wave.py": "import io\nimport struct\nimport unittest\nimport wave\n\nfrom capture_wave import render\n\n\nclass Header(unittest.TestCase):\n    def check(self, pcm, channels, rate):\n        data = render(pcm, channels, rate)\n        self.assertIs(type(data), bytes)\n        header = struct.unpack_from('<4sI4s4sIHHIIHH4sI', data)\n        self.assertEqual(header, (b'RIFF', len(data) - 8, b'WAVE', b'fmt ', 16, 1,\n                                  channels, rate, rate*channels*3, channels*3, 24,\n                                  b'data', len(pcm)))\n        self.assertEqual(data[44:44 + len(pcm)], pcm)\n        self.assertIn(data[44 + len(pcm):], (b'', b'\\x00') if len(pcm)%2 else (b'',))\n        with wave.open(io.BytesIO(data), 'rb') as source:\n            self.assertEqual(source.getnframes(), len(pcm)//(3*channels))\n            self.assertEqual(source.readframes(source.getnframes()+1), pcm)\n\n    def test_odd_bytes_and_extreme_rates(self):\n        self.check(b'\\x01\\x00\\x80', 1, 1)\n        self.check(bytes(range(45)), 5, 384000)\n\n    def test_empty(self):\n        self.check(b'', 8, 8000)\n\n    def test_many_channels(self):\n        self.check(bytes(range(240)) * 101, 8, 192000)\n\n    def test_invalid_audio(self):\n        for pcm in [bytes(8), b'abc', None, 'abcdef', bytearray(6), bytes(16777218)]:\n            with self.assertRaises(ValueError):\n                render(pcm, 2, 96000)\n\n    def test_invalid_parameters(self):\n        for ch, rate in [(9, 48000), (True, 1), (1, True), (0, 8000),\n                         (1, 0), (1, 384001), (1, 2.0), (1.0, 44100)]:\n            with self.assertRaises(ValueError):\n                render(b'', ch, rate)\n"
+        }
+      }
+    },
+    "final": {
+      "test_integrated.py": "import io\nimport math\nimport unittest\nimport wave\n\nfrom capture_restore import restore\nfrom capture_metrics import measure\nfrom capture_wave import render\n\n\nclass Capture(unittest.TestCase):\n    def test_stereo_rollover(self):\n        quiet = bytes(6)\n        loud = b'\\xff\\xff\\x7f\\x00\\x00\\x80'\n        arrivals = [(1, loud), (65535, quiet), (65535, quiet)]\n        pcm, losses = restore(arrivals, start=65535, count=3, channels=2,\n                              frames_per_packet=1, max_gap=2)\n        self.assertEqual(losses, [(1, 2)])\n        with wave.open(io.BytesIO(render(pcm, 2, 48000)), 'rb') as wav:\n            self.assertEqual(wav.getparams()[:4], (2, 3, 48000, 3))\n            audio = wav.readframes(3)\n        self.assertEqual(audio, quiet + bytes(6) + loud)\n        report = measure(audio, 2, losses)\n        self.assertEqual(report['valid_frames'], 2)\n        for stats, peak in zip(report['channels'], [8388607, 8388608], strict=True):\n            self.assertEqual(stats['peak'], peak)\n            self.assertEqual(stats['clipped'], 1)\n            self.assertTrue(math.isclose(stats['rms'], peak / math.sqrt(2), rel_tol=1e-12))\n\n    def test_two_seconds_four_channels(self):\n        # A clean reference with a 1 ms packet period. Remove three losses\n        # before delivery and verify exactly which frames were concealed.\n        frame = bytes.fromhex('010000 feffff 000000 000080')\n        packet = frame * 48\n        dropped = {3, 4, 1999}\n        stream = [((65000+i) % 65536, packet) for i in reversed(range(2000))\n                  if i not in dropped]\n        pcm, losses = restore(stream, start=65000, count=2000, channels=4,\n                              frames_per_packet=48, max_gap=2)\n        self.assertEqual(losses, [(144, 240), (95952, 96000)])\n        with wave.open(io.BytesIO(render(pcm, 4, 48000)), 'rb') as wav:\n            self.assertEqual(wav.getnframes(), 96000)\n            decoded = wav.readframes(96000)\n        self.assertEqual(decoded, b''.join(bytes(len(packet)) if i in dropped else packet\n                                          for i in range(2000)))\n        valid = 1997 * 48\n        self.assertEqual(measure(decoded, 4, losses),\n                         dict(frames=96000, valid_frames=valid, channels=[\n                             dict(peak=1, rms=1.0, clipped=0),\n                             dict(peak=2, rms=2.0, clipped=0),\n                             dict(peak=0, rms=0.0, clipped=0),\n                             dict(peak=8388608, rms=8388608.0, clipped=valid)]))\n\n    def test_whole_window_erased(self):\n        pcm, losses = restore([], start=0, count=3, channels=1, frames_per_packet=5,\n                              max_gap=3)\n        report = measure(pcm, 1, losses)\n        self.assertEqual(report, dict(frames=15, valid_frames=0,\n                                      channels=[dict(peak=None, rms=None, clipped=0)]))\n        with wave.open(io.BytesIO(render(pcm, 1, 44100)), 'rb') as wav:\n            self.assertEqual(wav.readframes(16), bytes(45))\n"
+    },
+    "organisation": {
+      "people": {
+        "chief": {
+          "role": "coordinator",
+          "manager": null
+        },
+        "programme": {
+          "role": "programme-manager",
+          "manager": "chief"
+        },
+        "quality": {
+          "role": "verification-lead",
+          "manager": "chief"
+        },
+        "engineering": {
+          "role": "engineering-lead",
+          "manager": "chief"
+        },
+        "engineer-restore": {
+          "role": "engineer",
+          "manager": "engineering"
+        },
+        "engineer-measure": {
+          "role": "engineer",
+          "manager": "engineering"
+        },
+        "engineer-render": {
+          "role": "engineer",
+          "manager": "engineering"
+        }
+      },
+      "assignments": {
+        "restore": {
+          "builder": "engineer-restore",
+          "manager": "engineering",
+          "reviewer": "quality"
+        },
+        "measure": {
+          "builder": "engineer-measure",
+          "manager": "engineering",
+          "reviewer": "quality"
+        },
+        "render": {
+          "builder": "engineer-render",
+          "manager": "engineering",
+          "reviewer": "quality"
+        }
+      },
+      "integration_reviewer": "quality"
+    },
+    "scope": {
+      "goal": "Recover reordered 24-bit PCM packets into a WAV file and report channel levels without counting concealed frames as observed audio.",
+      "restatement": "Reconstruct an exact 24-bit capture timeline, mark losses and return a playable WAV with unbiased channel statistics.",
+      "status": "ACCEPTED",
+      "questions": {},
+      "approval_reasons": [],
+      "acceptance": [
+        "Handle wrap, shuffled arrival, identical repeats, edge losses and conflicting duplicates.",
+        "Preserve observed bytes, merge erased ranges and exclude only those frames from peak, RMS and clip counts.",
+        "Round-trip signed samples through a WAV reader with the requested channels and sample rate."
+      ],
+      "constraints": [
+        "Offline Python standard library. Use bounded one-shot captures up to 16 MiB.",
+        "Do not access audio devices, upload captures or publish output.",
+        "Verify the frame representation before starting the WAV task."
+      ],
+      "decisions": {
+        "max_gap": {
+          "ask": "How many consecutive missing packets may the demonstration conceal before it must stop? The recovery API stays configurable.",
+          "choices": [
+            "0",
+            "1",
+            "2",
+            "3"
+          ]
+        }
+      },
+      "answers": {
+        "max_gap": "2"
+      },
+      "budget_minutes": null,
+      "requested_budget_minutes": null,
+      "work": {
+        "restore": {
+          "builder": "engineer-restore",
+          "manager": "engineering",
+          "reviewer": "quality",
+          "needs": [],
+          "files": [
+            "capture_restore.py"
+          ],
+          "build_minutes": [
+            2,
+            6
+          ]
+        },
+        "measure": {
+          "builder": "engineer-measure",
+          "manager": "engineering",
+          "reviewer": "quality",
+          "needs": [],
+          "files": [
+            "capture_metrics.py"
+          ],
+          "build_minutes": [
+            2,
+            5
+          ]
+        },
+        "render": {
+          "builder": "engineer-render",
+          "manager": "engineering",
+          "reviewer": "quality",
+          "needs": [
+            "restore"
+          ],
+          "files": [
+            "capture_wave.py"
+          ],
+          "build_minutes": [
+            1,
+            4
+          ]
+        }
+      },
+      "staffing": {
+        "managers": 3,
+        "manager_roles": {
+          "coordinator": 1,
+          "programme-manager": 1,
+          "engineering-lead": 1,
+          "domain-lead": 0
+        },
+        "engineers": 3,
+        "reviewers": 1,
+        "cap": 2,
+        "peak_builders": 2
+      },
+      "low": {
+        "elapsed_minutes": 6,
+        "effort_minutes": 9,
+        "critical_path_minutes": 6,
+        "critical_path": [
+          "restore",
+          "render"
+        ],
+        "peak_builders": 2,
+        "schedule": {
+          "restore": {
+            "start": 0,
+            "submit": 2,
+            "review": 2,
+            "verified": 3
+          },
+          "measure": {
+            "start": 0,
+            "submit": 2,
+            "review": 3,
+            "verified": 4
+          },
+          "render": {
+            "start": 3,
+            "submit": 4,
+            "review": 4,
+            "verified": 5
+          }
+        },
+        "integration_start": 5
+      },
+      "high": {
+        "elapsed_minutes": 18,
+        "effort_minutes": 24,
+        "critical_path_minutes": 17,
+        "critical_path": [
+          "restore",
+          "render"
+        ],
+        "peak_builders": 2,
+        "schedule": {
+          "restore": {
+            "start": 0,
+            "submit": 6,
+            "review": 7,
+            "verified": 9
+          },
+          "measure": {
+            "start": 0,
+            "submit": 5,
+            "review": 5,
+            "verified": 7
+          },
+          "render": {
+            "start": 9,
+            "submit": 13,
+            "review": 13,
+            "verified": 15
+          }
+        },
+        "integration_start": 15
+      },
+      "assumptions": [
+        "Counts represent assigned roles. Peak builders count simultaneous builds.",
+        "Use the first eligible tasks in mission order. Hold each slot through verification.",
+        "One independent reviewer takes earliest submissions first. Dispatch order breaks ties.",
+        "Elapsed and effort include final integration. The dependency bound ignores resource waits.",
+        "Assume one successful pass within leases. Exclude staffing, coordination, retries and approval.",
+        "Low and high describe input durations. Changes to review order can change elapsed time."
+      ],
+      "scope_id": "d9167aa04dfc61b39d35fba0d7c66c73ee3e8c831c49c717d44c0d28339b4249",
+      "approval": "automatic"
+    }
+  },
+  "plan_id": "d1e46a5ab17d81d66627037785e5effc417aef4899f574a8b0c24bc6dc2f9324",
+  "state": "READY_FOR_REVIEW",
+  "tasks": {
+    "restore": {
+      "state": "VERIFIED",
+      "attempt": 1,
+      "history": [
+        {
+          "ticket": "b1428d2bdfb32f3e2433df4d678cfa6b",
+          "builder": "engineer-restore",
+          "reviewer": "quality",
+          "candidate": "a8c7baf28696063e3b4d3d0a8104b41d208b0e6382842123f3e87c52c5114abd",
+          "baseline": {
+            "source": "2bfe547ad038efe2cf5327361db06029b42cc6fca17f224c1648acc437b4d86b",
+            "suite": "6861fac76e1b7c3b53fab15092a12fc787a84fe79ac9587f88598cb8db0120b9",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_capture_restore.Restore.test_conflict",
+              "test_capture_restore.Restore.test_exact_order",
+              "test_capture_restore.Restore.test_frame_ranges",
+              "test_capture_restore.Restore.test_wrap_with_one_real_loss"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_capture_restore.Restore.test_conflict",
+              "test_capture_restore.Restore.test_frame_ranges",
+              "test_capture_restore.Restore.test_wrap_with_one_real_loss"
+            ],
+            "error_ids": [],
+            "ran": 4,
+            "failures": 3,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "a8c7baf28696063e3b4d3d0a8104b41d208b0e6382842123f3e87c52c5114abd",
+            "suite": "6861fac76e1b7c3b53fab15092a12fc787a84fe79ac9587f88598cb8db0120b9",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_capture_restore.Restore.test_conflict",
+              "test_capture_restore.Restore.test_exact_order",
+              "test_capture_restore.Restore.test_frame_ranges",
+              "test_capture_restore.Restore.test_wrap_with_one_real_loss"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "a8c7baf28696063e3b4d3d0a8104b41d208b0e6382842123f3e87c52c5114abd",
+            "suite": "db57d57816e7723aa3b952734621b799a59d786fff77e99f3153cf3ef2471eb9",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_capture_restore.Timeline.test_edges_and_separate_runs",
+              "test_capture_restore.Timeline.test_long_window_at_rollover",
+              "test_capture_restore.Timeline.test_losses_exceed_limit",
+              "test_capture_restore.Timeline.test_packet_shape",
+              "test_capture_restore.Timeline.test_reject_big_window",
+              "test_capture_restore.Timeline.test_repeated_arrivals",
+              "test_capture_restore.Timeline.test_seeded_shuffles",
+              "test_capture_restore.Timeline.test_settings",
+              "test_capture_restore.Timeline.test_window_rejection"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 9,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "2bfe547ad038efe2cf5327361db06029b42cc6fca17f224c1648acc437b4d86b",
+            "suite": "db57d57816e7723aa3b952734621b799a59d786fff77e99f3153cf3ef2471eb9",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_capture_restore.Timeline.test_edges_and_separate_runs",
+              "test_capture_restore.Timeline.test_long_window_at_rollover",
+              "test_capture_restore.Timeline.test_losses_exceed_limit",
+              "test_capture_restore.Timeline.test_packet_shape",
+              "test_capture_restore.Timeline.test_reject_big_window",
+              "test_capture_restore.Timeline.test_repeated_arrivals",
+              "test_capture_restore.Timeline.test_seeded_shuffles",
+              "test_capture_restore.Timeline.test_settings",
+              "test_capture_restore.Timeline.test_window_rejection"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_capture_restore.Timeline.test_edges_and_separate_runs",
+              "test_capture_restore.Timeline.test_long_window_at_rollover",
+              "test_capture_restore.Timeline.test_losses_exceed_limit",
+              "test_capture_restore.Timeline.test_packet_shape",
+              "test_capture_restore.Timeline.test_reject_big_window",
+              "test_capture_restore.Timeline.test_repeated_arrivals",
+              "test_capture_restore.Timeline.test_seeded_shuffles",
+              "test_capture_restore.Timeline.test_settings",
+              "test_capture_restore.Timeline.test_window_rejection"
+            ],
+            "error_ids": [],
+            "ran": 9,
+            "failures": 9,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-restore"
+      ],
+      "ticket": "b1428d2bdfb32f3e2433df4d678cfa6b",
+      "until": null,
+      "builder": "engineer-restore",
+      "proposal": {
+        "ticket": "b1428d2bdfb32f3e2433df4d678cfa6b",
+        "files": {
+          "capture_restore.py": "\"\"\"Restore a fixed window of interleaved, packed 24-bit PCM packets.\"\"\"\n\n\ndef _check_int(name, value, low, high):\n    if type(value) is not int or not low <= value <= high:\n        raise ValueError(f\"{name} must be an integer in [{low}, {high}]\")\n\n\ndef restore(packets, *, start, count, channels, frames_per_packet, max_gap):\n    \"\"\"Return PCM bytes and half-open frame ranges for concealed packet runs.\"\"\"\n    _check_int(\"start\", start, 0, 65535)\n    _check_int(\"count\", count, 1, 32768)\n    _check_int(\"channels\", channels, 1, 8)\n    _check_int(\"frames_per_packet\", frames_per_packet, 1, 4096)\n    _check_int(\"max_gap\", max_gap, 0, 32768)\n    packet_size = 3 * channels * frames_per_packet\n    if count * packet_size > 16 * 1024 * 1024:\n        raise ValueError(\"decoded capture exceeds 16 MiB\")\n\n    # None distinguishes an absent slot from an observed silent packet.\n    slots = [None] * count\n    try:\n        for packet in packets:\n            if (type(packet) is not tuple and type(packet) is not list) or len(packet) != 2:\n                raise ValueError(\"expected a sequence number and payload pair\")\n            sequence, payload = packet\n            _check_int(\"sequence\", sequence, 0, 65535)\n            if type(payload) is not bytes or len(payload) != packet_size:\n                raise ValueError(\"expected one packet of PCM bytes\")\n\n            slot = (sequence - start) % 65536\n            if slot >= count:\n                raise ValueError(\"packet outside capture window\")\n            if slots[slot] is not None and slots[slot] != payload:\n                raise ValueError(\"conflicting duplicate packet\")\n            slots[slot] = payload\n    except TypeError as error:\n        raise ValueError(\"packets must be iterable\") from error\n\n    erasures = []\n    silence = bytes(packet_size)\n    i = 0\n    while i < count:\n        if slots[i] is not None:\n            i += 1\n            continue\n        first = i\n        while i < count and slots[i] is None:\n            if i - first >= max_gap:\n                raise ValueError(\"missing packet run exceeds max_gap\")\n            slots[i] = silence\n            i += 1\n        erasures.append((first * frames_per_packet, i * frames_per_packet))\n\n    return b\"\".join(slots), erasures\n"
+        }
+      },
+      "checks": 1,
+      "check_token": "50524f856e446b3c943f21af04d9d7c7"
+    },
+    "measure": {
+      "state": "VERIFIED",
+      "attempt": 1,
+      "history": [
+        {
+          "ticket": "af56efeff69c6519984b277bfcdb7735",
+          "builder": "engineer-measure",
+          "reviewer": "quality",
+          "candidate": "ef32535a356ba1de3b7a2f060aae17142bc5c021c1d0a00eeeb549a6031b755d",
+          "baseline": {
+            "source": "6a92cd3524543af938c1ee64c84396426770025f2f38c6c1f907a1d028401586",
+            "suite": "c98a04f61e7503c2447ff87f5b6da92b439bc97deb9918efd66984c2958a90a3",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_capture_metrics.Levels.test_negative_full_scale",
+              "test_capture_metrics.Levels.test_observed_silence_and_loss",
+              "test_capture_metrics.Levels.test_partial_frame"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_capture_metrics.Levels.test_negative_full_scale",
+              "test_capture_metrics.Levels.test_observed_silence_and_loss",
+              "test_capture_metrics.Levels.test_partial_frame"
+            ],
+            "error_ids": [],
+            "ran": 3,
+            "failures": 3,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "ef32535a356ba1de3b7a2f060aae17142bc5c021c1d0a00eeeb549a6031b755d",
+            "suite": "c98a04f61e7503c2447ff87f5b6da92b439bc97deb9918efd66984c2958a90a3",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_capture_metrics.Levels.test_negative_full_scale",
+              "test_capture_metrics.Levels.test_observed_silence_and_loss",
+              "test_capture_metrics.Levels.test_partial_frame"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "ef32535a356ba1de3b7a2f060aae17142bc5c021c1d0a00eeeb549a6031b755d",
+            "suite": "3e0aaf9001b34aad5d11c02f518f48ff9299c041298dbc39fa98fe956d12ab16",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_capture_metrics.Levels.test_channel_order",
+              "test_capture_metrics.Levels.test_invalid_audio",
+              "test_capture_metrics.Levels.test_invalid_ranges",
+              "test_capture_metrics.Levels.test_losses_with_nonzero_bytes",
+              "test_capture_metrics.Levels.test_no_valid_frames",
+              "test_capture_metrics.Levels.test_oversize",
+              "test_capture_metrics.Levels.test_real_silence",
+              "test_capture_metrics.Levels.test_seeded_levels"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 8,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "6a92cd3524543af938c1ee64c84396426770025f2f38c6c1f907a1d028401586",
+            "suite": "3e0aaf9001b34aad5d11c02f518f48ff9299c041298dbc39fa98fe956d12ab16",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_capture_metrics.Levels.test_channel_order",
+              "test_capture_metrics.Levels.test_invalid_audio",
+              "test_capture_metrics.Levels.test_invalid_ranges",
+              "test_capture_metrics.Levels.test_losses_with_nonzero_bytes",
+              "test_capture_metrics.Levels.test_no_valid_frames",
+              "test_capture_metrics.Levels.test_oversize",
+              "test_capture_metrics.Levels.test_real_silence",
+              "test_capture_metrics.Levels.test_seeded_levels"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_capture_metrics.Levels.test_channel_order",
+              "test_capture_metrics.Levels.test_invalid_audio",
+              "test_capture_metrics.Levels.test_invalid_ranges",
+              "test_capture_metrics.Levels.test_losses_with_nonzero_bytes",
+              "test_capture_metrics.Levels.test_no_valid_frames",
+              "test_capture_metrics.Levels.test_oversize",
+              "test_capture_metrics.Levels.test_real_silence",
+              "test_capture_metrics.Levels.test_seeded_levels"
+            ],
+            "error_ids": [],
+            "ran": 8,
+            "failures": 8,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-measure"
+      ],
+      "ticket": "af56efeff69c6519984b277bfcdb7735",
+      "until": null,
+      "builder": "engineer-measure",
+      "proposal": {
+        "ticket": "af56efeff69c6519984b277bfcdb7735",
+        "files": {
+          "capture_metrics.py": "\"\"\"Calculate channel metrics for a capture.\"\"\"\nimport math\n\n\ndef _observed_spans(frames, erasures):\n    \"\"\"Yield the gaps between already validated half-open erasures.\"\"\"\n    start = 0\n    for first, end in erasures:\n        if start < first:\n            yield start, first\n        start = end\n    if start < frames:\n        yield start, frames\n\n\ndef measure(pcm, channels, erasures):\n    \"\"\"Measure observed interleaved signed 24-bit little-endian PCM in raw units.\"\"\"\n    if type(pcm) is not bytes or len(pcm) > 16 * 1024 * 1024:\n        raise ValueError(\"pcm must be bytes of at most 16 MiB\")\n    if type(channels) is not int or not 1 <= channels <= 8:\n        raise ValueError(\"channels must be an integer from 1 to 8\")\n    stride = 3 * channels\n    frames, remainder = divmod(len(pcm), stride)\n    if remainder:\n        raise ValueError(\"incomplete PCM frame\")\n    if type(erasures) is not list:\n        raise ValueError(\"erasures must be a list\")\n\n    valid_frames = frames\n    previous_end = -1\n    for span in erasures:\n        if type(span) is not tuple or len(span) != 2:\n            raise ValueError(\"each erasure must be a pair of frame indices\")\n        first, end = span\n        if type(first) is not int or type(end) is not int:\n            raise ValueError(\"frame indices must be integers\")\n        if not previous_end < first < end <= frames:\n            raise ValueError(\"erasures must be in bounds, ordered and separated\")\n        valid_frames -= end - first\n        previous_end = end\n\n    stats = []\n    for channel in range(channels):\n        peak = squares = clipped = 0\n        for start, stop in _observed_spans(frames, erasures):\n            for i in range(start * stride + channel * 3, stop * stride, stride):\n                sample = int.from_bytes(pcm[i:i + 3], \"little\", signed=True)\n                peak = max(peak, abs(sample))\n                squares += sample * sample\n                if sample in (-8388608, 8388607):\n                    clipped += 1\n\n        stats.append({\n            \"peak\": peak if valid_frames else None,\n            \"rms\": math.sqrt(squares / valid_frames) if valid_frames else None,\n            \"clipped\": clipped,\n        })\n    return {\"frames\": frames, \"valid_frames\": valid_frames, \"channels\": stats}\n"
+        }
+      },
+      "checks": 1,
+      "check_token": "87ba2405411899db02f12387a9850ad1"
+    },
+    "render": {
+      "state": "VERIFIED",
+      "attempt": 1,
+      "history": [
+        {
+          "ticket": "1c4ce53fa3c6aeabfc6fbb7fdfe77923",
+          "builder": "engineer-render",
+          "reviewer": "quality",
+          "candidate": "571f474574026c93c687846ae9de533d70ad5f5cd8f1768d523c03e51e5c3b94",
+          "baseline": {
+            "source": "f13155fdfdbb1556191d6a2afa648f7505ad527646b4fb403d2ec18c1cbb152f",
+            "suite": "1e4bdd1199e207a355370632436067867a076f499bd50a0cc23be2b3b6a37682",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_capture_wave.WaveFile.test_incomplete_frame",
+              "test_capture_wave.WaveFile.test_stereo_frames"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_capture_wave.WaveFile.test_incomplete_frame",
+              "test_capture_wave.WaveFile.test_stereo_frames"
+            ],
+            "error_ids": [],
+            "ran": 2,
+            "failures": 2,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "571f474574026c93c687846ae9de533d70ad5f5cd8f1768d523c03e51e5c3b94",
+            "suite": "1e4bdd1199e207a355370632436067867a076f499bd50a0cc23be2b3b6a37682",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_capture_wave.WaveFile.test_incomplete_frame",
+              "test_capture_wave.WaveFile.test_stereo_frames"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "571f474574026c93c687846ae9de533d70ad5f5cd8f1768d523c03e51e5c3b94",
+            "suite": "e33b160a799bcfc11778d1696550f4760d362daef0ae99431841bbd386e0e9d0",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_capture_wave.Header.test_empty",
+              "test_capture_wave.Header.test_invalid_audio",
+              "test_capture_wave.Header.test_invalid_parameters",
+              "test_capture_wave.Header.test_many_channels",
+              "test_capture_wave.Header.test_odd_bytes_and_extreme_rates"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "f13155fdfdbb1556191d6a2afa648f7505ad527646b4fb403d2ec18c1cbb152f",
+            "suite": "e33b160a799bcfc11778d1696550f4760d362daef0ae99431841bbd386e0e9d0",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_capture_wave.Header.test_empty",
+              "test_capture_wave.Header.test_invalid_audio",
+              "test_capture_wave.Header.test_invalid_parameters",
+              "test_capture_wave.Header.test_many_channels",
+              "test_capture_wave.Header.test_odd_bytes_and_extreme_rates"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_capture_wave.Header.test_empty",
+              "test_capture_wave.Header.test_invalid_audio",
+              "test_capture_wave.Header.test_invalid_parameters",
+              "test_capture_wave.Header.test_many_channels",
+              "test_capture_wave.Header.test_odd_bytes_and_extreme_rates"
+            ],
+            "error_ids": [],
+            "ran": 5,
+            "failures": 5,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-render"
+      ],
+      "ticket": "1c4ce53fa3c6aeabfc6fbb7fdfe77923",
+      "until": null,
+      "builder": "engineer-render",
+      "proposal": {
+        "ticket": "1c4ce53fa3c6aeabfc6fbb7fdfe77923",
+        "files": {
+          "capture_wave.py": "\"\"\"Save a capture in the original device layout.\"\"\"\nimport io\nimport sys\nimport wave\n\n\n_SAMPLE_BYTES = 3\n_MAX_PCM_BYTES = 16 * 1024 * 1024\n\n\ndef render(pcm, channels, sample_rate):\n    \"\"\"Wrap complete interleaved little-endian 24-bit frames in a PCM WAV.\"\"\"\n    if type(channels) is not int or not 1 <= channels <= 8:\n        raise ValueError(\"channels must be an integer from 1 to 8\")\n    if type(sample_rate) is not int or not 1 <= sample_rate <= 384000:\n        raise ValueError(\"sample_rate must be an integer from 1 to 384000 Hz\")\n    if type(pcm) is not bytes or len(pcm) > _MAX_PCM_BYTES:\n        raise ValueError(\"pcm must be bytes of at most 16 MiB\")\n    if len(pcm) % (channels * _SAMPLE_BYTES):\n        raise ValueError(\"pcm must contain whole frames\")\n\n    # wave expects native-endian samples and converts them to little-endian.\n    if sys.byteorder == \"big\":\n        native = bytearray(pcm)\n        native[::3], native[2::3] = pcm[2::3], pcm[::3]\n        pcm = native\n\n    buffer = io.BytesIO()\n    with wave.open(buffer, \"wb\") as stream:\n        stream.setnchannels(channels)\n        stream.setsampwidth(_SAMPLE_BYTES)\n        stream.setframerate(sample_rate)\n        stream.writeframes(pcm)\n    return buffer.getvalue()\n"
+        }
+      },
+      "checks": 1,
+      "check_token": "d5103739ea4d8a7c1ba25ecb7c569508"
+    }
+  },
+  "cap": 2,
+  "attempt_limit": 3,
+  "joins": 1,
+  "events": [
+    {
+      "at": 1798278444.0354228,
+      "action": "CREATED",
+      "plan": "d1e46a5ab17d81d66627037785e5effc417aef4899f574a8b0c24bc6dc2f9324"
+    },
+    {
+      "at": 1798278444.2442281,
+      "action": "CLAIM",
+      "task": "restore",
+      "builder": "engineer-restore",
+      "attempt": 1
+    },
+    {
+      "at": 1798278444.2569833,
+      "action": "CLAIM",
+      "task": "measure",
+      "builder": "engineer-measure",
+      "attempt": 1
+    },
+    {
+      "at": 1798278534.630227,
+      "action": "SUBMIT",
+      "task": "restore",
+      "candidate": "a8c7baf28696063e3b4d3d0a8104b41d208b0e6382842123f3e87c52c5114abd"
+    },
+    {
+      "at": 1798278535.4687145,
+      "action": "SUBMIT",
+      "task": "measure",
+      "candidate": "ef32535a356ba1de3b7a2f060aae17142bc5c021c1d0a00eeeb549a6031b755d"
+    },
+    {
+      "at": 1798278543.7369561,
+      "action": "CHECK",
+      "task": "restore",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798278544.775497,
+      "action": "CHECKED",
+      "task": "restore",
+      "status": "PASS"
+    },
+    {
+      "at": 1798278544.9957337,
+      "action": "CHECK",
+      "task": "measure",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798278546.7425706,
+      "action": "CHECKED",
+      "task": "measure",
+      "status": "PASS"
+    },
+    {
+      "at": 1798278546.9424062,
+      "action": "CLAIM",
+      "task": "render",
+      "builder": "engineer-render",
+      "attempt": 1
+    },
+    {
+      "at": 1798278605.6455662,
+      "action": "SUBMIT",
+      "task": "render",
+      "candidate": "571f474574026c93c687846ae9de533d70ad5f5cd8f1768d523c03e51e5c3b94"
+    },
+    {
+      "at": 1798278613.3054876,
+      "action": "CHECK",
+      "task": "render",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798278613.6757624,
+      "action": "CHECKED",
+      "task": "render",
+      "status": "PASS"
+    },
+    {
+      "at": 1798278613.995299,
+      "action": "JOIN",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798278617.4123197,
+      "action": "JOINED",
+      "status": "PASS",
+      "candidate": "93ce21c94be32011b116304b2fffd58920196e2aec61d8ca15eb90765be0d1cd"
+    }
+  ],
+  "join_token": "5c4f1d2d9a11f7178f0cefcfeb9ca0d1",
+  "join_until": 1798279513.995299,
+  "integration": {
+    "candidate": "93ce21c94be32011b116304b2fffd58920196e2aec61d8ca15eb90765be0d1cd",
+    "suites": {
+      "restore/public": {
+        "source": "93ce21c94be32011b116304b2fffd58920196e2aec61d8ca15eb90765be0d1cd",
+        "suite": "6861fac76e1b7c3b53fab15092a12fc787a84fe79ac9587f88598cb8db0120b9",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_capture_restore.Restore.test_conflict",
+          "test_capture_restore.Restore.test_exact_order",
+          "test_capture_restore.Restore.test_frame_ranges",
+          "test_capture_restore.Restore.test_wrap_with_one_real_loss"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_capture_restore.Restore.test_conflict",
+          "test_capture_restore.Restore.test_exact_order",
+          "test_capture_restore.Restore.test_frame_ranges",
+          "test_capture_restore.Restore.test_wrap_with_one_real_loss"
+        ],
+        "baseline_subtests": []
+      },
+      "restore/private": {
+        "source": "93ce21c94be32011b116304b2fffd58920196e2aec61d8ca15eb90765be0d1cd",
+        "suite": "db57d57816e7723aa3b952734621b799a59d786fff77e99f3153cf3ef2471eb9",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_capture_restore.Timeline.test_edges_and_separate_runs",
+          "test_capture_restore.Timeline.test_long_window_at_rollover",
+          "test_capture_restore.Timeline.test_losses_exceed_limit",
+          "test_capture_restore.Timeline.test_packet_shape",
+          "test_capture_restore.Timeline.test_reject_big_window",
+          "test_capture_restore.Timeline.test_repeated_arrivals",
+          "test_capture_restore.Timeline.test_seeded_shuffles",
+          "test_capture_restore.Timeline.test_settings",
+          "test_capture_restore.Timeline.test_window_rejection"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 9,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_capture_restore.Timeline.test_edges_and_separate_runs",
+          "test_capture_restore.Timeline.test_long_window_at_rollover",
+          "test_capture_restore.Timeline.test_losses_exceed_limit",
+          "test_capture_restore.Timeline.test_packet_shape",
+          "test_capture_restore.Timeline.test_reject_big_window",
+          "test_capture_restore.Timeline.test_repeated_arrivals",
+          "test_capture_restore.Timeline.test_seeded_shuffles",
+          "test_capture_restore.Timeline.test_settings",
+          "test_capture_restore.Timeline.test_window_rejection"
+        ],
+        "baseline_subtests": []
+      },
+      "measure/public": {
+        "source": "93ce21c94be32011b116304b2fffd58920196e2aec61d8ca15eb90765be0d1cd",
+        "suite": "c98a04f61e7503c2447ff87f5b6da92b439bc97deb9918efd66984c2958a90a3",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_capture_metrics.Levels.test_negative_full_scale",
+          "test_capture_metrics.Levels.test_observed_silence_and_loss",
+          "test_capture_metrics.Levels.test_partial_frame"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_capture_metrics.Levels.test_negative_full_scale",
+          "test_capture_metrics.Levels.test_observed_silence_and_loss",
+          "test_capture_metrics.Levels.test_partial_frame"
+        ],
+        "baseline_subtests": []
+      },
+      "measure/private": {
+        "source": "93ce21c94be32011b116304b2fffd58920196e2aec61d8ca15eb90765be0d1cd",
+        "suite": "3e0aaf9001b34aad5d11c02f518f48ff9299c041298dbc39fa98fe956d12ab16",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_capture_metrics.Levels.test_channel_order",
+          "test_capture_metrics.Levels.test_invalid_audio",
+          "test_capture_metrics.Levels.test_invalid_ranges",
+          "test_capture_metrics.Levels.test_losses_with_nonzero_bytes",
+          "test_capture_metrics.Levels.test_no_valid_frames",
+          "test_capture_metrics.Levels.test_oversize",
+          "test_capture_metrics.Levels.test_real_silence",
+          "test_capture_metrics.Levels.test_seeded_levels"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 8,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_capture_metrics.Levels.test_channel_order",
+          "test_capture_metrics.Levels.test_invalid_audio",
+          "test_capture_metrics.Levels.test_invalid_ranges",
+          "test_capture_metrics.Levels.test_losses_with_nonzero_bytes",
+          "test_capture_metrics.Levels.test_no_valid_frames",
+          "test_capture_metrics.Levels.test_oversize",
+          "test_capture_metrics.Levels.test_real_silence",
+          "test_capture_metrics.Levels.test_seeded_levels"
+        ],
+        "baseline_subtests": []
+      },
+      "render/public": {
+        "source": "93ce21c94be32011b116304b2fffd58920196e2aec61d8ca15eb90765be0d1cd",
+        "suite": "1e4bdd1199e207a355370632436067867a076f499bd50a0cc23be2b3b6a37682",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_capture_wave.WaveFile.test_incomplete_frame",
+          "test_capture_wave.WaveFile.test_stereo_frames"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_capture_wave.WaveFile.test_incomplete_frame",
+          "test_capture_wave.WaveFile.test_stereo_frames"
+        ],
+        "baseline_subtests": []
+      },
+      "render/private": {
+        "source": "93ce21c94be32011b116304b2fffd58920196e2aec61d8ca15eb90765be0d1cd",
+        "suite": "e33b160a799bcfc11778d1696550f4760d362daef0ae99431841bbd386e0e9d0",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_capture_wave.Header.test_empty",
+          "test_capture_wave.Header.test_invalid_audio",
+          "test_capture_wave.Header.test_invalid_parameters",
+          "test_capture_wave.Header.test_many_channels",
+          "test_capture_wave.Header.test_odd_bytes_and_extreme_rates"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 5,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_capture_wave.Header.test_empty",
+          "test_capture_wave.Header.test_invalid_audio",
+          "test_capture_wave.Header.test_invalid_parameters",
+          "test_capture_wave.Header.test_many_channels",
+          "test_capture_wave.Header.test_odd_bytes_and_extreme_rates"
+        ],
+        "baseline_subtests": []
+      },
+      "integrated": {
+        "source": "93ce21c94be32011b116304b2fffd58920196e2aec61d8ca15eb90765be0d1cd",
+        "suite": "e089e1c35efe4bd4019eadf32d890b6cb6286c6d4be042c0883b89525f29a1a4",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_integrated.Capture.test_stereo_rollover",
+          "test_integrated.Capture.test_two_seconds_four_channels",
+          "test_integrated.Capture.test_whole_window_erased"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_integrated.Capture.test_stereo_rollover",
+          "test_integrated.Capture.test_two_seconds_four_channels",
+          "test_integrated.Capture.test_whole_window_erased"
+        ],
+        "baseline_subtests": []
+      }
+    },
+    "status": "PASS",
+    "reviewer": "quality"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "project_id": "vibration",
+  "roster": {"local_coder": "core"},
+  "brief": ["Validate exact integer types. Decode samples before deriving changes. Report the earliest peak on ties."],
+  "novel": ["sample_changes", "shock_report"],
+  "uncertainties": {
+    "adc_decode": "The prior partial response does not tell us the length of a correct decoder.",
+    "shock_report": "Ties and adjacent runs need explicit review at window boundaries."
+  },
+  "target_minutes": 60,
+  "resource": {"name": "local_ollama", "slots": 1}
+}

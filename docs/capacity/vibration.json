@@ -1,0 +1,127 @@
+{
+  "goal": "Detect shock runs in a signed 12-bit vibration capture.",
+  "outcome": "Report qualifying runs of adjacent sample changes with start, end and earliest peak sample indices.",
+  "inputs": [
+    "payload",
+    "threshold",
+    "min_run"
+  ],
+  "questions": {},
+  "constraints": [
+    "Local Ollama Qwen2.5-Coder 7B only. Serial model calls, at most one per eligible module.",
+    "No retries, manual fixes, hidden hints, paid calls, publication or deployment.",
+    "A failed prerequisite holds its descendants. Preserve unrelated verified work.",
+    "Require 2 public and 5 hidden methods per module plus 5 integration methods, all 33 passing."
+  ],
+  "limits": {
+    "workers": 2,
+    "tokens_per_call": 512,
+    "total_output_tokens": 2048,
+    "seconds_per_call": 600
+  },
+  "contracts": [
+    {
+      "module": "adc_decode",
+      "reads": [
+        "payload"
+      ],
+      "produces": "samples",
+      "check": "Read little-endian 12-bit signed samples in two-byte words and reject malformed data.",
+      "risk": "elevated"
+    },
+    {
+      "module": "alarm_limits",
+      "reads": [
+        "threshold",
+        "min_run"
+      ],
+      "produces": "limits",
+      "check": "Check the alarm threshold and minimum run length independently.",
+      "risk": "standard"
+    },
+    {
+      "module": "sample_changes",
+      "reads": [
+        "samples"
+      ],
+      "produces": "changes",
+      "check": "Compute adjacent absolute differences in capture order.",
+      "risk": "standard"
+    },
+    {
+      "module": "shock_report",
+      "reads": [
+        "changes",
+        "limits"
+      ],
+      "produces": "runs",
+      "check": "Apply inclusive limits and use the earliest peak on a tie.",
+      "risk": "elevated"
+    }
+  ],
+  "routing": {
+    "needs": {
+      "adc_decode": [
+        "adc"
+      ],
+      "alarm_limits": [
+        "validation"
+      ],
+      "sample_changes": [
+        "differences"
+      ],
+      "shock_report": [
+        "detection"
+      ]
+    },
+    "profiles": {
+      "local_coder": {
+        "kind": "ollama",
+        "model": "qwen2.5-coder:7b",
+        "fingerprint": "e2d75cd2fbfbae9a7b9a5b129ba52d9d58d615691edd75de58cc4bb21c6c4650",
+        "trial_skills": [
+          "adc",
+          "detection",
+          "differences",
+          "validation"
+        ]
+      }
+    },
+    "records": []
+  },
+  "capacity": {
+    "max_parallel_calls": 1,
+    "reserve_ms": 10000,
+    "profiles": {
+      "local_coder": {
+        "fingerprint": "e2d75cd2fbfbae9a7b9a5b129ba52d9d58d615691edd75de58cc4bb21c6c4650",
+        "source": "observed",
+        "startup_ms": 67130,
+        "prompt_milli_tps": 5800,
+        "output_milli_tps": 270,
+        "timeout_seconds": 600,
+        "max_output_tokens": 512,
+        "evidence": "37145ada5085912d61b4b3bde6169e8f2e810bc5fe10742d3f36261940a92892",
+        "observation_id": "62fb800c166e97afe10d68422d874a67529d35b5e06829d363f8f567cf7b9625"
+      }
+    },
+    "demand": {
+      "adc_decode": {
+        "prompt_tokens": 650,
+        "output_tokens": 512
+      },
+      "alarm_limits": {
+        "prompt_tokens": 636,
+        "output_tokens": 60
+      },
+      "sample_changes": {
+        "prompt_tokens": 650,
+        "output_tokens": 512
+      },
+      "shock_report": {
+        "prompt_tokens": 650,
+        "output_tokens": 512
+      }
+    }
+  }
+}

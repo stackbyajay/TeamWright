@@ -1,0 +1,3 @@
+Implement plan(spans, limit, slots, head). spans is a list of (address,length) byte pairs. Require exact ints (no bool), addresses and lengths >=0, limit and slots >0, 0<=head<slots. Invalid input raises ValueError before capacity checks. Never mutate spans.
+Drop zero lengths. In order merge consecutive spans only when next address equals prior end. Split each run greedily into largest chunks <=limit without crossing a 4096-byte page.
+Return (descriptors,next_head). List of (slot,address,length,last) tuples from head modulo slots. Only final chunk overall has last=True, others False. next_head follows last slot. Empty returns ([],head). Raise OverflowError promptly if >slots chunks needed.

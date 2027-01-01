@@ -1,0 +1,10 @@
+{
+  "outcome":"Deliver an interactive, responsive results explorer and accurate 1D heat-flow code with reproducible checks.",
+  "acceptance":["Exercise page filters, sorting, failed checks and responsive layout in a browser.","Verify heat evolution against a known analytical solution and a grid refinement."],
+  "constraints":["One lead covers coordination, programme management and engineering lead duties. Use two separate engineers and an independent verifier.","Local execution only. No paid inference or deployment. Use Python standard library for the deliverables."],
+  "questions":{},
+  "cap":2,
+  "work_minutes":{"web":[4,12],"math":[4,12]},
+  "review_minutes":[1,3],
+  "integration_minutes":[2,4]
+}

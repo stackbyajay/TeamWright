@@ -1,0 +1,7 @@
+{
+  "goal": "Repair frame boundaries and packet payload sizes for a fractional PCM clock.",
+  "tasks": [
+    {"id": "boundary", "module": "pcm_boundary", "needs": []},
+    {"id": "packet", "module": "pcm_packet", "needs": ["boundary"]}
+  ]
+}

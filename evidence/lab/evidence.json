@@ -1,0 +1,840 @@
+{
+  "id": "f34cca8bef5f4cca55e119d9",
+  "plan": {
+    "goal": "Build an offline engineering test-results page and a numerical solver for heat flow along a rod. Verify the page interactively and the solver against an exact solution.",
+    "jobs": {
+      "web": {
+        "files": {
+          "evidence_page.py": "\"\"\"Starting interface for the report generator.\"\"\"\n\n\ndef render(rows):\n    return '<html><body>Verification</body></html>'\n"
+        },
+        "brief": "# Build a polished offline results explorer\n\nImplement render(rows) -> str in evidence_page.py, a Python 3.11+ standard-library module. Return ONE complete self-contained offline HTML5 document with CSS and vanilla JS, no dependencies, network or external links. No server. Build the actual interface. Use real data, no fake totals. Treat values as plain text. A row is a dict with exactly id, suite, name, status, detail (all strings, detail may be empty, other strings nonblank), and ms (integer >=0 or None, no bool). Rows is a list of 0..5000 rows. Require unique id, status one of PASS, FAIL, ERROR, NOT_TESTED. Raise ValueError for invalid data, no mutation. Show absent duration as an em dash. Render NOT_TESTED as Not tested. Escape embedded values robustly including </script> and markup. No console errors.\n\nAim for a beautifully designed developer product for AURA. Brand it AURA with a distinctive small geometric logo and \"Verification\" or similar. Use a light warm neutral background, deep ink typography, generous but efficient spacing, crisp original vector icons, single accent forest/teal, cream, amber and red status colours, strong heading and information hierarchy, polished table rows with outcome chips, subtle dividers and clean controls. Real-world report with 90-150 cases. Include useful summary counts and a custom segmented result bar or similarly elegant data visual. Avoid excessive cards, marketing, meaningless links and decorations. Optimize for both 1440 px and 375 px, no horizontal body or results scroll on mobile. Use responsive table layout. Keyboard friendly. Do not truncate vital information.\n\nFor acceptance automation, include a search input #search (instant case-insensitive substring across id, suite, name, detail), a native select #status (values ALL, PASS, FAIL, ERROR, NOT_TESTED), a native select #sort (values original, duration-desc, duration-asc, name), a button #reset (restore all defaults), and #count (live text with visible count and total). Filters must combine. For duration, null sorts last in either direction, equal values preserve original order. Name ascending case insensitive. Default original input order. Each visible case must have a tr[data-id] in tbody and only visible cases count. Include an accessible button inside each result row for details. Clicking it reveals the exact full detail as text, including failure information, and clicking again collapses it. Show helpful empty results with no tr[data-id]. The page can contain a long scroll. Include all filter controls and identifiers as literal markup, the rows may be generated at runtime. Avoid jobs or misleading links that are not functional. Keep the source maintainable. No other output files.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [],
+        "public": {
+          "test_evidence_page.py": "import unittest\nfrom evidence_page import render\n\n\nclass Page(unittest.TestCase):\n    def test_filters(self):\n        html=render([])\n        for name in ['search','status','sort','reset','count']:\n            self.assertRegex(html, rf\"\"\"id=[\"']{name}[\"']\"\"\")\n\n    def test_summary(self):\n        html=render([dict(id='x',suite='PCM',name='Audio check',status='FAIL',detail='Missing period',ms=8)])\n        self.assertIn('Audio check',html)\n        self.assertIn('Missing period',html)\n\n    def test_bad_input(self):\n        with self.assertRaises(ValueError):\n            render([{}])\n"
+        },
+        "private": {
+          "test_evidence_page.py": "import unittest\nfrom html.parser import HTMLParser\nfrom evidence_page import render\n\n\nclass Parse(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.ids=set()\n        self.tags=[]\n        self.sources=[]\n\n    def handle_starttag(self,tag,attrs):\n        attrs=dict(attrs)\n        self.tags.append(tag)\n        if 'id' in attrs:\n            self.ids.add(attrs['id'])\n        if tag in ('script','link','iframe','img') and ('src' in attrs or 'href' in attrs):\n            self.sources.append(tag)\n\n\ndef row():\n    return dict(id='case',ms=0,suite='Thermal',name='Energy',status='PASS',detail='')\n\n\nclass UI(unittest.TestCase):\n    def test_document(self):\n        p=Parse()\n        p.feed(render([]))\n        self.assertTrue({'search','status','sort','reset','count'}<=p.ids)\n        self.assertTrue({'html','head','meta','style','script','tbody'}<=set(p.tags))\n        self.assertFalse(p.sources)\n\n    def test_bad_record(self):\n        for k,v in dict(id='',ms=True,suite=' ',name=None,status='OK',detail=False,extra=0).items():\n            with self.assertRaises(ValueError):\n                render([dict(row(),**{k:v})])\n        for invalid in [None,{},[row(),row()],[row()]*5001,[dict(row(),ms=-1)],[dict(row(),ms=2.0)]]:\n            with self.assertRaises(ValueError):\n                render(invalid)\n\n    def test_data_is_text(self):\n        label='</script><fake-display>hello</fake-display>'\n        p=Parse()\n        p.feed(render([dict(row(),detail=label)]))\n        self.assertNotIn('fake-display',p.tags)\n        self.assertIn('script',p.tags)\n\n    def test_all_statuses_and_preservation(self):\n        rows=[dict(row(),id=str(i),status=status,ms=None) for i,status in\n              enumerate(('FAIL','PASS','NOT_TESTED','ERROR'))]\n        copies=[r.copy() for r in rows]\n        page=render(rows)\n        self.assertEqual(rows,copies)\n        self.assertTrue(all(r['status'] in page for r in rows))\n"
+        }
+      },
+      "math": {
+        "files": {
+          "heat_rod.py": "\"\"\"Starting interface for the thermal model.\"\"\"\n\n\ndef solve(initial, length, diffusivity, duration, steps):\n    return list(initial)\n"
+        },
+        "brief": "# Build a second-order heat equation solver\n\nReplace the placeholder in heat_rod.py with a working, clearly documented numerical solver. Only this file is yours. No dependencies beyond the Python standard library.\nProvide solve(initial, length, diffusivity, duration, steps). Solve du/dt = diffusivity * d²u/dx² on [0,length] at duration, with fixed Dirichlet endpoints taken from the first and last initial value. initial is a list or tuple of 3 to 10001 evenly spaced finite real node temperatures including endpoints. Return a new list of floats for every node including the exact endpoints. Do not mutate input. A zero duration returns the unchanged values. Use the Crank–Nicolson scheme with exactly steps equal time steps and an O(N) tridiagonal solve per step, linear storage and no full matrix. Nonzero boundary contributions must be correct even for only one interior node. No assertion of monotone damping for stiff high frequencies. Explain numerical accuracy and limitations in the module docstring.\n\nAccept built-in int or float for temperatures and physical inputs, built-in int steps only, no bool or nonfinite. length and diffusivity must be positive, duration nonnegative, steps 1 through 100000, with (number of interior nodes) * steps <= 20000000. Reject bad inputs, unrepresentable coefficients and nonfinite outputs with ValueError. Exercise non-zero boundary and convergence examples. No CLI needed.\n",
+        "instructions": "# Engineering assignment\n\n1. Restate the required behaviour, especially the inputs, units and edge cases.\n2. Read the supplied source and public tests. Reproduce a failure where possible.\n3. Change only the supplied source files. Preserve the public interface and address the cause. Use the Python standard library. Keep test files and verification code untouched.\n4. Check normal, boundary and invalid inputs. Treat an unavailable check as untested.\n5. Return the original ticket and the complete text of each assigned file. Never assert a final verdict. When the contract cannot be met, return the blocker to the coordinator.\n",
+        "needs": [],
+        "public": {
+          "test_heat_rod.py": "import unittest\nfrom heat_rod import solve\n\n\nclass Rod(unittest.TestCase):\n    def test_center(self):\n        self.assertAlmostEqual(solve([0,1,0],2,1,0.5,1)[1],1/3,places=12)\n\n    def test_fixed_boundaries(self):\n        result=solve([10,10,30],2,1,1,1)\n        self.assertEqual(result,[10,20,30])\n\n    def test_bad_step(self):\n        with self.assertRaises(ValueError):\n            solve([0,1,0],1,1,1,False)\n"
+        },
+        "private": {
+          "test_heat_rod.py": "import math\nimport unittest\nimport random\nfrom heat_rod import solve\n\n\ndef example(n):\n    x=[i/n for i in range(n+1)]\n    initial=[7+5*y+math.sin(math.pi*y) for y in x]\n    final=solve(initial,2,.6,.4,n)\n    target=[7+5*y+math.exp(-.06*math.pi**2)*math.sin(math.pi*y) for y in x]\n    return max(abs(a-b) for a,b in zip(final,target,strict=True))\n\n\nclass Thermal(unittest.TestCase):\n    def test_exact_and_convergence(self):\n        a,b,c=[example(n) for n in (20,40,80)]\n        self.assertLess(c,5e-5)\n        self.assertTrue(3.8<a/b<4.2 and 3.8<b/c<4.2)\n\n    def test_discrete_modes(self):\n        for n,k,steps in [(8,1,1),(11,10,3),(6,3,4),(22,15,70)]:\n            shape=[math.sin(math.pi*k*i/n) for i in range(n+1)]\n            r=.4*.07/steps*(n/2)**2\n            z=2*r*math.sin(math.pi*k/(2*n))**2\n            gain=((1-z)/(1+z))**steps\n            temperatures=solve(shape,2,.4,.07,steps)\n            self.assertLess(max(abs(a*gain-b) for a,b in zip(shape,temperatures,strict=True)),2e-12)\n\n    def test_balance_every_node(self):\n        rng=random.Random(119)\n        for n in range(2,43):\n            u=[rng.uniform(-2,2) for _ in range(n+1)]\n            copy=list(u)\n            v=solve(u,1.5,.1,.008,1)\n            r=.008*.1*(n/1.5)**2\n            self.assertEqual(u,copy)\n            self.assertEqual([v[0],v[-1]],[u[0],u[-1]])\n            self.assertTrue(all(type(x) is float for x in v))\n            for i in range(1,n):\n                d=lambda x:x[i-1]-2*x[i]+x[i+1]\n                self.assertAlmostEqual(v[i]-u[i],r*(d(u)+d(v))/2,places=11)\n\n    def test_linear_equilibrium(self):\n        u=[2+7*i for i in range(9)]\n        v=solve(tuple(u),.02,1,2,100)\n        self.assertLess(max(abs(a-b) for a,b in zip(u,v,strict=True)),1e-8)\n\n    def test_zero_time(self):\n        u=[1,-8,3]\n        v=solve(u,1,1,0,1)\n        self.assertEqual(v,u)\n        self.assertIsNot(v,u)\n        self.assertTrue(all(type(x) is float for x in v))\n\n    def test_invalid(self):\n        for i,bad in enumerate([[None,[1,2],[0]*10002,[1,False,2],[1,math.nan,1],[0,'2',3]],\n                                [0,-2,False,math.inf,1e-300],[False,math.nan,0,-1],\n                                [-1,True,'1',math.inf],[1.0,True,0,100001]]):\n            for value in bad:\n                args=[[0,1,0],1,1,.5,1]\n                args[i]=value\n                with self.assertRaises(ValueError):\n                    solve(*args)\n        with self.assertRaises(ValueError):\n            solve([0]*10001,1,1,1,3000)\n\n    def test_long_rod(self):\n        n=10000\n        v=solve([0]+[1]*(n-1)+[0],n,1,.5,5)\n        self.assertEqual(len(v),n+1)\n        self.assertTrue(0<v[1]<1 and abs(v[n//2]-1)<1e-10)\n"
+        }
+      }
+    },
+    "final": {
+      "test_integrated.py": "import math\nimport unittest\nfrom evidence_page import render\nfrom heat_rod import solve\n\n\nclass Report(unittest.TestCase):\n    def test_publish_measured_error(self):\n        n=32\n        u=[math.sin(math.pi*i/n) for i in range(n+1)]\n        observed=solve(u,1,.1,1,64)\n        error=abs(observed[n//2]-math.exp(-.1*math.pi**2))\n        row=dict(id='thermal-32',name='Midpoint 32',suite='Thermal',ms=None,\n                 status='PASS' if error<.0005 else 'FAIL',detail=f'Measured error {error:.8f}')\n        page=render([row])\n        self.assertEqual(row['status'],'PASS')\n        self.assertIn(row['detail'],page)\n"
+    },
+    "organisation": {
+      "people": {
+        "chief": {
+          "role": "coordinator",
+          "manager": null
+        },
+        "programme": {
+          "role": "programme-manager",
+          "manager": "chief"
+        },
+        "quality": {
+          "role": "verification-lead",
+          "manager": "chief"
+        },
+        "engineering": {
+          "role": "engineering-lead",
+          "manager": "chief"
+        },
+        "engineer-web": {
+          "role": "engineer",
+          "manager": "engineering"
+        },
+        "engineer-math": {
+          "role": "engineer",
+          "manager": "engineering"
+        }
+      },
+      "assignments": {
+        "web": {
+          "builder": "engineer-web",
+          "manager": "engineering",
+          "reviewer": "quality"
+        },
+        "math": {
+          "builder": "engineer-math",
+          "manager": "engineering",
+          "reviewer": "quality"
+        }
+      },
+      "integration_reviewer": "quality"
+    },
+    "scope": {
+      "goal": "Build an offline engineering test-results page and a numerical solver for heat flow along a rod. Verify the page interactively and the solver against an exact solution.",
+      "restatement": "Deliver an interactive, responsive results explorer and accurate 1D heat-flow code with reproducible checks.",
+      "status": "ACCEPTED",
+      "questions": {},
+      "approval_reasons": [
+        "Confirm the goal, assignments and estimate before starting."
+      ],
+      "acceptance": [
+        "Exercise page filters, sorting, failed checks and responsive layout in a browser.",
+        "Verify heat evolution against a known analytical solution and a grid refinement."
+      ],
+      "constraints": [
+        "One lead covers coordination, programme management and engineering lead duties. Use two separate engineers and an independent verifier.",
+        "Local execution only. No paid inference or deployment. Use Python standard library for the deliverables."
+      ],
+      "decisions": {},
+      "answers": {},
+      "budget_minutes": null,
+      "requested_budget_minutes": null,
+      "work": {
+        "web": {
+          "builder": "engineer-web",
+          "manager": "engineering",
+          "reviewer": "quality",
+          "needs": [],
+          "files": [
+            "evidence_page.py"
+          ],
+          "build_minutes": [
+            4,
+            12
+          ]
+        },
+        "math": {
+          "builder": "engineer-math",
+          "manager": "engineering",
+          "reviewer": "quality",
+          "needs": [],
+          "files": [
+            "heat_rod.py"
+          ],
+          "build_minutes": [
+            4,
+            12
+          ]
+        }
+      },
+      "staffing": {
+        "managers": 3,
+        "manager_roles": {
+          "coordinator": 1,
+          "programme-manager": 1,
+          "engineering-lead": 1,
+          "domain-lead": 0
+        },
+        "engineers": 2,
+        "reviewers": 1,
+        "cap": 2,
+        "peak_builders": 2
+      },
+      "low": {
+        "elapsed_minutes": 8,
+        "effort_minutes": 12,
+        "critical_path_minutes": 7,
+        "critical_path": [
+          "web"
+        ],
+        "peak_builders": 2,
+        "schedule": {
+          "web": {
+            "start": 0,
+            "submit": 4,
+            "review": 4,
+            "verified": 5
+          },
+          "math": {
+            "start": 0,
+            "submit": 4,
+            "review": 5,
+            "verified": 6
+          }
+        },
+        "integration_start": 6
+      },
+      "high": {
+        "elapsed_minutes": 22,
+        "effort_minutes": 34,
+        "critical_path_minutes": 19,
+        "critical_path": [
+          "web"
+        ],
+        "peak_builders": 2,
+        "schedule": {
+          "web": {
+            "start": 0,
+            "submit": 12,
+            "review": 12,
+            "verified": 15
+          },
+          "math": {
+            "start": 0,
+            "submit": 12,
+            "review": 15,
+            "verified": 18
+          }
+        },
+        "integration_start": 18
+      },
+      "assumptions": [
+        "Counts represent assigned roles. Peak builders count simultaneous builds.",
+        "Use the first eligible tasks in mission order. Hold each slot through verification.",
+        "One independent reviewer takes earliest submissions first. Dispatch order breaks ties.",
+        "Elapsed and effort include final integration. The dependency bound ignores resource waits.",
+        "Assume one successful pass within leases. Exclude staffing, coordination, retries and approval.",
+        "Low and high describe input durations. Changes to review order can change elapsed time."
+      ],
+      "scope_id": "ff1d1753f273644a0b0faf2234faad05c6e1a016692b8b8f374be1bf092ac866",
+      "approval": "explicit",
+      "agreement": {
+        "turns": [
+          {
+            "turn": 1,
+            "at": "2026-12-26T10:05:50.548515+00:00",
+            "action": "present",
+            "text": "",
+            "presentation": {
+              "goal": "Build an offline engineering test-results page and a numerical solver for heat flow along a rod. Verify the page interactively and the solver against an exact solution.",
+              "restatement": "Deliver an interactive, responsive results explorer and accurate 1D heat-flow code with reproducible checks.",
+              "status": "AWAITING_CONFIRMATION",
+              "questions": {},
+              "approval_reasons": [
+                "Confirm the goal, assignments and estimate before starting."
+              ],
+              "acceptance": [
+                "Exercise page filters, sorting, failed checks and responsive layout in a browser.",
+                "Verify heat evolution against a known analytical solution and a grid refinement."
+              ],
+              "constraints": [
+                "One lead covers coordination, programme management and engineering lead duties. Use two separate engineers and an independent verifier.",
+                "Local execution only. No paid inference or deployment. Use Python standard library for the deliverables."
+              ],
+              "decisions": {},
+              "answers": {},
+              "budget_minutes": null,
+              "requested_budget_minutes": null,
+              "work": {
+                "web": {
+                  "builder": "engineer-web",
+                  "manager": "engineering",
+                  "reviewer": "quality",
+                  "needs": [],
+                  "files": [
+                    "evidence_page.py"
+                  ],
+                  "build_minutes": [
+                    4,
+                    12
+                  ]
+                },
+                "math": {
+                  "builder": "engineer-math",
+                  "manager": "engineering",
+                  "reviewer": "quality",
+                  "needs": [],
+                  "files": [
+                    "heat_rod.py"
+                  ],
+                  "build_minutes": [
+                    4,
+                    12
+                  ]
+                }
+              },
+              "staffing": {
+                "managers": 3,
+                "manager_roles": {
+                  "coordinator": 1,
+                  "programme-manager": 1,
+                  "engineering-lead": 1,
+                  "domain-lead": 0
+                },
+                "engineers": 2,
+                "reviewers": 1,
+                "cap": 2,
+                "peak_builders": 2
+              },
+              "low": {
+                "elapsed_minutes": 8,
+                "effort_minutes": 12,
+                "critical_path_minutes": 7,
+                "critical_path": [
+                  "web"
+                ],
+                "peak_builders": 2,
+                "schedule": {
+                  "web": {
+                    "start": 0,
+                    "submit": 4,
+                    "review": 4,
+                    "verified": 5
+                  },
+                  "math": {
+                    "start": 0,
+                    "submit": 4,
+                    "review": 5,
+                    "verified": 6
+                  }
+                },
+                "integration_start": 6
+              },
+              "high": {
+                "elapsed_minutes": 22,
+                "effort_minutes": 34,
+                "critical_path_minutes": 19,
+                "critical_path": [
+                  "web"
+                ],
+                "peak_builders": 2,
+                "schedule": {
+                  "web": {
+                    "start": 0,
+                    "submit": 12,
+                    "review": 12,
+                    "verified": 15
+                  },
+                  "math": {
+                    "start": 0,
+                    "submit": 12,
+                    "review": 15,
+                    "verified": 18
+                  }
+                },
+                "integration_start": 18
+              },
+              "assumptions": [
+                "Counts represent assigned roles. Peak builders count simultaneous builds.",
+                "Use the first eligible tasks in mission order. Hold each slot through verification.",
+                "One independent reviewer takes earliest submissions first. Dispatch order breaks ties.",
+                "Elapsed and effort include final integration. The dependency bound ignores resource waits.",
+                "Assume one successful pass within leases. Exclude staffing, coordination, retries and approval.",
+                "Low and high describe input durations. Changes to review order can change elapsed time."
+              ],
+              "scope_id": "ff1d1753f273644a0b0faf2234faad05c6e1a016692b8b8f374be1bf092ac866",
+              "prompt": "Does this goal, staffing, timing and acceptance plan match your intent? Reply yes to lock and start, no to pause, or type a correction."
+            },
+            "options": {
+              "cap": 2,
+              "budget": null,
+              "answers": {}
+            }
+          }
+        ],
+        "turn": 1,
+        "reply": "yes",
+        "at": "2026-12-26T10:05:51.548515+00:00",
+        "presentation_id": "9859fb6b3bfe3228289754be522ad6110c73836e57643563df807b8c6452753c",
+        "source": "demo_replay"
+      }
+    }
+  },
+  "plan_id": "63ada0cd51add350ae71818232faa0015310a717307d72a0374f6eceb4d53c7c",
+  "state": "READY_FOR_REVIEW",
+  "tasks": {
+    "web": {
+      "state": "VERIFIED",
+      "attempt": 2,
+      "history": [
+        {
+          "status": "CHANGES_REQUESTED",
+          "reason": "Qt Chromium rendered no cases due to unsupported replaceChildren. Use textContent and appendChild. Correct the mobile orphan reset, narrow segmented bar and spacing between adjacent inline labels in browsers without flex gap. Explain the comparison between Baseline and Verified runs so a baseline failure cannot be confused with a current failure. Add an accessible comparison control to select Verified or Baseline when present alongside All. Show a meaningful executed pass rate with no Not tested in its denominator, and a dash for zero executed.",
+          "reviewer": "quality",
+          "ticket": "914fbea7b6ffef8c72dc2e05e5e6feef",
+          "builder": "engineer-web",
+          "execution": "NOT_TESTED",
+          "candidate": "38d4d60ce3278e66f920c0e61efbe28d8baed086414696d49af60a02cf8d24f6"
+        },
+        {
+          "ticket": "d889f22e65d2c3473a9c7f31ba6caca8",
+          "builder": "engineer-web",
+          "reviewer": "quality",
+          "candidate": "386beab3b1ef6b2338bcc5214fcece71f7e09b27c4aa0d14db9de037d60c8b48",
+          "baseline": {
+            "source": "e1c6707c74e55500133532125c02ba9d453c1a57898b8e116ff6cb80391e855e",
+            "suite": "c0ef138e80de03844912eb9c0d1a1fe4fdefa7a5411001b7c5fc32b5afff84bc",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_evidence_page.Page.test_bad_input",
+              "test_evidence_page.Page.test_filters",
+              "test_evidence_page.Page.test_summary"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_evidence_page.Page.test_bad_input",
+              "test_evidence_page.Page.test_filters",
+              "test_evidence_page.Page.test_summary"
+            ],
+            "error_ids": [],
+            "ran": 3,
+            "failures": 3,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "386beab3b1ef6b2338bcc5214fcece71f7e09b27c4aa0d14db9de037d60c8b48",
+            "suite": "c0ef138e80de03844912eb9c0d1a1fe4fdefa7a5411001b7c5fc32b5afff84bc",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_evidence_page.Page.test_bad_input",
+              "test_evidence_page.Page.test_filters",
+              "test_evidence_page.Page.test_summary"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "386beab3b1ef6b2338bcc5214fcece71f7e09b27c4aa0d14db9de037d60c8b48",
+            "suite": "a0ca73b874d1fc1b9f7408a6c3b7974972986b3311151baa879fd7ab082d9277",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_evidence_page.UI.test_all_statuses_and_preservation",
+              "test_evidence_page.UI.test_bad_record",
+              "test_evidence_page.UI.test_data_is_text",
+              "test_evidence_page.UI.test_document"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "e1c6707c74e55500133532125c02ba9d453c1a57898b8e116ff6cb80391e855e",
+            "suite": "a0ca73b874d1fc1b9f7408a6c3b7974972986b3311151baa879fd7ab082d9277",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_evidence_page.UI.test_all_statuses_and_preservation",
+              "test_evidence_page.UI.test_bad_record",
+              "test_evidence_page.UI.test_data_is_text",
+              "test_evidence_page.UI.test_document"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_evidence_page.UI.test_all_statuses_and_preservation",
+              "test_evidence_page.UI.test_bad_record",
+              "test_evidence_page.UI.test_data_is_text",
+              "test_evidence_page.UI.test_document"
+            ],
+            "error_ids": [],
+            "ran": 4,
+            "failures": 4,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-web",
+        "engineer-web"
+      ],
+      "ticket": "d889f22e65d2c3473a9c7f31ba6caca8",
+      "until": null,
+      "builder": "engineer-web",
+      "checks": 1,
+      "proposal": {
+        "ticket": "d889f22e65d2c3473a9c7f31ba6caca8",
+        "files": {
+          "evidence_page.py": "\"\"\"Self-contained offline AURA verification reports.\"\"\"\n\nimport json\nfrom decimal import Decimal\n\n\n_FIELDS = {\"id\", \"suite\", \"name\", \"status\", \"detail\", \"ms\"}\n_STATUSES = (\"PASS\", \"FAIL\", \"ERROR\", \"NOT_TESTED\")\n\n\ndef render(rows) -> str:\n    \"\"\"Build a report from up to 5000 checks. Durations are in milliseconds.\"\"\"\n    if not isinstance(rows, list) or len(rows) > 5000:\n        raise ValueError(\"Expected a list of at most 5000 cases\")\n    seen = set()\n    records = []\n    for index, row in enumerate(rows):\n        if not isinstance(row, dict) or row.keys() != _FIELDS:\n            raise ValueError(f\"Invalid fields in row {index}\")\n        for key in _FIELDS - {\"ms\"}:\n            value = row[key]\n            if not isinstance(value, str) or (key != \"detail\" and not value.strip()):\n                raise ValueError(f\"Invalid {key} in row {index}\")\n        if row[\"status\"] not in _STATUSES or row[\"id\"] in seen:\n            raise ValueError(f\"Unknown status or duplicate id in row {index}\")\n        seen.add(row[\"id\"])\n        ms = row[\"ms\"]\n        if ms is not None and (type(ms) is not int or ms < 0):\n            raise ValueError(f\"Invalid duration in row {index}\")\n        # Decimal strings preserve integer precision in JavaScript.\n        records.append({**row, \"ms\": None if ms is None else str(Decimal(ms))})\n\n    # A literal less-than could end the script element before JSON.parse runs.\n    data = json.dumps(records, ensure_ascii=True, separators=(\",\", \":\"))\n    return _PAGE.replace(\"__DATA__\", data.replace(\"<\", r\"\\u003c\"))\n\n\n_PAGE = r\"\"\"<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Verification results · AURA</title>\n<style>\n:root {\n  --paper:#f7f7f3; --ink:#182622; --muted:#5e6965; --line:#dee3dd; --accent:#106959;\n  --mono:\"SFMono-Regular\",Consolas,\"Liberation Mono\",monospace;\n  font:15px/1.45 \"DM Sans\",\"Segoe UI\",system-ui,sans-serif;\n  color:var(--ink); background:var(--paper); font-variant-numeric:tabular-nums;\n}\n* {box-sizing:border-box}\nbody,h1,h2,p,pre {margin:0}\nbutton,select,input {font:inherit; color:inherit; border:none; background:none}\nbutton,select {cursor:pointer}\nbutton {padding:0}\nbutton:focus,input:focus,select:focus {\n  outline:3px solid #239483; outline-offset:3px\n}\nsvg {width:18px; height:18px; stroke:currentColor; stroke-width:1.8;\n     stroke-linecap:round; stroke-linejoin:round; fill:none; flex:none}\n[hidden] {display:none!important}\n.wrap {width:90%; max-width:1160px; margin:auto}\nheader {border-bottom:1px solid var(--line); background:#fffefa}\nheader .wrap,.headline,.section-head,.inline,.wordmark,.chip,.toggle,.blank {\n  display:flex; align-items:center\n}\nheader .wrap {height:70px}\n.product {margin-left:18px}\n.wordmark {font:700 21px \"Manrope\",system-ui,sans-serif; letter-spacing:.12em}\n.wordmark svg {width:34px; height:34px; margin-right:10px; color:var(--accent); stroke:none; fill:currentColor}\n.product {padding-left:18px; border-left:1px solid #d5d9d3; color:#48554f}\n.inline svg {margin-right:7px}\n.offline {margin-left:auto; color:var(--muted); font-size:13px}\nmain {padding:40px 0 64px}\n.headline,.section-head {justify-content:space-between}\nh1,h2,.rate strong {font-family:\"Manrope\",\"DM Sans\",system-ui,sans-serif; line-height:1.2}\nh1 {font-size:clamp(31px,3.1vw,43px); letter-spacing:-.047em}\n.stats {display:flex; align-items:center; font-size:14px; color:#495853}\n.stats svg {color:#74807b}\n.stats .inline + .inline {margin-left:20px}\n.compare {display:flex; align-items:center; margin:20px 0 -6px}\n.runs {display:grid; grid-auto-flow:column; grid-auto-columns:auto; flex:none; grid-gap:3px;\n       padding:3px; border:1px solid #d9ded8; background:#eaece7; border-radius:11px}\n.runs button {padding:7px 16px; color:#495851; border-radius:8px; font-weight:700; font-size:14px}\n.runs button:hover {background:#f3f6f2}\n.runs button[aria-pressed=true] {background:#146b5a; color:white; box-shadow:0 1px 3px #233f3524}\n.runs span {margin-left:7px; font-size:12px; font-weight:400}\n.compare p {margin-left:20px; font-size:14px; color:#52625a}\n.compare b {color:var(--ink)}\n.summary,.results {\n  background:white; border:1px solid var(--line); border-radius:15px;\n  box-shadow:0 2px 3px #1b322308,0 6px 20px #1b322303\n}\n.summary {\n  display:grid; grid-template-columns:210px minmax(0,1fr); align-items:center; gap:36px;\n  padding:27px 34px; margin:24px 0 34px\n}\n.rate {border-right:1px solid var(--line); color:var(--muted); font-size:14px}\n.rate strong {display:block; font-size:46px; color:var(--ink); letter-spacing:-.05em; margin-bottom:4px}\n.rate small {font-size:.66em; margin-left:2px}\n.rate span {display:block; font-size:13px}\n.PASS {--solid:#14816a; --soft:#e4f4eb; --text:#116148}\n.FAIL {--solid:#df5548; --soft:#ffebe6; --text:#a72f25}\n.ERROR {--solid:#e9a22b; --soft:#fff2d6; --text:#894f00}\n.NOT_TESTED {--solid:#aeb7b4; --soft:#eff1f0; --text:#4e5c56}\n.bar {display:flex; height:30px}\n.bar i {flex:var(--n) 1 0%; background:var(--solid); border-radius:2px; min-width:2px}\n.bar i + i {margin-left:3px}\n.bar:empty {background:#eef0ed; border-radius:4px}\n.legend {display:flex; justify-content:space-between; margin-top:20px}\n.legend div {display:flex; align-items:center; color:#4a5853; font-size:14px}\n.legend b {font-size:17px; color:var(--ink); margin-right:7px}\n.legend div::before {content:\"\"; width:10px; height:10px; border-radius:3px;\n                     margin-right:8px; background:var(--solid)}\nh2 {font-size:23px; letter-spacing:-.035em}\n#count {font-size:14px; color:var(--muted); margin-right:auto; padding-left:12px}\n.action {color:var(--accent); font-weight:700; font-size:14px; padding:6px 2px}\n.action:hover {text-decoration:underline; text-underline-offset:4px}\n.action svg {width:17px}\n#expand[aria-pressed=true] svg {transform:rotate(180deg)}\n.tools {display:grid; grid-template-columns:1fr 188px 208px auto; gap:12px; margin:15px 0 18px}\n.control {position:relative; min-width:0}\n.control svg,.shortcut {position:absolute; top:50%; transform:translateY(-50%); pointer-events:none}\n.control svg {left:14px; color:var(--muted)}\n.control .arrow {left:auto; right:12px; width:16px; color:var(--ink)}\n.control input,.control select {\n  width:100%; height:44px; border-radius:9px; padding:0 34px 0 42px; border:1px solid #d3d9d3;\n  background:white; -webkit-appearance:none; appearance:none; font-size:14px; box-shadow:0 1px 2px #17332b05\n}\n.control input {padding-right:12px}\n.control input:hover,.control select:hover {border-color:#899791}\n.control input::placeholder {color:#687570}\n.shortcut {right:13px; font:13px var(--mono); border:1px solid var(--line);\n  border-radius:5px; padding:2px 6px; color:var(--muted)}\ninput:focus ~ .shortcut,input:not(:placeholder-shown) ~ .shortcut {display:none}\n#reset {justify-content:center; padding-left:9px; padding-right:9px}\ntable {border-collapse:collapse; width:100%; table-layout:fixed; text-align:left}\nth,td {padding:14px 20px}\nth {font-size:12px; color:#586560; letter-spacing:.055em; text-transform:uppercase;\n  background:#f0f2ee; padding-top:13px; padding-bottom:13px}\nth:first-child {width:41%; border-top-left-radius:14px}\nth:nth-child(2) {width:23%}\nth:nth-child(3) {width:17%}\nth:last-child {width:60px; border-top-right-radius:14px}\ntd {border-top:1px solid #e7eae5; overflow-wrap:anywhere}\ntr[data-id] {cursor:pointer}\ntr[data-id]:hover,tr.open,.detail {background:#f8fbf8}\ntr[data-id]:last-child td:first-child {border-bottom-left-radius:14px}\ntr[data-id]:last-child td:last-child {border-bottom-right-radius:14px}\ntd:first-child,th:first-child {padding-left:24px}\n.name {font-weight:700; letter-spacing:-.01em}\n.identifier {font:12px/1.45 var(--mono); color:var(--muted); margin-top:3px}\n.name,.identifier,.suite {white-space:pre-wrap}\n.suite {font-size:14px; color:#46534f}\n.chip { width:fit-content; padding:4px 10px 4px 8px; border-radius:30px;\n       background:var(--soft); color:var(--text); font-weight:700; font-size:13px}\n.chip svg {margin-right:6px; width:16px; height:16px; stroke-width:2.3}\n.duration {text-align:right}\ntd.duration {font:14px var(--mono); color:#394841}\n.toggle {justify-content:center; width:34px; height:34px; margin:-7px; border-radius:7px; color:var(--muted)}\n.toggle:hover {background:#e6eee9; color:var(--accent)}\n.open .toggle svg {transform:rotate(180deg)}\n.detail td {padding-top:0; border:0}\npre {font:13px/1.6 var(--mono); padding:15px 18px; border-radius:7px; background:#eff3ef;\n     white-space:pre-wrap; overflow-wrap:anywhere; border-left:3px solid var(--solid)}\n.blank {flex-direction:column; padding:50px 18px; text-align:center; color:var(--muted)}\n.blank > * + * {margin-top:8px}\n.blank svg {width:30px; height:30px}\n.blank b {color:var(--ink); font-size:18px}\n@media(max-width:950px){\n  .wrap {width:94%}\n  .summary {grid-template-columns:150px 1fr; padding:24px; gap:22px}\n  .rate strong {font-size:38px}\n  th,td {padding-left:10px; padding-right:10px}\n  th:first-child {width:37%}\n  th:last-child {width:48px}\n  th:nth-child(3) {width:19%}\n  .tools {grid-template-columns:1fr 166px 185px auto; gap:8px}\n  .shortcut {display:none}\n}\n@media(max-width:760px){\n  .wrap {width:calc(100% - 36px)}\n  header .wrap {height:58px}\n  .wordmark {font-size:16px}\n  .wordmark svg {width:27px; height:27px; margin-right:6px}\n  .product {font-size:13px; margin-left:11px; padding-left:11px}\n  .offline {font-size:12px}\n  .inline svg {margin-right:5px}\n  .offline svg {width:15px}\n  main {padding:25px 0}\n  .headline {align-items:flex-start; flex-direction:column}\n  .stats {font-size:13px; margin-top:8px}\n  .stats .inline + .inline {margin-left:14px}\n  .compare {display:block; margin-top:15px}\n  .runs button {font-size:13px; padding:8px 3px}\n  .runs span {margin-left:4px}\n  .compare p {font-size:13px; margin:10px 0 0}\n  .stats svg {width:16px}\n  .summary {display:block; padding:16px 18px 18px; margin:17px 0 22px}\n  .rate {display:flex; align-items:baseline; border:0}\n  .rate strong {font-size:34px; margin-right:12px}\n  .bar {height:21px; margin-top:9px}\n  .bar i {min-width:1px; border-radius:1px}\n  .bar i + i {margin-left:1px}\n  .legend {display:grid; grid-template-columns:1fr 1fr; gap:9px 16px; margin-top:14px}\n  .legend div {justify-self:start; font-size:13px}\n  .legend b {margin-right:5px}\n  .legend b {font-size:15px}\n  h2 {font-size:20px}\n  #count {font-size:13px; padding-left:8px}\n  .action {font-size:13px}\n  .tools {grid-template-columns:1fr 1fr; margin:10px 0 14px}\n  .search {grid-row:1; grid-column:1/-1; margin-right:72px}\n  #reset {grid-column:2; grid-row:1; justify-self:end; padding:0}\n  .control select {padding-left:12px; padding-right:22px; font-size:14px}\n  .control:not(.search) svg:first-child {display:none}\n  .control .arrow {right:7px}\n  .control input {font-size:16px; padding-left:35px}\n  .control input::placeholder {font-size:14px}\n  .search svg {left:10px}\n  table,tbody,.detail,.detail td {display:block}\n  thead {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}\n  tr[data-id] {display:grid; grid-template-columns:1fr auto 24px; align-items:center;\n    border-top:1px solid var(--line); padding:15px 16px; gap:9px 12px}\n  tr[data-id]:first-child {border:0; border-radius:14px 14px 0 0}\n  td,td:first-child {border:0; padding:0; min-width:0}\n  td:first-child {grid-column:1/3}\n  .suite {grid-column:1; font-size:13px}\n  td.duration {font-size:12px; grid-row:2; grid-column:2/4; max-width:100px}\n  td:nth-child(3) {grid-row:3; grid-column:1/4}\n  td:last-child {grid-column:3; grid-row:1; align-self:start}\n  .detail td {padding:0 14px 14px}\n  .toggle {width:40px; height:40px; margin:-9px}\n  .chip {font-size:12px; padding:3px 8px}\n}\n@media(max-width:360px){\n  .offline {display:none}\n  .tools {grid-template-columns:1fr}\n  .search {margin:0}\n  #reset {grid-column:1; grid-row:auto; justify-self:start}\n  .section-head {flex-wrap:wrap}\n}\n</style>\n</head>\n<body>\n<svg style=\"display:none\" aria-hidden=\"true\">\n  <symbol id=\"down\" viewBox=\"0 0 24 24\"><path d=\"m6 9 6 6 6-6\"/></symbol>\n  <symbol id=\"pass\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"m8 12 3 3 5-6\"/></symbol>\n  <symbol id=\"fail\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"m9 9 6 6m0-6-6 6\"/></symbol>\n  <symbol id=\"error\" viewBox=\"0 0 24 24\"><path d=\"M10.3 4a2 2 0 0 1 3.4 0l8.1 14a2 2 0 0 1-1.7 3H3.9a2 2 0 0 1-1.7-3Z M12 10v4m0 3v.1\"/></symbol>\n  <symbol id=\"not_tested\" viewBox=\"0 0 24 24\"><circle cx=\"12\" cy=\"12\" r=\"9.3\"/><path d=\"M8 12h8\"/></symbol>\n  <symbol id=\"magnify\" viewBox=\"0 0 24 24\"><circle cx=\"10\" cy=\"10\" r=\"7\"/><path d=\"m15 15 6 6\"/></symbol>\n</svg>\n<header>\n  <div class=\"wrap\">\n    <div class=\"wordmark\">\n      <svg viewBox=\"0 0 36 36\" aria-hidden=\"true\">\n        <path d=\"M1 32 16 4h5L7 32Z M10 32 22.5 8 35 32h-7L22.5 21 17 32Z\"/>\n        <path d=\"M20 32h5l-2.5-5Z\"/>\n      </svg>AURA\n    </div>\n    <span class=\"product\">Verification</span>\n    <span class=\"inline offline\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 3h9l5 5v13H5ZM14 3v6h5M8 14l3 3 5-5\"/></svg>\n      Offline report\n    </span>\n  </div>\n</header>\n<main class=\"wrap\">\n  <div class=\"headline\">\n    <h1>Verification results</h1>\n    <div class=\"stats\">\n      <span class=\"inline\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m2 7 10-5 10 5-10 5ZM2 12l10 5 10-5M2 17l10 5 10-5\"/></svg><span id=\"suites\"></span></span>\n      <span class=\"inline\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 4h7v7H3ZM14 4h7v7h-7ZM3 15h7v6H3ZM14 15h7v6h-7Z\"/></svg><span id=\"total\"></span></span>\n    </div>\n  </div>\n  <div class=\"compare\" hidden>\n    <div class=\"runs\" role=\"group\" aria-label=\"Compare runs\" aria-describedby=\"comparison\"></div>\n    <p id=\"comparison\"></p>\n  </div>\n  <section class=\"summary\" aria-label=\"Outcomes for visible cases\">\n    <div class=\"rate\" title=\"Passed ÷ executed. Not tested cases are excluded.\">\n      <strong id=\"percent\"></strong>\n      <div>Pass rate<span id=\"executed\"></span></div>\n    </div>\n    <div>\n      <div class=\"bar\" aria-hidden=\"true\"></div>\n      <div class=\"legend\"></div>\n    </div>\n  </section>\n  <div class=\"section-head\">\n    <h2>Test cases</h2>\n    <span id=\"count\" role=\"status\"></span>\n    <button class=\"inline action\" id=\"expand\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"m6 10 6-6 6 6m-12 4 6 6 6-6\"/></svg>\n      <span>Expand all</span>\n    </button>\n  </div>\n  <div class=\"tools\">\n    <div class=\"control search\">\n      <input type=\"search\" id=\"search\" placeholder=\"Search test cases…\" aria-label=\"Search IDs, suites, names and details\" autocomplete=\"off\">\n      <svg aria-hidden=\"true\"><use href=\"#magnify\"/></svg><kbd class=\"shortcut\">/</kbd>\n    </div>\n    <div class=\"control\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 6h18M6 12h12M10 18h4\"/></svg>\n      <select id=\"status\" aria-label=\"Filter by status\">\n        <option value=\"ALL\">All statuses</option>\n        <option value=\"PASS\">Pass</option><option value=\"FAIL\">Fail</option>\n        <option value=\"ERROR\">Error</option><option value=\"NOT_TESTED\">Not tested</option>\n      </select>\n      <svg class=\"arrow\" aria-hidden=\"true\"><use href=\"#down\"/></svg>\n    </div>\n    <div class=\"control\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M7 4v16m-4-4 4 4 4-4m1-11h9m-9 5h6m-6 5h3\"/></svg>\n      <select id=\"sort\" aria-label=\"Sort test cases\">\n        <option value=\"original\">Original order</option>\n        <option value=\"duration-desc\">Longest first</option>\n        <option value=\"duration-asc\">Shortest first</option>\n        <option value=\"name\">Name (A–Z)</option>\n      </select>\n      <svg class=\"arrow\" aria-hidden=\"true\"><use href=\"#down\"/></svg>\n    </div>\n    <button class=\"inline action\" id=\"reset\">\n      <svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M3 4v6h6M3.5 10a8.6 8.6 0 1 1 1 7\"/></svg>Reset\n    </button>\n  </div>\n  <div class=\"results\">\n    <table aria-label=\"Test cases\">\n      <thead><tr>\n        <th scope=\"col\">Test case</th><th scope=\"col\">Suite</th>\n        <th scope=\"col\">Status</th><th scope=\"col\" class=\"duration\">Duration</th>\n        <th scope=\"col\" aria-label=\"Details\"></th>\n      </tr></thead>\n      <tbody></tbody>\n    </table>\n    <div class=\"blank\" hidden>\n      <svg aria-hidden=\"true\"><use href=\"#magnify\"/></svg>\n      <b>No matching test cases</b>\n      <p>Try a different search or reset the filters.</p>\n    </div>\n  </div>\n</main>\n<template id=\"case-row\">\n  <tr>\n    <td><div class=\"name\"></div><div class=\"identifier\"></div></td>\n    <td class=\"suite\"></td>\n    <td><span class=\"chip\"><svg aria-hidden=\"true\"><use/></svg><span></span></span></td>\n    <td class=\"duration\"></td>\n    <td><button class=\"toggle\"><svg aria-hidden=\"true\"><use href=\"#down\"/></svg></button></td>\n  </tr>\n</template>\n<script type=\"application/json\" id=\"data\">__DATA__</script>\n<script>\n\"use strict\";\nconst get = selector => document.querySelector(selector);\nconst cases = JSON.parse(get(\"#data\").textContent);\nconst search = get(\"#search\"), statusFilter = get(\"#status\"), sort = get(\"#sort\");\nconst body = get(\"tbody\"), expand = get(\"#expand\");\nconst labels = {PASS:\"Pass\", FAIL:\"Fail\", ERROR:\"Error\", NOT_TESTED:\"Not tested\"};\nconst expanded = new Set();\nconst total = cases.length;\nlet visible = [];\n\nlet selectedRun = \"All\";\n\nfunction runOf(row) {\n  if (row.suite.endsWith(\" · Verified\")) return \"Verified\";\n  if (row.suite.endsWith(\" · Baseline\")) return \"Baseline\";\n  return \"\";\n}\n\nfunction comparison() {\n  const verified = cases.filter(row => runOf(row) === \"Verified\");\n  const baseline = cases.filter(row => runOf(row) === \"Baseline\");\n  if (!verified.length && !baseline.length) return;\n  get(\".compare\").hidden = false;\n  const note = get(\"#comparison\");\n  if (verified.length) {\n    const issues = verified.filter(row => row.status === \"FAIL\" || row.status === \"ERROR\").length;\n    const current = document.createElement(\"b\");\n    current.textContent = \"Verified (current) · \" + issues + \" failed or errored.\";\n    note.append(current);\n  }\n  if (baseline.length) note.append(\" Baseline shows earlier results.\");\n  for (const [name, rows] of [[\"All\",cases], [\"Verified\",verified], [\"Baseline\",baseline]]) {\n    if (!rows.length) continue;\n    const button = document.createElement(\"button\");\n    const count = document.createElement(\"span\");\n    count.textContent = rows.length;\n    button.dataset.run = name;\n    button.setAttribute(\"aria-label\", name);\n    button.append(name, count);\n    button.addEventListener(\"click\", () => {\n      selectedRun = name;\n      render();\n    });\n    get(\".runs\").appendChild(button);\n  }\n}\n\nfunction summary() {\n  const suiteCount = new Set(visible.map(row => row.suite)).size;\n  get(\"#suites\").textContent = suiteCount + (suiteCount === 1 ? \" suite\" : \" suites\");\n  get(\"#total\").textContent = visible.length + (visible.length === 1 ? \" case\" : \" cases\");\n  const counts = {PASS:0, FAIL:0, ERROR:0, NOT_TESTED:0};\n  for (const row of visible) counts[row.status]++;\n  const bar = get(\".bar\"), legend = get(\".legend\");\n  bar.textContent = \"\";\n  legend.textContent = \"\";\n  const captions = {PASS:\"Passed\", FAIL:\"Failed\", ERROR:\"Errors\", NOT_TESTED:\"Not tested\"};\n  for (const key in labels) {\n    const item = document.createElement(\"div\");\n    item.className = key;\n    const count = document.createElement(\"b\");\n    count.textContent = counts[key];\n    item.append(count, captions[key]);\n    legend.appendChild(item);\n    // Bound the number of segments on small screens, preserving outcome weights.\n    const segments = Math.min(counts[key], Math.ceil(72 * counts[key] / (visible.length || 1)));\n    for (let i = 0; i < segments; i++) {\n      const segment = document.createElement(\"i\");\n      segment.className = key;\n      segment.style.setProperty(\"--n\", counts[key] / segments);\n      bar.appendChild(segment);\n    }\n  }\n  const executed = visible.length - counts.NOT_TESTED;\n  get(\"#executed\").textContent = executed + \" executed\";\n  const rate = get(\"#percent\");\n  rate.textContent = executed ? Number((100 * counts.PASS / executed).toFixed(1)) : \"—\";\n  if (executed) {\n    const unit = document.createElement(\"small\");\n    unit.textContent = \"%\";\n    rate.appendChild(unit);\n  }\n  if (!total) {\n    get(\".blank b\").textContent = \"No test cases\";\n    get(\".blank p\").textContent = \"This report contains no recorded checks.\";\n  }\n}\n\nfunction filteredCases() {\n  const query = search.value.toLowerCase();\n  const selected = statusFilter.value;\n  const rows = cases.filter(row =>\n    (selectedRun === \"All\" || runOf(row) === selectedRun) &&\n    (selected === \"ALL\" || selected === row.status) &&\n    (!query || [row.id, row.suite, row.name, row.detail].some(s => s.toLowerCase().includes(query)))\n  );\n  // Each stable sort starts from the input order.\n  if (sort.value === \"name\") {\n    rows.sort((a,b) => {\n      const x = a.name.toLowerCase(), y = b.name.toLowerCase();\n      return x < y ? -1 : x > y ? 1 : 0;\n    });\n  } else if (sort.value !== \"original\") {\n    const direction = sort.value === \"duration-asc\" ? 1 : -1;\n    rows.sort(({ms:a},{ms:b}) => {\n      if (a === null || b === null) return (a === null) - (b === null);\n      return direction * (a.length - b.length || (a < b ? -1 : a > b ? 1 : 0));\n    });\n  }\n  return rows;\n}\n\nfunction details(tr, row, open) {\n  tr.classList.toggle(\"open\", open);\n  tr.querySelector(\"button\").setAttribute(\"aria-expanded\", String(open));\n  if (!open) {\n    expanded.delete(row.id);\n    if (tr.nextElementSibling && tr.nextElementSibling.classList.contains(\"detail\")) tr.nextElementSibling.remove();\n    return;\n  }\n  expanded.add(row.id);\n  const detail = document.createElement(\"tr\");\n  detail.className = \"detail \" + row.status;\n  const cell = detail.insertCell();\n  cell.colSpan = 5;\n  const text = document.createElement(\"pre\");\n  text.textContent = row.detail || \"No details recorded.\";\n  cell.append(text);\n  tr.after(detail);\n}\n\nfunction updateExpand() {\n  const allOpen = visible.every(row => expanded.has(row.id));\n  expand.hidden = !visible.length;\n  expand.querySelector(\"span\").textContent = allOpen ? \"Collapse all\" : \"Expand all\";\n  expand.setAttribute(\"aria-pressed\", String(allOpen));\n}\n\nfunction render() {\n  visible = filteredCases();\n  get(\"#count\").textContent = visible.length + \" of \" + total;\n  summary();\n  for (const button of get(\".runs\").children) {\n    button.setAttribute(\"aria-pressed\", String(button.dataset.run === selectedRun));\n  }\n  const template = get(\"#case-row\").content.firstElementChild;\n  const fragment = document.createDocumentFragment();\n  for (const row of visible) {\n    const tr = template.cloneNode(true);\n    tr.dataset.id = row.id;\n    tr.querySelector(\".name\").textContent = row.name;\n    tr.querySelector(\".identifier\").textContent = row.id;\n    tr.querySelector(\".suite\").textContent = row.suite;\n    tr.querySelector(\".chip\").classList.add(row.status);\n    tr.querySelector(\".chip use\").setAttribute(\"href\", \"#\" + row.status.toLowerCase());\n    tr.querySelector(\".chip span\").textContent = labels[row.status];\n    tr.querySelector(\".duration\").textContent = row.ms === null ? \"—\" : row.ms + \" ms\";\n    tr.querySelector(\"button\").setAttribute(\"aria-label\", \"Details for \" + row.name + \" (\" + row.id + \")\");\n    tr.addEventListener(\"click\", event => {\n      if (!event.target.closest(\"button\") && !window.getSelection().isCollapsed) return;\n      details(tr, row, !expanded.has(row.id));\n      updateExpand();\n    });\n    fragment.append(tr);\n    details(tr, row, expanded.has(row.id));\n  }\n  body.textContent = \"\";\n  body.appendChild(fragment);\n  get(\"table\").hidden = !visible.length;\n  get(\".blank\").hidden = !!visible.length;\n  updateExpand();\n}\n\nsearch.addEventListener(\"input\", render);\nstatusFilter.addEventListener(\"change\", render);\nsort.addEventListener(\"change\", render);\nget(\"#reset\").addEventListener(\"click\", () => {\n  search.value = \"\";\n  sort.value = \"original\";\n  statusFilter.value = \"ALL\";\n  selectedRun = \"All\";\n  expanded.clear();\n  render();\n});\nexpand.addEventListener(\"click\", () => {\n  const close = visible.every(row => expanded.has(row.id));\n  for (const row of visible) {\n    if (close) expanded.delete(row.id);\n    else expanded.add(row.id);\n  }\n  render();\n});\ndocument.addEventListener(\"keydown\", event => {\n  if (event.key === \"/\" && !event.metaKey && !event.ctrlKey && !event.altKey &&\n      !event.target.matches(\"input,select\")) {\n    event.preventDefault();\n    search.focus();\n  }\n});\ncomparison();\nrender();\n</script>\n</body>\n</html>\n\"\"\"\n"
+        }
+      },
+      "check_token": "e6a2bba785b40bb1d7f3fd6cd700e482"
+    },
+    "math": {
+      "state": "VERIFIED",
+      "attempt": 1,
+      "history": [
+        {
+          "ticket": "6a3d281678410fe993bc66b27b360423",
+          "builder": "engineer-math",
+          "reviewer": "quality",
+          "candidate": "1bfb9ee2e2993e664588b9a67d9680a3cf5691fd822beec8294bfbfcda11d860",
+          "baseline": {
+            "source": "3844e5d58d81dc2ac38a5f47c1283eb21ec75b5d4273899a635b1468a41c3ce1",
+            "suite": "5680c34dca3f1524618d643fd56013c662d67c4e63f3f62aec25c270e69a8ea7",
+            "status": "FAIL",
+            "runner_exit": 0,
+            "ids": [
+              "test_heat_rod.Rod.test_bad_step",
+              "test_heat_rod.Rod.test_center",
+              "test_heat_rod.Rod.test_fixed_boundaries"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_heat_rod.Rod.test_bad_step",
+              "test_heat_rod.Rod.test_center",
+              "test_heat_rod.Rod.test_fixed_boundaries"
+            ],
+            "error_ids": [],
+            "ran": 3,
+            "failures": 3,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "status": "PASS",
+          "public": {
+            "source": "1bfb9ee2e2993e664588b9a67d9680a3cf5691fd822beec8294bfbfcda11d860",
+            "suite": "5680c34dca3f1524618d643fd56013c662d67c4e63f3f62aec25c270e69a8ea7",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_heat_rod.Rod.test_bad_step",
+              "test_heat_rod.Rod.test_center",
+              "test_heat_rod.Rod.test_fixed_boundaries"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 3,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private": {
+            "source": "1bfb9ee2e2993e664588b9a67d9680a3cf5691fd822beec8294bfbfcda11d860",
+            "suite": "7d28fd67fb830810aae8d4ce8d56caaa376771cfdec3a1561f134b8635b198da",
+            "status": "PASS",
+            "runner_exit": 0,
+            "ids": [
+              "test_heat_rod.Thermal.test_balance_every_node",
+              "test_heat_rod.Thermal.test_discrete_modes",
+              "test_heat_rod.Thermal.test_exact_and_convergence",
+              "test_heat_rod.Thermal.test_invalid",
+              "test_heat_rod.Thermal.test_linear_equilibrium",
+              "test_heat_rod.Thermal.test_long_rod",
+              "test_heat_rod.Thermal.test_zero_time"
+            ],
+            "subtests": [],
+            "failed_ids": [],
+            "error_ids": [],
+            "ran": 7,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          },
+          "private_baseline": {
+            "source": "3844e5d58d81dc2ac38a5f47c1283eb21ec75b5d4273899a635b1468a41c3ce1",
+            "suite": "7d28fd67fb830810aae8d4ce8d56caaa376771cfdec3a1561f134b8635b198da",
+            "status": "ERROR",
+            "runner_exit": 0,
+            "ids": [
+              "test_heat_rod.Thermal.test_balance_every_node",
+              "test_heat_rod.Thermal.test_discrete_modes",
+              "test_heat_rod.Thermal.test_exact_and_convergence",
+              "test_heat_rod.Thermal.test_invalid",
+              "test_heat_rod.Thermal.test_linear_equilibrium",
+              "test_heat_rod.Thermal.test_long_rod",
+              "test_heat_rod.Thermal.test_zero_time"
+            ],
+            "subtests": [],
+            "failed_ids": [
+              "test_heat_rod.Thermal.test_balance_every_node",
+              "test_heat_rod.Thermal.test_discrete_modes",
+              "test_heat_rod.Thermal.test_exact_and_convergence",
+              "test_heat_rod.Thermal.test_long_rod",
+              "test_heat_rod.Thermal.test_zero_time"
+            ],
+            "error_ids": [
+              "test_heat_rod.Thermal.test_invalid"
+            ],
+            "ran": 7,
+            "failures": 5,
+            "errors": 1,
+            "skipped": 0,
+            "expected": 0,
+            "unexpected": 0
+          }
+        }
+      ],
+      "contributors": [
+        "engineer-math"
+      ],
+      "ticket": "6a3d281678410fe993bc66b27b360423",
+      "until": null,
+      "builder": "engineer-math",
+      "proposal": {
+        "ticket": "6a3d281678410fe993bc66b27b360423",
+        "files": {
+          "heat_rod.py": "\"\"\"One-dimensional heat conduction with fixed endpoint temperatures.\n\nSolve du/dt = diffusivity * d²u/dx² on [0, length] in consistent units.\nIf length is in metres and duration in seconds,\ndiffusivity is in square metres per second. Temperatures may use any\ncommon scale. The returned samples lie on the same uniform grid as the\ninput, including both endpoints.\n\nCentred spatial differences and Crank–Nicolson time integration give\nO(dx**2 + dt**2) error for smooth compatible data, before roundoff\ndominates. For a discrete mode with decay rate k, each step multiplies\nits amplitude by (1 - k*dt/2)/(1 + k*dt/2). Stiff modes can alternate\nsign and decay slowly, so stability alone does not guarantee accuracy\nor prevent overshoot. Computation uses binary floats. Extremely small\nchanges can round away, particularly for data spanning many orders\nof magnitude. Each step uses linear work and storage in the grid size.\n\nWith just one interior sample, both endpoints affect it.\n\n>>> solve([10, 10, 30], 2, 1, 1, 1)\n[10.0, 20.0, 30.0]\n\nFor a unit rod with unit diffusivity the initial sine wave decays by\nexp(-pi**2 * t). Halving both spacings should roughly quarter the error.\n\n>>> from math import exp, pi, sin\n>>> def error(n):\n...     wave = [0.0] + [sin(pi*i/n) for i in range(1, n)] + [0.0]\n...     result = solve(wave, 1, 1, 0.1, n)\n...     return max(abs(v - u*exp(-pi**2*0.1)) for u, v in zip(wave, result))\n>>> 3.9 < error(20) / error(40) < 4.1\nTrue\n\"\"\"\n\nfrom fractions import Fraction\nfrom math import isfinite, ldexp\n\n\ndef _number(value):\n    \"\"\"Convert a built-in real value, rejecting booleans and out-of-range ints.\"\"\"\n    if type(value) not in (int, float):\n        raise ValueError(\"expected a built-in int or float\")\n    try:\n        value = float(value)\n    except OverflowError as exc:\n        raise ValueError(\"number outside floating-point range\") from exc\n    if not isfinite(value):\n        raise ValueError(\"all numbers must be finite\")\n    return value\n\n\ndef _weight(length, diffusivity, duration, steps, intervals):\n    # Form r = diffusivity * dt / dx**2 exactly just once. This avoids\n    # overflow or underflow in intermediate products when r itself fits.\n    ratio = (Fraction(diffusivity) * Fraction(duration) * intervals**2\n             / (Fraction(length)**2 * steps))\n    try:\n        r = float(ratio)\n    except OverflowError as exc:\n        raise ValueError(\"diffusion coefficient out of range\") from exc\n    if not isfinite(r) or r / 2 == 0:\n        raise ValueError(\"diffusion coefficient out of range\")\n    return r / (1 + r)\n\n\ndef solve(initial, length, diffusivity, duration, steps):\n    \"\"\"Return a new list of floating-point temperatures at the given duration.\n\n    Supply a list or tuple of 3 to 10001 samples including the fixed\n    ends. Samples and physical inputs must be finite built-in ints or\n    floats. The step count must be a built-in int. Length and\n    diffusivity must be positive and duration nonnegative. Use 1 to\n    100000 equal time steps, with at most 20000000 interior node updates.\n    Invalid arguments and unrepresentable results raise ValueError.\n    \"\"\"\n    if not isinstance(initial, (list, tuple)) or not 3 <= len(initial) <= 10001:\n        raise ValueError(\"expected a list or tuple of 3 to 10001 temperatures\")\n    n = len(initial) - 2\n    if type(steps) is not int or not 1 <= steps <= 100000 or n * steps > 20000000:\n        raise ValueError(\"invalid step count or too many node updates\")\n    length, diffusivity, duration = map(_number, (length, diffusivity, duration))\n    if length <= 0 or diffusivity <= 0 or duration < 0:\n        raise ValueError(\"require positive length and diffusivity, nonnegative duration\")\n    u = [_number(value) for value in initial]\n    if duration == 0:\n        return u\n\n    # For the unscaled second difference D and increment d = u_new - u,\n    # Crank–Nicolson gives (I - r D/2) d = r D u. Divide by 1+r for\n    # a unit diagonal and off-diagonals -a. Both ends enter D u, even\n    # when n == 1. The increments at the two ends are always zero.\n    weight = _weight(length, diffusivity, duration, steps, n + 1)\n    a = weight / 2\n    # Thomas elimination has the same pivots on every step.\n    inverse = [0.0] * (n + 2)\n    for j in range(1, n + 1):\n        inverse[j] = 1.0 / (1.0 - a * a * inverse[j - 1])\n\n    # Leave headroom for the differences and elimination on extreme data.\n    # Power-of-two scaling keeps ordinary binary significands unchanged.\n    scaled = max(map(abs, u)) > 2.0**960\n    if scaled:\n        left, right = u[0], u[-1]\n        u = [ldexp(value, -64) for value in u]\n\n    d = [0.0] * (n + 2)\n    for _ in range(steps):\n        for j in range(1, n + 1):\n            second = (u[j - 1] - u[j]) + (u[j + 1] - u[j])\n            d[j] = (weight * second + a * d[j - 1]) * inverse[j]\n        for j in range(n, 0, -1):\n            d[j] += a * inverse[j] * d[j + 1]\n            u[j] += d[j]\n\n    if scaled:\n        try:\n            for j in range(1, n + 1):\n                u[j] = ldexp(u[j], 64)\n        except OverflowError as exc:\n            raise ValueError(\"temperature outside floating-point range\") from exc\n        u[0], u[-1] = left, right\n    if not all(map(isfinite, u)):\n        raise ValueError(\"nonfinite temperature\")\n    return u\n"
+        }
+      },
+      "checks": 1,
+      "check_token": "743feb892555eca28449b7cccbb7ca0a"
+    }
+  },
+  "cap": 2,
+  "attempt_limit": 3,
+  "joins": 1,
+  "events": [
+    {
+      "at": 1798279552.5485146,
+      "action": "CREATED",
+      "plan": "63ada0cd51add350ae71818232faa0015310a717307d72a0374f6eceb4d53c7c"
+    },
+    {
+      "at": 1798279552.5924907,
+      "action": "CLAIM",
+      "task": "web",
+      "builder": "engineer-web",
+      "attempt": 1
+    },
+    {
+      "at": 1798279552.6151252,
+      "action": "CLAIM",
+      "task": "math",
+      "builder": "engineer-math",
+      "attempt": 1
+    },
+    {
+      "at": 1798279716.140062,
+      "action": "SUBMIT",
+      "task": "math",
+      "candidate": "1bfb9ee2e2993e664588b9a67d9680a3cf5691fd822beec8294bfbfcda11d860"
+    },
+    {
+      "at": 1798279730.0167794,
+      "action": "CHECK",
+      "task": "math",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798279730.5439272,
+      "action": "CHECKED",
+      "task": "math",
+      "status": "PASS"
+    },
+    {
+      "at": 1798279789.6341138,
+      "action": "SUBMIT",
+      "task": "web",
+      "candidate": "38d4d60ce3278e66f920c0e61efbe28d8baed086414696d49af60a02cf8d24f6"
+    },
+    {
+      "at": 1798279864.6875947,
+      "action": "CHECK",
+      "task": "web",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798279864.6875947,
+      "action": "CHECKED",
+      "task": "web",
+      "status": "CHANGES_REQUESTED"
+    },
+    {
+      "at": 1798279865.0934267,
+      "action": "CLAIM",
+      "task": "web",
+      "builder": "engineer-web",
+      "attempt": 2
+    },
+    {
+      "at": 1798279979.8726094,
+      "action": "SUBMIT",
+      "task": "web",
+      "candidate": "386beab3b1ef6b2338bcc5214fcece71f7e09b27c4aa0d14db9de037d60c8b48"
+    },
+    {
+      "at": 1798280026.7116227,
+      "action": "CHECK",
+      "task": "web",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798280027.540549,
+      "action": "CHECKED",
+      "task": "web",
+      "status": "PASS"
+    },
+    {
+      "at": 1798280027.730481,
+      "action": "JOIN",
+      "reviewer": "quality"
+    },
+    {
+      "at": 1798280028.761643,
+      "action": "JOINED",
+      "status": "PASS",
+      "candidate": "d022d2b7ea347adc4cb02bbb8c4ecd5d7f893b4555377cc69373d9e05c656542"
+    }
+  ],
+  "join_token": "3f8db861045711ba57e11297f458128e",
+  "join_until": 1798280927.730481,
+  "integration": {
+    "candidate": "d022d2b7ea347adc4cb02bbb8c4ecd5d7f893b4555377cc69373d9e05c656542",
+    "suites": {
+      "web/public": {
+        "source": "d022d2b7ea347adc4cb02bbb8c4ecd5d7f893b4555377cc69373d9e05c656542",
+        "suite": "c0ef138e80de03844912eb9c0d1a1fe4fdefa7a5411001b7c5fc32b5afff84bc",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_evidence_page.Page.test_bad_input",
+          "test_evidence_page.Page.test_filters",
+          "test_evidence_page.Page.test_summary"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_evidence_page.Page.test_bad_input",
+          "test_evidence_page.Page.test_filters",
+          "test_evidence_page.Page.test_summary"
+        ],
+        "baseline_subtests": []
+      },
+      "web/private": {
+        "source": "d022d2b7ea347adc4cb02bbb8c4ecd5d7f893b4555377cc69373d9e05c656542",
+        "suite": "a0ca73b874d1fc1b9f7408a6c3b7974972986b3311151baa879fd7ab082d9277",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_evidence_page.UI.test_all_statuses_and_preservation",
+          "test_evidence_page.UI.test_bad_record",
+          "test_evidence_page.UI.test_data_is_text",
+          "test_evidence_page.UI.test_document"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_evidence_page.UI.test_all_statuses_and_preservation",
+          "test_evidence_page.UI.test_bad_record",
+          "test_evidence_page.UI.test_data_is_text",
+          "test_evidence_page.UI.test_document"
+        ],
+        "baseline_subtests": []
+      },
+      "math/public": {
+        "source": "d022d2b7ea347adc4cb02bbb8c4ecd5d7f893b4555377cc69373d9e05c656542",
+        "suite": "5680c34dca3f1524618d643fd56013c662d67c4e63f3f62aec25c270e69a8ea7",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_heat_rod.Rod.test_bad_step",
+          "test_heat_rod.Rod.test_center",
+          "test_heat_rod.Rod.test_fixed_boundaries"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_heat_rod.Rod.test_bad_step",
+          "test_heat_rod.Rod.test_center",
+          "test_heat_rod.Rod.test_fixed_boundaries"
+        ],
+        "baseline_subtests": []
+      },
+      "math/private": {
+        "source": "d022d2b7ea347adc4cb02bbb8c4ecd5d7f893b4555377cc69373d9e05c656542",
+        "suite": "7d28fd67fb830810aae8d4ce8d56caaa376771cfdec3a1561f134b8635b198da",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_heat_rod.Thermal.test_balance_every_node",
+          "test_heat_rod.Thermal.test_discrete_modes",
+          "test_heat_rod.Thermal.test_exact_and_convergence",
+          "test_heat_rod.Thermal.test_invalid",
+          "test_heat_rod.Thermal.test_linear_equilibrium",
+          "test_heat_rod.Thermal.test_long_rod",
+          "test_heat_rod.Thermal.test_zero_time"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_heat_rod.Thermal.test_balance_every_node",
+          "test_heat_rod.Thermal.test_discrete_modes",
+          "test_heat_rod.Thermal.test_exact_and_convergence",
+          "test_heat_rod.Thermal.test_invalid",
+          "test_heat_rod.Thermal.test_linear_equilibrium",
+          "test_heat_rod.Thermal.test_long_rod",
+          "test_heat_rod.Thermal.test_zero_time"
+        ],
+        "baseline_subtests": []
+      },
+      "integrated": {
+        "source": "d022d2b7ea347adc4cb02bbb8c4ecd5d7f893b4555377cc69373d9e05c656542",
+        "suite": "5adb3c82a869055c8f1987a1a58ee89e80bcd93dc8d04b2c66efc53e0e204530",
+        "status": "PASS",
+        "runner_exit": 0,
+        "ids": [
+          "test_integrated.Report.test_publish_measured_error"
+        ],
+        "subtests": [],
+        "failed_ids": [],
+        "error_ids": [],
+        "ran": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "expected": 0,
+        "unexpected": 0,
+        "baseline_ids": [
+          "test_integrated.Report.test_publish_measured_error"
+        ],
+        "baseline_subtests": []
+      }
+    },
+    "status": "PASS",
+    "reviewer": "quality"
+  }
+}

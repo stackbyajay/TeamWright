@@ -1,0 +1,18 @@
+{
+  "outcome": "Repair PCM packetization without losing or duplicating bytes across arbitrary chunk boundaries. Use one local Qwen2.5-Coder 7B engineer in two isolated runs with one lead and a separate blind verifier.",
+  "acceptance": [
+    "Explain the observed defect accurately and identify the required output on the public example.",
+    "Pass all frozen public, hidden and streaming integration checks on the independently reviewed submission.",
+    "Respect the contract including input validation, linear runtime and byte preservation. Never automatically accept a submission."
+  ],
+  "constraints": [
+    "Control gets a single request to predict, diagnose and repair. The second run receives a measured public failure, then writes a fresh module in a new context with only public inputs and its own diagnosis.",
+    "Each run has up to 1024 total output tokens and 900 seconds of local model time. Run serially with no retries, manual patches, private hints, paid calls or deployment."
+  ],
+  "questions": {},
+  "approval": "confirm",
+  "cap": 1,
+  "work_minutes":{"packets":[8,30]},
+  "review_minutes":[1,3],
+  "integration_minutes":[1,2]
+}

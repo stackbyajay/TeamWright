@@ -1,0 +1,61 @@
+{
+  "goal": "Check a stereo PCM capture for missing packets and hard clipping.",
+  "outcome": "Report observed clipping and missing packets, then decide whether the capture fits both limits.",
+  "constraints": [
+    "Use only the Python standard library.",
+    "Keep both limits inclusive and both channels in the clipping count.",
+    "The sequence counter wraps at 256. The capture guarantees a forward distance below 128."
+  ],
+  "inputs": ["text", "max_clips", "max_missing"],
+  "questions": {},
+  "contracts": [
+    {
+      "module": "capture_report",
+      "reads": ["clips", "missing", "accepted"],
+      "produces": "summary",
+      "check": "Return exact report keys and integer counts even when the verdict is false.",
+      "risk": "standard"
+    },
+    {
+      "module": "capture_grade",
+      "reads": ["clips", "missing", "limits"],
+      "produces": "accepted",
+      "check": "Accept equality and reject an excess on either metric.",
+      "risk": "standard"
+    },
+    {
+      "module": "sequence_gaps",
+      "reads": ["frames"],
+      "produces": "missing",
+      "check": "Track modulo-256 gaps across wrap and ignore late duplicates.",
+      "risk": "elevated"
+    },
+    {
+      "module": "pcm_clipping",
+      "reads": ["frames"],
+      "produces": "clips",
+      "check": "Count clipped samples at either signed 16-bit endpoint in either channel.",
+      "risk": "standard"
+    },
+    {
+      "module": "capture_limits",
+      "reads": ["max_clips", "max_missing"],
+      "produces": "limits",
+      "check": "Only non-negative, exact integer limits are valid.",
+      "risk": "standard"
+    },
+    {
+      "module": "capture_frames",
+      "reads": ["text"],
+      "produces": "frames",
+      "check": "Reject malformed or out-of-range packet rows and preserve all valid rows in order.",
+      "risk": "elevated"
+    }
+  ],
+  "limits": {
+    "workers": 2,
+    "tokens_per_call": 1024,
+    "total_output_tokens": 6144,
+    "seconds_per_call": 60
+  }
+}

@@ -1,0 +1,1 @@
+Implement changes(samples) for a list of signed 12-bit integers. Return a fresh list of integer absolute differences between consecutive samples in order. The first difference belongs to sample index 1. Fewer than two samples give an empty list. Do not modify the input. Input is already validated.

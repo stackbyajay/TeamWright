@@ -1,0 +1,5 @@
+Implement decode(chunks, carry=b'') in frames.py for local binary data. The stream consists of carry followed by all chunks in order. Each frame starts with a two-byte unsigned big-endian payload length, followed by exactly that many payload bytes. Zero length is valid. A chunk boundary may fall anywhere. Empty chunks are valid.
+
+Return an exact tuple (payloads, tail). payloads is a fresh list of the payloads of all complete frames in order, each as exact bytes without its header. tail is the exact remaining bytes, including any partial header or the entire header of an unfinished payload. Use b'' when nothing remains. A caller may pass tail as the next carry. Any bytes prefix is valid as carry, including complete frames.
+
+Require chunks to be an exact list of exact bytes and carry to be exact bytes. Reject subclasses and all other invalid inputs with ValueError. Do not mutate inputs. Run in linear time in the total number of bytes plus the number of chunks. Use only the Python standard library.

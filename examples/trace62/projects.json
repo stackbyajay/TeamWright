@@ -1,0 +1,136 @@
+{
+  "energy": {
+    "spec": "energy(samples, width) returns a new list of integer energies. At each tick sum the squares of the last width signed integer samples, including the current one. Use the available prefix before the window fills. width >= 1. Do not mutate inputs.",
+    "source": "def energy(samples, width):\n    values = []\n    total = 0\n    for i, sample in enumerate(samples):\n        total += sample * sample\n        if i > width:\n            old = samples[i - width]\n            total -= old * old\n        values.append(total)\n    return values",
+    "probe": [
+      [
+        3,
+        -2,
+        1,
+        4,
+        -1
+      ],
+      2
+    ],
+    "causes": {
+      "A": "The new sample is subtracted instead of added.",
+      "B": "The first outgoing sample is not evicted when the window first moves.",
+      "C": "The outgoing sample is removed without squaring it.",
+      "D": "Each tick is recorded before the incoming sample is counted."
+    },
+    "checks": {
+      "P": [
+        [
+          0,
+          4,
+          3
+        ],
+        2
+      ],
+      "Q": [
+        [
+          5,
+          2
+        ],
+        2
+      ],
+      "R": [
+        [
+          -3,
+          0,
+          1
+        ],
+        2
+      ]
+    }
+  },
+  "pulses": {
+    "spec": "pulses(counts, ratio) returns a new list of the number of complete groups emitted each tick. Starting from zero, add each nonnegative integer arrival to the previous carry. Emit every complete group of size ratio and keep the unused units for the next tick. ratio is a positive integer. Do not mutate inputs.",
+    "source": "def pulses(counts, ratio):\n    carry = 0\n    result = []\n    for count in counts:\n        carry += count\n        groups = carry // ratio\n        result.append(groups)\n        if groups:\n            carry = 0\n    return result",
+    "probe": [
+      [
+        1,
+        2,
+        4,
+        1,
+        2,
+        0
+      ],
+      5
+    ],
+    "causes": {
+      "A": "The divisor is the incoming count instead of the fixed ratio.",
+      "B": "At most one group can be emitted per tick.",
+      "C": "Ticks with no complete group lose the incoming count.",
+      "D": "Emitting groups discards leftover units needed later."
+    },
+    "checks": {
+      "P": [
+        [
+          6,
+          2
+        ],
+        4
+      ],
+      "Q": [
+        [
+          2,
+          2,
+          4
+        ],
+        4
+      ],
+      "R": [
+        [
+          1,
+          2
+        ],
+        4
+      ]
+    }
+  },
+  "slew": {
+    "spec": "slew(targets, step) tracks signed integer targets. Start at position zero. For each tick move toward its target by the smaller of step and the remaining distance. Stay put at equality and never overshoot. Return a new list of positions after each tick. step is a positive integer. Do not mutate inputs.",
+    "source": "def slew(targets, step):\n    position = 0\n    result = []\n    for target in targets:\n        if target > position:\n            position = min(target, position + step)\n        elif target < position:\n            position -= step\n        result.append(position)\n    return result",
+    "probe": [
+      [
+        10,
+        10,
+        10,
+        7,
+        3,
+        3
+      ],
+      3
+    ],
+    "causes": {
+      "A": "A downward move uses the entire step even when the gap is smaller.",
+      "B": "An upward move ignores the maximum step.",
+      "C": "Equality causes an extra move.",
+      "D": "It appends the previous position before moving."
+    },
+    "checks": {
+      "P": [
+        [
+          6,
+          0
+        ],
+        3
+      ],
+      "Q": [
+        [
+          1,
+          0
+        ],
+        3
+      ],
+      "R": [
+        [
+          6,
+          3
+        ],
+        3
+      ]
+    }
+  }
+}

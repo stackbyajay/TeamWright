@@ -1,0 +1,4 @@
+{
+  "goal": "Measure whether executing a failing PCM example and separating diagnosis from implementation improves a local engineer's repair.",
+  "tasks": [{"id":"packets","module":"pcm_packets","needs":[]}]
+}

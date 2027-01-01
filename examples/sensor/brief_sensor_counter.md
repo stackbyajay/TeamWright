@@ -1,0 +1,3 @@
+Recover a monotone sequence of sample numbers from a wrapping counter.
+
+Implement unwrap(readings) in sensor_counter.py. Accept only a Python list of exact Python ints in [0, 65535]. Reject invalid input with ValueError, including bool, even after a valid prefix. Do not mutate the list. Return a fresh list. Empty input gives []. Keep the first reading as-is. For each subsequent reading compute the forward distance from the last accepted raw reading modulo 65536. If it is 1 through 32767 inclusive, add that distance to the last extended count and accept the new raw reading. Ignore duplicates, ambiguous half-turns and late readings (all other distances) without moving the reference. Handle multiple wraps in O(n) time.

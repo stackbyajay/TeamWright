@@ -1,0 +1,866 @@
+[
+  {
+    "name": "Invalid",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_invalid\nTypeError \u00b7 'NoneType' object is not iterable",
+    "ms": 0,
+    "status": "ERROR",
+    "id": "MAT-001"
+  },
+  {
+    "name": "Bad input",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 web/public \u00b7 test_evidence_page.Page.test_bad_input\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "WEB-002"
+  },
+  {
+    "name": "Filters",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 web/public \u00b7 test_evidence_page.Page.test_filters\nRegex didn't match: 'id=[\"\\']search[\"\\']' not found in '<html><body>Verification</body></html>'",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "WEB-003"
+  },
+  {
+    "name": "Summary",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 web/public \u00b7 test_evidence_page.Page.test_summary\n'Audio check' not found in '<html><body>Verification</body></html>'",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "WEB-004"
+  },
+  {
+    "name": "All statuses and preservation",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 web/private \u00b7 test_evidence_page.UI.test_all_statuses_and_preservation\nFalse is not true",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "WEB-005"
+  },
+  {
+    "name": "Bad record",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 web/private \u00b7 test_evidence_page.UI.test_bad_record\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "WEB-006"
+  },
+  {
+    "name": "Data is text",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 web/private \u00b7 test_evidence_page.UI.test_data_is_text\n'script' not found in ['html', 'body']",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "WEB-007"
+  },
+  {
+    "name": "Document",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 web/private \u00b7 test_evidence_page.UI.test_document\nFalse is not true",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "WEB-008"
+  },
+  {
+    "name": "Bad step",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 math/public \u00b7 test_heat_rod.Rod.test_bad_step\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MAT-009"
+  },
+  {
+    "name": "Center",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 math/public \u00b7 test_heat_rod.Rod.test_center\n1 != 0.3333333333333333 within 12 places (0.6666666666666667 difference)",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MAT-010"
+  },
+  {
+    "name": "Fixed boundaries",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 math/public \u00b7 test_heat_rod.Rod.test_fixed_boundaries\nLists differ: [10, 10, 30] != [10, 20, 30]\n\nFirst differing element 1:\n10\n20\n\n- [10, 10, 30]\n?      ^\n\n+ [10, 20, 30]\n?      ^\n",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MAT-011"
+  },
+  {
+    "name": "Balance every node",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_balance_every_node\n0.0 != 0.007684346590698546 within 11 places (0.007684346590698546 difference)",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MAT-012"
+  },
+  {
+    "name": "Discrete modes",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_discrete_modes\n0.06595475193530032 not less than 2e-12",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MAT-013"
+  },
+  {
+    "name": "Exact and convergence",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_exact_and_convergence\n0.44687776608570573 not less than 5e-05",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MAT-014"
+  },
+  {
+    "name": "Long rod",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_long_rod\nFalse is not true",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MAT-015"
+  },
+  {
+    "name": "Zero time",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_zero_time\nFalse is not true",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MAT-016"
+  },
+  {
+    "name": "Publish measured error",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 integrated \u00b7 test_integrated.Report.test_publish_measured_error\n'FAIL' != 'PASS'\n- FAIL\n+ PASS\n",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "INT-017"
+  },
+  {
+    "name": "Conflict",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 restore/public \u00b7 test_capture_restore.Restore.test_conflict\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "RES-018"
+  },
+  {
+    "name": "Frame ranges",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 restore/public \u00b7 test_capture_restore.Restore.test_frame_ranges\nTuples differ: (b'\\x[51 chars]x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00', [(0, 1), (1, 2)]) != (b'\\x[51 chars]x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00', [(0, 8)])\n\nFirst differing element 1:\n[(0, 1), (1, 2)]\n[(0, 8)]\n\n  (b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'\n   b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00',\n-  [(0, 1), (1, 2)])\n+  [(0, 8)])",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "RES-019"
+  },
+  {
+    "name": "Wrap with one real loss",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 restore/public \u00b7 test_capture_restore.Restore.test_wrap_with_one_real_loss\nTuples differ: (b'\\x[27 chars]x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00', [(1, 2), (2, 3)]) != (b'\\x[27 chars]x00\\x00\\x00\\x00\\x00abcdef', [(1, 2)])\n\nFirst differing element 0:\nb'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'\nb'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00abcdef'\n\n+ (b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00abcdef', [(1, 2)])\n- (b'\\x00\\x00\\x",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "RES-020"
+  },
+  {
+    "name": "Edges and separate runs",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_edges_and_separate_runs\nTuples differ: (b'\\x[129 chars]x00\\x00\\x00\\x00\\x00', [(0, 1), (2, 3), (3, 4), (5, 6), (6, 7)]) != (b'\\x[129 chars]x00\\x00\\x00\\x00\\x00', [(0, 2), (4, 8), (10, 14)])\n\nFirst differing element 1:\n[(0, 1), (2, 3), (3, 4), (5, 6), (6, 7)]\n[(0, 2), (4, 8), (10, 14)]\n\n  (b'\\x00\\x00\\x00\\x00\\x00\\x00abcdef\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'\n   b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "RES-021"
+  },
+  {
+    "name": "Long window at rollover",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_long_window_at_rollover\nb'abc\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\[393159 chars]\\x00' != b'abcxyz\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x[393141 chars]0end'",
+    "ms": 14,
+    "status": "FAIL",
+    "id": "RES-022"
+  },
+  {
+    "name": "Losses exceed limit",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_losses_exceed_limit\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "RES-023"
+  },
+  {
+    "name": "Packet shape",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_packet_shape\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "RES-024"
+  },
+  {
+    "name": "Reject big window",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_reject_big_window\nValueError not raised",
+    "ms": 12,
+    "status": "FAIL",
+    "id": "RES-025"
+  },
+  {
+    "name": "Repeated arrivals",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_repeated_arrivals\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "RES-026"
+  },
+  {
+    "name": "Seeded shuffles",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_seeded_shuffles\nTuples differ: (b'\\x[6402 chars]x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x0[18120 chars]72)]) != (b'\\x[6402 chars]x00\\xbfK\\t\\x83Bm\\xa6\\xec\\x95\\x8fD\\x8e\\x11\\xe60[13148 chars]10)])\n\nFirst differing element 0:\nb'\\xc[6401 chars]x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x0[17593 chars]\\x00'\nb'\\xc[6401 chars]x00\\xbfK\\t\\x83Bm\\xa6\\xec\\x95\\x8fD\\x8e\\x11\\xe60[13069 chars]\\x01'\n\nDiff is 41966 characters ",
+    "ms": 460,
+    "status": "FAIL",
+    "id": "RES-027"
+  },
+  {
+    "name": "Settings",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_settings\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "RES-028"
+  },
+  {
+    "name": "Window rejection",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_window_rejection\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "RES-029"
+  },
+  {
+    "name": "Negative full scale",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 measure/public \u00b7 test_capture_metrics.Levels.test_negative_full_scale\nLists differ: [{'peak': 8388608, 'rms': 8388608.0, 'clipped': 0}] != [{'peak': 8388608, 'rms': 8388608.0, 'clipped': 1}]\n\nFirst differing element 0:\n{'peak': 8388608, 'rms': 8388608.0, 'clipped': 0}\n{'peak': 8388608, 'rms': 8388608.0, 'clipped': 1}\n\n- [{'clipped': 0, 'peak': 8388608, 'rms': 8388608.0}]\n?              ^\n\n+ [{'clipped': 1, 'peak': 8388608, 'rms': 8388608.0}]\n?              ^\n",
+    "ms": 1,
+    "status": "FAIL",
+    "id": "MEA-030"
+  },
+  {
+    "name": "Observed silence and loss",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 measure/public \u00b7 test_capture_metrics.Levels.test_observed_silence_and_loss\n{'fra[17 chars]rames': 4, 'channels': [{'peak': 3, 'rms': 1.5, 'clipped': 0}]} != {'fra[17 chars]rames': 1, 'channels': [{'peak': 3, 'rms': 3.0, 'clipped': 0}]}\n- {'channels': [{'clipped': 0, 'peak': 3, 'rms': 1.5}],\n?                                                ^ ^\n\n+ {'channels': [{'clipped': 0, 'peak': 3, 'rms': 3.0}],\n?                                                ^ ^\n\n   'frames': 4,\n-  ",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MEA-031"
+  },
+  {
+    "name": "Partial frame",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 measure/public \u00b7 test_capture_metrics.Levels.test_partial_frame\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MEA-032"
+  },
+  {
+    "name": "Channel order",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_channel_order\n1 != 3",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MEA-033"
+  },
+  {
+    "name": "Invalid audio",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_invalid_audio\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MEA-034"
+  },
+  {
+    "name": "Invalid ranges",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_invalid_ranges\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MEA-035"
+  },
+  {
+    "name": "Losses with nonzero bytes",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_losses_with_nonzero_bytes\n6 != 3",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MEA-036"
+  },
+  {
+    "name": "No valid frames",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_no_valid_frames\n4 != 0",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MEA-037"
+  },
+  {
+    "name": "Oversize",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_oversize\nValueError not raised",
+    "ms": 1604,
+    "status": "FAIL",
+    "id": "MEA-038"
+  },
+  {
+    "name": "Real silence",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_real_silence\n5 != 2",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "MEA-039"
+  },
+  {
+    "name": "Seeded levels",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_seeded_levels\n5000 != 4937",
+    "ms": 11,
+    "status": "FAIL",
+    "id": "MEA-040"
+  },
+  {
+    "name": "Incomplete frame",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 render/public \u00b7 test_capture_wave.WaveFile.test_incomplete_frame\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "REN-041"
+  },
+  {
+    "name": "Stereo frames",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 render/public \u00b7 test_capture_wave.WaveFile.test_stereo_frames\nTuples differ: (2, 4, 48000, 3) != (2, 3, 48000, 4)\n\nFirst differing element 1:\n4\n3\n\n- (2, 4, 48000, 3)\n?     ^         ^\n\n+ (2, 3, 48000, 4)\n?     ^         ^\n",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "REN-042"
+  },
+  {
+    "name": "Empty",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 render/private \u00b7 test_capture_wave.Header.test_empty\nTuples differ: (b'RIFF', 36, b'WAVE', b'fmt ', 16, 1, 8, 8000, 256000, 32, 32, b'data', 0) != (b'RIFF', 36, b'WAVE', b'fmt ', 16, 1, 8, 8000, 192000, 24, 24, b'data', 0)\n\nFirst differing element 8:\n256000\n192000\n\n- (b'RIFF', 36, b'WAVE', b'fmt ', 16, 1, 8, 8000, 256000, 32, 32, b'data', 0)\n?                                                  --     -   -\n\n+ (b'RIFF', 36, b'WAVE', b'fmt ', 16, 1, 8, ",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "REN-043"
+  },
+  {
+    "name": "Invalid audio",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 render/private \u00b7 test_capture_wave.Header.test_invalid_audio\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "REN-044"
+  },
+  {
+    "name": "Invalid parameters",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 render/private \u00b7 test_capture_wave.Header.test_invalid_parameters\nValueError not raised",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "REN-045"
+  },
+  {
+    "name": "Many channels",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 render/private \u00b7 test_capture_wave.Header.test_many_channels\nTuples differ: (b'RI[17 chars]E', b'fmt ', 16, 1, 8, 192000, 6144000, 32, 32, b'data', 24240) != (b'RI[17 chars]E', b'fmt ', 16, 1, 8, 192000, 4608000, 24, 24, b'data', 24240)\n\nFirst differing element 8:\n6144000\n4608000\n\n  (b'RIFF',\n   24276,\n   b'WAVE',\n   b'fmt ',\n   16,\n   1,\n   8,\n   192000,\n-  6144000,\n+  4608000,\n-  32,\n?  -\n\n+  24,\n?   +\n\n-  32,\n?  -\n\n+  24,\n?   +\n\n   b'data',\n   24240)",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "REN-046"
+  },
+  {
+    "name": "Odd bytes and extreme rates",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 render/private \u00b7 test_capture_wave.Header.test_odd_bytes_and_extreme_rates\nTuples differ: (b'RIFF', 39, b'WAVE', b'fmt ', 16, 1, 1, 1, 4, 4, 32, b'data', 3) != (b'RIFF', 39, b'WAVE', b'fmt ', 16, 1, 1, 1, 3, 3, 24, b'data', 3)\n\nFirst differing element 8:\n4\n3\n\n- (b'RIFF', 39, b'WAVE', b'fmt ', 16, 1, 1, 1, 4, 4, 32, b'data', 3)\n?                                                -------\n\n+ (b'RIFF', 39, b'WAVE', b'fmt ', 16, 1, 1, 1, 3, 3, 24, b'data', 3)\n?                  ",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "REN-047"
+  },
+  {
+    "name": "Stereo rollover",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 integrated \u00b7 test_integrated.Capture.test_stereo_rollover\nLists differ: [(1, 2), (2, 3)] != [(1, 2)]\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(2, 3)\n\n- [(1, 2), (2, 3)]\n+ [(1, 2)]",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "INT-048"
+  },
+  {
+    "name": "Two seconds four channels",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 integrated \u00b7 test_integrated.Capture.test_two_seconds_four_channels\nLists differ: [(3, 4), (4, 5), (536, 537), (537, 538), (5[19537 chars]000)] != [(144, 240), (95952, 96000)]\n\nFirst differing element 0:\n(3, 4)\n(144, 240)\n\nFirst list contains 1464 additional elements.\nFirst extra element 2:\n(536, 537)\n\nDiff is 24014 characters long. Set self.maxDiff to None to see it.",
+    "ms": 8,
+    "status": "FAIL",
+    "id": "INT-049"
+  },
+  {
+    "name": "Whole window erased",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 integrated \u00b7 test_integrated.Capture.test_whole_window_erased\n{'fra[21 chars]es': 15, 'channels': [{'peak': 0, 'rms': 0.0, 'clipped': 0}]} != {'fra[21 chars]es': 0, 'channels': [{'peak': None, 'rms': Non[13 chars] 0}]}\n- {'channels': [{'clipped': 0, 'peak': 0, 'rms': 0.0}],\n?                                      ^         ^^^\n\n+ {'channels': [{'clipped': 0, 'peak': None, 'rms': None}],\n?                                      ^^^^         ^^^^\n\n   'frames': 15",
+    "ms": 0,
+    "status": "FAIL",
+    "id": "INT-050"
+  },
+  {
+    "name": "Linear equilibrium",
+    "suite": "Web & math \u00b7 Baseline",
+    "detail": "Baseline \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_linear_equilibrium\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MAT-051"
+  },
+  {
+    "name": "Exact order",
+    "suite": "Audio \u00b7 Baseline",
+    "detail": "Baseline \u00b7 restore/public \u00b7 test_capture_restore.Restore.test_exact_order\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "RES-052"
+  },
+  {
+    "name": "Bad input",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 web/public \u00b7 test_evidence_page.Page.test_bad_input\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "WEB-053"
+  },
+  {
+    "name": "Filters",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 web/public \u00b7 test_evidence_page.Page.test_filters\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "WEB-054"
+  },
+  {
+    "name": "Summary",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 web/public \u00b7 test_evidence_page.Page.test_summary\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "WEB-055"
+  },
+  {
+    "name": "All statuses and preservation",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 web/private \u00b7 test_evidence_page.UI.test_all_statuses_and_preservation\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "WEB-056"
+  },
+  {
+    "name": "Bad record",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 web/private \u00b7 test_evidence_page.UI.test_bad_record\nAll assertions passed.",
+    "ms": 1,
+    "status": "PASS",
+    "id": "WEB-057"
+  },
+  {
+    "name": "Data is text",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 web/private \u00b7 test_evidence_page.UI.test_data_is_text\nAll assertions passed.",
+    "ms": 3,
+    "status": "PASS",
+    "id": "WEB-058"
+  },
+  {
+    "name": "Document",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 web/private \u00b7 test_evidence_page.UI.test_document\nAll assertions passed.",
+    "ms": 4,
+    "status": "PASS",
+    "id": "WEB-059"
+  },
+  {
+    "name": "Bad step",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 math/public \u00b7 test_heat_rod.Rod.test_bad_step\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MAT-060"
+  },
+  {
+    "name": "Center",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 math/public \u00b7 test_heat_rod.Rod.test_center\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MAT-061"
+  },
+  {
+    "name": "Fixed boundaries",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 math/public \u00b7 test_heat_rod.Rod.test_fixed_boundaries\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MAT-062"
+  },
+  {
+    "name": "Balance every node",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_balance_every_node\nAll assertions passed.",
+    "ms": 14,
+    "status": "PASS",
+    "id": "MAT-063"
+  },
+  {
+    "name": "Discrete modes",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_discrete_modes\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MAT-064"
+  },
+  {
+    "name": "Exact and convergence",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_exact_and_convergence\nAll assertions passed.",
+    "ms": 17,
+    "status": "PASS",
+    "id": "MAT-065"
+  },
+  {
+    "name": "Invalid",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_invalid\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MAT-066"
+  },
+  {
+    "name": "Linear equilibrium",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_linear_equilibrium\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MAT-067"
+  },
+  {
+    "name": "Long rod",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_long_rod\nAll assertions passed.",
+    "ms": 71,
+    "status": "PASS",
+    "id": "MAT-068"
+  },
+  {
+    "name": "Zero time",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 math/private \u00b7 test_heat_rod.Thermal.test_zero_time\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MAT-069"
+  },
+  {
+    "name": "Publish measured error",
+    "suite": "Web & math \u00b7 Verified",
+    "detail": "Verified \u00b7 integrated \u00b7 test_integrated.Report.test_publish_measured_error\nAll assertions passed.",
+    "ms": 1,
+    "status": "PASS",
+    "id": "INT-070"
+  },
+  {
+    "name": "Conflict",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 restore/public \u00b7 test_capture_restore.Restore.test_conflict\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "RES-071"
+  },
+  {
+    "name": "Exact order",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 restore/public \u00b7 test_capture_restore.Restore.test_exact_order\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "RES-072"
+  },
+  {
+    "name": "Frame ranges",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 restore/public \u00b7 test_capture_restore.Restore.test_frame_ranges\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "RES-073"
+  },
+  {
+    "name": "Wrap with one real loss",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 restore/public \u00b7 test_capture_restore.Restore.test_wrap_with_one_real_loss\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "RES-074"
+  },
+  {
+    "name": "Edges and separate runs",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_edges_and_separate_runs\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "RES-075"
+  },
+  {
+    "name": "Long window at rollover",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_long_window_at_rollover\nAll assertions passed.",
+    "ms": 4,
+    "status": "PASS",
+    "id": "RES-076"
+  },
+  {
+    "name": "Losses exceed limit",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_losses_exceed_limit\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "RES-077"
+  },
+  {
+    "name": "Packet shape",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_packet_shape\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "RES-078"
+  },
+  {
+    "name": "Reject big window",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_reject_big_window\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "RES-079"
+  },
+  {
+    "name": "Repeated arrivals",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_repeated_arrivals\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "RES-080"
+  },
+  {
+    "name": "Seeded shuffles",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_seeded_shuffles\nAll assertions passed.",
+    "ms": 5,
+    "status": "PASS",
+    "id": "RES-081"
+  },
+  {
+    "name": "Settings",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_settings\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "RES-082"
+  },
+  {
+    "name": "Window rejection",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 restore/private \u00b7 test_capture_restore.Timeline.test_window_rejection\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "RES-083"
+  },
+  {
+    "name": "Negative full scale",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 measure/public \u00b7 test_capture_metrics.Levels.test_negative_full_scale\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MEA-084"
+  },
+  {
+    "name": "Observed silence and loss",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 measure/public \u00b7 test_capture_metrics.Levels.test_observed_silence_and_loss\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MEA-085"
+  },
+  {
+    "name": "Partial frame",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 measure/public \u00b7 test_capture_metrics.Levels.test_partial_frame\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MEA-086"
+  },
+  {
+    "name": "Channel order",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_channel_order\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MEA-087"
+  },
+  {
+    "name": "Invalid audio",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_invalid_audio\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MEA-088"
+  },
+  {
+    "name": "Invalid ranges",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_invalid_ranges\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MEA-089"
+  },
+  {
+    "name": "Losses with nonzero bytes",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_losses_with_nonzero_bytes\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MEA-090"
+  },
+  {
+    "name": "No valid frames",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_no_valid_frames\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MEA-091"
+  },
+  {
+    "name": "Oversize",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_oversize\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MEA-092"
+  },
+  {
+    "name": "Real silence",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_real_silence\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "MEA-093"
+  },
+  {
+    "name": "Seeded levels",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 measure/private \u00b7 test_capture_metrics.Levels.test_seeded_levels\nAll assertions passed.",
+    "ms": 117,
+    "status": "PASS",
+    "id": "MEA-094"
+  },
+  {
+    "name": "Incomplete frame",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 render/public \u00b7 test_capture_wave.WaveFile.test_incomplete_frame\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "REN-095"
+  },
+  {
+    "name": "Stereo frames",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 render/public \u00b7 test_capture_wave.WaveFile.test_stereo_frames\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "REN-096"
+  },
+  {
+    "name": "Empty",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 render/private \u00b7 test_capture_wave.Header.test_empty\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "REN-097"
+  },
+  {
+    "name": "Invalid audio",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 render/private \u00b7 test_capture_wave.Header.test_invalid_audio\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "REN-098"
+  },
+  {
+    "name": "Invalid parameters",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 render/private \u00b7 test_capture_wave.Header.test_invalid_parameters\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "REN-099"
+  },
+  {
+    "name": "Many channels",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 render/private \u00b7 test_capture_wave.Header.test_many_channels\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "REN-100"
+  },
+  {
+    "name": "Odd bytes and extreme rates",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 render/private \u00b7 test_capture_wave.Header.test_odd_bytes_and_extreme_rates\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "REN-101"
+  },
+  {
+    "name": "Stereo rollover",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 integrated \u00b7 test_integrated.Capture.test_stereo_rollover\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "INT-102"
+  },
+  {
+    "name": "Two seconds four channels",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 integrated \u00b7 test_integrated.Capture.test_two_seconds_four_channels\nAll assertions passed.",
+    "ms": 115,
+    "status": "PASS",
+    "id": "INT-103"
+  },
+  {
+    "name": "Whole window erased",
+    "suite": "Audio \u00b7 Verified",
+    "detail": "Verified \u00b7 integrated \u00b7 test_integrated.Capture.test_whole_window_erased\nAll assertions passed.",
+    "ms": 0,
+    "status": "PASS",
+    "id": "INT-104"
+  },
+  {
+    "id": "ENV-001",
+    "suite": "Environment",
+    "name": "Real Ollama inference",
+    "status": "NOT_TESTED",
+    "ms": null,
+    "detail": "No run was recorded for this environment. Excluded from verified checks."
+  },
+  {
+    "id": "ENV-002",
+    "suite": "Environment",
+    "name": "Hosted API inference",
+    "status": "NOT_TESTED",
+    "ms": null,
+    "detail": "No run was recorded for this environment. Excluded from verified checks."
+  },
+  {
+    "id": "ENV-003",
+    "suite": "Environment",
+    "name": "Physical audio device",
+    "status": "NOT_TESTED",
+    "ms": null,
+    "detail": "No run was recorded for this environment. Excluded from verified checks."
+  },
+  {
+    "id": "ENV-004",
+    "suite": "Environment",
+    "name": "Native macOS installation",
+    "status": "NOT_TESTED",
+    "ms": null,
+    "detail": "No run was recorded for this environment. Excluded from verified checks."
+  }
+]

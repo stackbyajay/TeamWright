@@ -1,0 +1,20 @@
+{
+  "goal": "Produce an offline field report for a board's millivolt readings during active capture windows.",
+  "outcome": "Parse telemetry, merge capture windows and report count, minimum, maximum and sum for readings inside those windows.",
+  "constraints": [
+    "Use only the Python standard library with local inputs. Do not modify caller inputs.",
+    "Do not import other project modules or access devices, files or the network.",
+    "The summary must run in linear time in the number of samples and windows."
+  ],
+  "inputs": ["text", "intervals"],
+  "contracts": [
+    {"module":"field_summary", "reads":["samples","windows"], "produces":"report",
+     "check":"Count only readings inside half-open windows, including the empty capture case.", "risk":"elevated"},
+    {"module":"field_windows", "reads":["intervals"], "produces":"windows",
+     "check":"Reject invalid endpoints and combine touching and overlapping windows.", "risk":"elevated"},
+    {"module":"field_samples", "reads":["text"], "produces":"samples",
+     "check":"Validate every reading and keep the last valid occurrence per tick in sorted order.", "risk":"elevated"}
+  ],
+  "questions": {},
+  "limits": {"workers":4, "tokens_per_call":1024, "total_output_tokens":3072, "seconds_per_call":600}
+}

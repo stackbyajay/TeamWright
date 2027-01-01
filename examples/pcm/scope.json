@@ -1,0 +1,9 @@
+{
+  "outcome": "Correct PCM transfer sizing and elapsed periods without changing either interface.",
+  "acceptance": ["Both repaired modules pass their independent tests and the combined PCM checks."],
+  "constraints": ["Use only the Python standard library. Keep byte and frame units distinct."],
+  "questions": {},
+  "work_minutes": {"size": [2, 4], "period": [2, 5]},
+  "review_minutes": [1, 2],
+  "integration_minutes": [1, 3]
+}

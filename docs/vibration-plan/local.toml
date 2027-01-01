@@ -1,0 +1,6 @@
+[profiles.local_coder]
+kind = "ollama"
+model = "qwen2.5-coder:7b"
+num_thread = 4
+max_tokens = 512
+timeout = 600

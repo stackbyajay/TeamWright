@@ -1,0 +1,36 @@
+{
+  "outcome": "Measure whether one engineer or two independent specialists can repair the same sensor data pipeline using a local model and identical output-token and inference-time ceilings.",
+  "acceptance": [
+    "Unwrap 16-bit sensor counters across rollover with an explicit rule for duplicate, ambiguous and late readings.",
+    "Identify missing readings as ranges and check the combined result against a separate reference.",
+    "Freeze both outputs before inspection. Use the same public, held-out and integration checks. Record incomplete proposals, timeouts and untested cases.",
+    "Report actual prompt tokens, generated tokens, elapsed time and test results for each side."
+  ],
+  "constraints": [
+    "Local Ollama only. No paid model or deployment.",
+    "One lead handles planning, coordination and engineering leadership. One independent verifier checks both arms.",
+    "Solo receives both modules together in one call. Team receives one call per module, serially on the same CPU, with no conversation sharing.",
+    "Solo gets at most 2048 output tokens. Team gets at most 1024 per call. Each arm gets 600 seconds of inference in total. No manual fixes or retries."
+  ],
+  "questions": {},
+  "review_minutes": [
+    1,
+    2
+  ],
+  "integration_minutes": [
+    1,
+    2
+  ],
+  "work_minutes": {
+    "counter": [
+      2,
+      5
+    ],
+    "gaps": [
+      2,
+      5
+    ]
+  },
+  "approval": "confirm",
+  "cap": 1
+}

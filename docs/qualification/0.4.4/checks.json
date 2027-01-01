@@ -1,0 +1,654 @@
+{
+  "version": "0.4.4",
+  "date": "2026-12-27",
+  "suite": "public",
+  "platform": "Linux",
+  "python": "3.12.16",
+  "previous_tree": "836972be76de32063fc38c2c5bfff7b2496dbcbd",
+  "tests": 460,
+  "seconds": 295.492,
+  "added_tests": {
+    "budget": 9,
+    "request": 4,
+    "experiment": 16
+  },
+  "regression": "PASS",
+  "controls": {
+    "inputs": {
+      "base/dma_plan.py": "3c034001ddeaf3b90a30546dd043fa712a3f360169002d061a2944e3f7d7c821",
+      "brief_dma_plan.md": "5f2bd4d9c0ed64956fd52331f734b0f92410ae24305643d62b5f143c81766395",
+      "mission.json": "e11e72f0ecd6ee6d75a712b7c558be08ca872a1d1f4cb04df7389a98c90b2e70",
+      "private/test_dma_plan.py": "2d059f1eb8fc082a237b271353a843daedcfa7cc99dcf42d940f02108c41620c",
+      "private/test_integrated.py": "18d9e02816207a646926ddaa9958ecf897339bc622a38f1746c28ee48cd04274",
+      "public/test_dma_plan.py": "93794198d5c0ea421529e69f31b613a34a8ef9ff0491880fd5fac4a759c40569"
+    },
+    "control": "609fd0ba976c6b68c6965717f2e02c58bd97e2ac1845f87c048bbd606d03fe75",
+    "controls": "8e457ce74f01021aa44fddf303b7a76b7233e899017f990848c6bc3edc34ecff",
+    "positive": {
+      "public": {
+        "candidate": {
+          "status": "PASS",
+          "methods": 2,
+          "subtests": 0,
+          "failed_methods": [],
+          "error_methods": []
+        },
+        "starter": {
+          "status": "FAIL",
+          "methods": 2,
+          "subtests": 0,
+          "failed_methods": [
+            "test_dma_plan.Example.test_transfer"
+          ],
+          "error_methods": []
+        },
+        "inventory": true
+      },
+      "private": {
+        "candidate": {
+          "status": "PASS",
+          "methods": 15,
+          "subtests": 48,
+          "failed_methods": [],
+          "error_methods": []
+        },
+        "starter": {
+          "status": "FAIL",
+          "methods": 15,
+          "subtests": 48,
+          "failed_methods": [
+            "test_dma_plan.Descriptors.test_drop_empty_before_merging",
+            "test_dma_plan.Descriptors.test_exact_capacity_wraps_and_sets_one_last_flag",
+            "test_dma_plan.Descriptors.test_large_byte_addresses_do_not_lose_precision",
+            "test_dma_plan.Descriptors.test_limit_restarts_at_page_boundary",
+            "test_dma_plan.Descriptors.test_merge_before_greedy_cut",
+            "test_dma_plan.Descriptors.test_output_types_including_boolean_marker",
+            "test_dma_plan.Descriptors.test_overlap_repeat_and_reverse_order",
+            "test_dma_plan.Descriptors.test_page_end_and_next_aligned_start",
+            "test_dma_plan.Rejections.test_bad_late_span_precedes_overflow",
+            "test_dma_plan.Rejections.test_invalid_configuration_even_for_empty_batch",
+            "test_dma_plan.Rejections.test_invalid_span_including_ignored_zero",
+            "test_dma_plan.Rejections.test_reject_over_capacity_without_partial_writes",
+            "test_dma_plan.Rejections.test_scalar_types"
+          ],
+          "error_methods": []
+        },
+        "inventory": true
+      },
+      "integrated": {
+        "candidate": {
+          "status": "PASS",
+          "methods": 4,
+          "subtests": 48,
+          "failed_methods": [],
+          "error_methods": []
+        },
+        "starter": {
+          "status": "FAIL",
+          "methods": 4,
+          "subtests": 48,
+          "failed_methods": [
+            "test_integrated.RingConsumer.test_byte_oracle_and_maximal_packing",
+            "test_integrated.RingConsumer.test_chained_batches",
+            "test_integrated.RingConsumer.test_rejected_batch_does_not_advance_the_consumer"
+          ],
+          "error_methods": []
+        },
+        "inventory": true
+      }
+    },
+    "bad": {
+      "merge": {
+        "public": {
+          "status": "PASS",
+          "methods": 2,
+          "subtests": 0,
+          "failed_methods": [],
+          "error_methods": []
+        },
+        "private": {
+          "status": "ERROR",
+          "methods": 15,
+          "subtests": 48,
+          "failed_methods": [
+            "test_dma_plan.Descriptors.test_large_byte_addresses_do_not_lose_precision"
+          ],
+          "error_methods": [
+            "test_dma_plan.Descriptors.test_drop_empty_before_merging",
+            "test_dma_plan.Descriptors.test_merge_before_greedy_cut"
+          ]
+        },
+        "integrated": {
+          "status": "FAIL",
+          "methods": 4,
+          "subtests": 48,
+          "failed_methods": [
+            "test_integrated.RingConsumer.test_byte_oracle_and_maximal_packing",
+            "test_integrated.RingConsumer.test_chained_batches",
+            "test_integrated.RingConsumer.test_segmentation_invariance"
+          ],
+          "error_methods": []
+        }
+      },
+      "page": {
+        "public": {
+          "status": "PASS",
+          "methods": 2,
+          "subtests": 0,
+          "failed_methods": [],
+          "error_methods": []
+        },
+        "private": {
+          "status": "FAIL",
+          "methods": 15,
+          "subtests": 48,
+          "failed_methods": [
+            "test_dma_plan.Descriptors.test_limit_restarts_at_page_boundary",
+            "test_dma_plan.Descriptors.test_page_end_and_next_aligned_start",
+            "test_dma_plan.Rejections.test_reject_over_capacity_without_partial_writes"
+          ],
+          "error_methods": []
+        },
+        "integrated": {
+          "status": "FAIL",
+          "methods": 4,
+          "subtests": 48,
+          "failed_methods": [
+            "test_integrated.RingConsumer.test_byte_oracle_and_maximal_packing",
+            "test_integrated.RingConsumer.test_chained_batches",
+            "test_integrated.RingConsumer.test_rejected_batch_does_not_advance_the_consumer"
+          ],
+          "error_methods": []
+        }
+      },
+      "precedence": {
+        "public": {
+          "status": "PASS",
+          "methods": 2,
+          "subtests": 0,
+          "failed_methods": [],
+          "error_methods": []
+        },
+        "private": {
+          "status": "ERROR",
+          "methods": 15,
+          "subtests": 48,
+          "failed_methods": [],
+          "error_methods": [
+            "test_dma_plan.Rejections.test_bad_late_span_precedes_overflow"
+          ]
+        },
+        "integrated": {
+          "status": "PASS",
+          "methods": 4,
+          "subtests": 48,
+          "failed_methods": [],
+          "error_methods": []
+        }
+      },
+      "bool": {
+        "public": {
+          "status": "PASS",
+          "methods": 2,
+          "subtests": 0,
+          "failed_methods": [],
+          "error_methods": []
+        },
+        "private": {
+          "status": "FAIL",
+          "methods": 15,
+          "subtests": 48,
+          "failed_methods": [
+            "test_dma_plan.Rejections.test_invalid_span_including_ignored_zero",
+            "test_dma_plan.Rejections.test_scalar_types"
+          ],
+          "error_methods": []
+        },
+        "integrated": {
+          "status": "PASS",
+          "methods": 4,
+          "subtests": 48,
+          "failed_methods": [],
+          "error_methods": []
+        }
+      },
+      "capacity": {
+        "public": {
+          "status": "PASS",
+          "methods": 2,
+          "subtests": 0,
+          "failed_methods": [],
+          "error_methods": []
+        },
+        "private": {
+          "status": "FAIL",
+          "methods": 15,
+          "subtests": 48,
+          "failed_methods": [
+            "test_dma_plan.Rejections.test_reject_over_capacity_without_partial_writes"
+          ],
+          "error_methods": []
+        },
+        "integrated": {
+          "status": "FAIL",
+          "methods": 4,
+          "subtests": 48,
+          "failed_methods": [
+            "test_integrated.RingConsumer.test_rejected_batch_does_not_advance_the_consumer"
+          ],
+          "error_methods": []
+        }
+      },
+      "ring": {
+        "public": {
+          "status": "PASS",
+          "methods": 2,
+          "subtests": 0,
+          "failed_methods": [],
+          "error_methods": []
+        },
+        "private": {
+          "status": "FAIL",
+          "methods": 15,
+          "subtests": 48,
+          "failed_methods": [
+            "test_dma_plan.Descriptors.test_drop_empty_before_merging",
+            "test_dma_plan.Descriptors.test_exact_capacity_wraps_and_sets_one_last_flag",
+            "test_dma_plan.Descriptors.test_merge_before_greedy_cut",
+            "test_dma_plan.Descriptors.test_page_end_and_next_aligned_start"
+          ],
+          "error_methods": []
+        },
+        "integrated": {
+          "status": "ERROR",
+          "methods": 4,
+          "subtests": 48,
+          "failed_methods": [
+            "test_integrated.RingConsumer.test_byte_oracle_and_maximal_packing",
+            "test_integrated.RingConsumer.test_rejected_batch_does_not_advance_the_consumer"
+          ],
+          "error_methods": [
+            "test_integrated.RingConsumer.test_chained_batches"
+          ]
+        }
+      },
+      "marker": {
+        "public": {
+          "status": "FAIL",
+          "methods": 2,
+          "subtests": 0,
+          "failed_methods": [
+            "test_dma_plan.Example.test_transfer"
+          ],
+          "error_methods": []
+        },
+        "private": {
+          "status": "FAIL",
+          "methods": 15,
+          "subtests": 48,
+          "failed_methods": [
+            "test_dma_plan.Descriptors.test_exact_capacity_wraps_and_sets_one_last_flag",
+            "test_dma_plan.Descriptors.test_large_byte_addresses_do_not_lose_precision",
+            "test_dma_plan.Descriptors.test_limit_restarts_at_page_boundary",
+            "test_dma_plan.Descriptors.test_merge_before_greedy_cut",
+            "test_dma_plan.Descriptors.test_output_types_including_boolean_marker",
+            "test_dma_plan.Descriptors.test_overlap_repeat_and_reverse_order",
+            "test_dma_plan.Descriptors.test_page_end_and_next_aligned_start"
+          ],
+          "error_methods": []
+        },
+        "integrated": {
+          "status": "FAIL",
+          "methods": 4,
+          "subtests": 48,
+          "failed_methods": [
+            "test_integrated.RingConsumer.test_byte_oracle_and_maximal_packing",
+            "test_integrated.RingConsumer.test_chained_batches",
+            "test_integrated.RingConsumer.test_rejected_batch_does_not_advance_the_consumer"
+          ],
+          "error_methods": []
+        }
+      },
+      "empty_span": {
+        "public": {
+          "status": "PASS",
+          "methods": 2,
+          "subtests": 0,
+          "failed_methods": [],
+          "error_methods": []
+        },
+        "private": {
+          "status": "ERROR",
+          "methods": 15,
+          "subtests": 48,
+          "failed_methods": [],
+          "error_methods": [
+            "test_dma_plan.Descriptors.test_drop_empty_before_merging"
+          ]
+        },
+        "integrated": {
+          "status": "FAIL",
+          "methods": 4,
+          "subtests": 48,
+          "failed_methods": [
+            "test_integrated.RingConsumer.test_byte_oracle_and_maximal_packing",
+            "test_integrated.RingConsumer.test_segmentation_invariance"
+          ],
+          "error_methods": []
+        }
+      },
+      "mutate": {
+        "public": {
+          "status": "PASS",
+          "methods": 2,
+          "subtests": 0,
+          "failed_methods": [],
+          "error_methods": []
+        },
+        "private": {
+          "status": "FAIL",
+          "methods": 15,
+          "subtests": 48,
+          "failed_methods": [
+            "test_dma_plan.Descriptors.test_input_order_and_values_not_mutated"
+          ],
+          "error_methods": []
+        },
+        "integrated": {
+          "status": "PASS",
+          "methods": 4,
+          "subtests": 48,
+          "failed_methods": [],
+          "error_methods": []
+        }
+      },
+      "precision": {
+        "public": {
+          "status": "PASS",
+          "methods": 2,
+          "subtests": 0,
+          "failed_methods": [],
+          "error_methods": []
+        },
+        "private": {
+          "status": "FAIL",
+          "methods": 15,
+          "subtests": 48,
+          "failed_methods": [
+            "test_dma_plan.Descriptors.test_large_byte_addresses_do_not_lose_precision"
+          ],
+          "error_methods": []
+        },
+        "integrated": {
+          "status": "PASS",
+          "methods": 4,
+          "subtests": 48,
+          "failed_methods": [],
+          "error_methods": []
+        }
+      }
+    },
+    "verify": "PASS",
+    "integrate": "PASS"
+  },
+  "checks": [
+    "full discovery",
+    "demo and audited replay",
+    "capture, lab and native checks",
+    "independent control suite",
+    "offline coaching replay",
+    "parallel interruption and recovery",
+    "offline wheel and matching preview"
+  ],
+  "real_trial": {
+    "approval_id": "d36e20ac27c803e7d7c8a2caaa613b321e7da1f1ea165e2ad0cbd25318cf3a32",
+    "public_packet": "83bdc9f40507beef09a4bb80fd152bfab44521c92d0bff6d61f6876d6221e8bf",
+    "assignment": "e95a49925e3cd37365093fecf11e827a281c6c6e2b966818df42b50522e00313",
+    "runtime": "0.40.26",
+    "model": "qwen2.5-coder:7b",
+    "manifest": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+    "options": {
+      "num_ctx": 4096,
+      "num_thread": 4,
+      "temperature": 0,
+      "seed": 44
+    },
+    "order": [
+      "solo",
+      "guided"
+    ],
+    "allocations": {
+      "solo": {
+        "engineer": {
+          "output_tokens": 768,
+          "seconds": 600
+        }
+      },
+      "guided": {
+        "manager": {
+          "output_tokens": 160,
+          "seconds": 180
+        },
+        "engineer": {
+          "output_tokens": 608,
+          "seconds": 420
+        }
+      }
+    },
+    "caps": {
+      "combined_tokens": 3072,
+      "output_tokens": 768,
+      "seconds": 600
+    },
+    "source": "local Ollama",
+    "receipt_audit": {
+      "arm_costs": {
+        "solo": {
+          "input_tokens": 314,
+          "output_tokens": 355,
+          "combined_tokens": 669,
+          "elapsed_seconds": 317.7960332499997,
+          "calls": 1
+        },
+        "guided": {
+          "input_tokens": 743,
+          "output_tokens": 509,
+          "combined_tokens": 1252,
+          "elapsed_seconds": 366.3109179850003,
+          "calls": 2
+        }
+      },
+      "same_system": true,
+      "same_public_task": true,
+      "exact_manager_response": true,
+      "cache_hits": 0,
+      "model": "qwen2.5-coder:7b",
+      "scope_id": "d36e20ac27c803e7d7c8a2caaa613b321e7da1f1ea165e2ad0cbd25318cf3a32",
+      "strict_order": true,
+      "inspection_subjects": true
+    },
+    "result": "NEITHER_PASS",
+    "arms": {
+      "solo": {
+        "grade": "FAIL",
+        "state": "GRADED",
+        "measured": {
+          "input_tokens": 314,
+          "output_tokens": 355,
+          "combined_tokens": 669,
+          "elapsed_seconds": 317.7960332499997,
+          "calls": 1
+        },
+        "meter_complete": true,
+        "elapsed": 317.7960332499997,
+        "charges": [
+          {
+            "role": "engineer",
+            "max_output": 768,
+            "timeout_seconds": 600,
+            "input_tokens": 314,
+            "output_tokens": 355,
+            "elapsed_seconds": 317.7960332499997
+          }
+        ],
+        "steps": [
+          {
+            "state": "RECORDED",
+            "subject": "5dd3e7d4c398f929399e2e142992015fc8dae81118253e3f5d61ee12b9320ee7",
+            "role": "engineer",
+            "record": "7f99e9228b1172a378ba5f5b9f161824e380deb2b19e6af6e131e5a6b0e40811"
+          }
+        ],
+        "candidate": "5dd3e7d4c398f929399e2e142992015fc8dae81118253e3f5d61ee12b9320ee7",
+        "suites": {
+          "public": {
+            "status": "FAIL",
+            "methods": 2,
+            "passed": 1,
+            "affected": [
+              "test_transfer"
+            ],
+            "inventory_matches": true
+          },
+          "hidden": {
+            "status": "ERROR",
+            "methods": 15,
+            "passed": 7,
+            "affected": [
+              "test_drop_empty_before_merging",
+              "test_exact_capacity_wraps_and_sets_one_last_flag",
+              "test_invalid_span_including_ignored_zero",
+              "test_large_byte_addresses_do_not_lose_precision",
+              "test_merge_before_greedy_cut",
+              "test_overlap_repeat_and_reverse_order",
+              "test_page_end_and_next_aligned_start",
+              "test_scalar_types"
+            ],
+            "inventory_matches": true
+          },
+          "integration": {
+            "status": "FAIL",
+            "methods": 4,
+            "passed": 0,
+            "affected": [
+              "test_byte_oracle_and_maximal_packing",
+              "test_chained_batches",
+              "test_rejected_batch_does_not_advance_the_consumer",
+              "test_segmentation_invariance"
+            ],
+            "inventory_matches": true
+          }
+        },
+        "passed": 8
+      },
+      "guided": {
+        "grade": "FAIL",
+        "state": "GRADED",
+        "measured": {
+          "input_tokens": 743,
+          "output_tokens": 509,
+          "combined_tokens": 1252,
+          "elapsed_seconds": 366.3109179850003,
+          "calls": 2
+        },
+        "meter_complete": true,
+        "elapsed": 366.3109179850003,
+        "charges": [
+          {
+            "role": "manager",
+            "max_output": 160,
+            "timeout_seconds": 180,
+            "input_tokens": 347,
+            "output_tokens": 83,
+            "elapsed_seconds": 93.19874603100016
+          },
+          {
+            "role": "engineer",
+            "max_output": 608,
+            "timeout_seconds": 420,
+            "input_tokens": 396,
+            "output_tokens": 426,
+            "elapsed_seconds": 273.11217195400013
+          }
+        ],
+        "steps": [
+          {
+            "state": "RECORDED",
+            "subject": "0738aef50f2ce64c9bedb5027086ee52be801ea9cd24575d13b20aea13ada0bd",
+            "role": "manager",
+            "record": "2b485dd4ce8cbadd5f567c040fe4d908916e25da6adaf131d114eff6c8f155f7"
+          },
+          {
+            "state": "RECORDED",
+            "subject": "6a18631ddab3b3eecc528745a9aaae449cd1c3027eb17ccae2f47a1e90475708",
+            "role": "engineer",
+            "record": "4f0fbaa8b1c068a4413146f0cf90fc1df4bd75d7d3af2fd65d75ba3bfb212e30"
+          }
+        ],
+        "candidate": "6a18631ddab3b3eecc528745a9aaae449cd1c3027eb17ccae2f47a1e90475708",
+        "suites": {
+          "public": {
+            "status": "FAIL",
+            "methods": 2,
+            "passed": 1,
+            "affected": [
+              "test_transfer"
+            ],
+            "inventory_matches": true
+          },
+          "hidden": {
+            "status": "ERROR",
+            "methods": 15,
+            "passed": 5,
+            "affected": [
+              "test_drop_empty_before_merging",
+              "test_exact_capacity_wraps_and_sets_one_last_flag",
+              "test_invalid_span_including_ignored_zero",
+              "test_large_byte_addresses_do_not_lose_precision",
+              "test_limit_restarts_at_page_boundary",
+              "test_merge_before_greedy_cut",
+              "test_output_types_including_boolean_marker",
+              "test_page_end_and_next_aligned_start",
+              "test_reject_over_capacity_without_partial_writes",
+              "test_scalar_types"
+            ],
+            "inventory_matches": true
+          },
+          "integration": {
+            "status": "FAIL",
+            "methods": 4,
+            "passed": 1,
+            "affected": [
+              "test_byte_oracle_and_maximal_packing",
+              "test_chained_batches",
+              "test_rejected_batch_does_not_advance_the_consumer"
+            ],
+            "inventory_matches": true
+          }
+        },
+        "passed": 7
+      }
+    },
+    "metering": "Prompt plus generated tokens, including manager requests. Elapsed time covers client calls.",
+    "note": "One assignment. Blind inspection is procedural. No manual fixes, retries, network providers or hardware tests."
+  },
+  "wheel_sha256": "c2039a15a75175a78e47329da2fbb83aa894d999f2dbc6c999093e0e6a27ea17",
+  "source_hashes": {
+    "aura/paired_budget.py": "23a30e9aca5e9ad3dd77231fa066b773a3b2066821342b5cde43ef4901b59362",
+    "aura/paired_model.py": "8dba74e9d9844fce73431860a6ff7d3217a7ef521649a9be705fc291f615d892",
+    "pyproject.toml": "6ac7b646f9a6c011ce87017f361641c266cfe61a114a8f19b442a616f6de6fd6",
+    "skills/organisation/paired-guide.md": "1b1408eae9e7e4fdfd8e533e34918ad48795b7bb680c5491c4add51b0f9c89ad",
+    "tests/fixtures/dma44/base/dma_plan.py": "3c034001ddeaf3b90a30546dd043fa712a3f360169002d061a2944e3f7d7c821",
+    "tests/fixtures/dma44/brief_dma_plan.md": "5f2bd4d9c0ed64956fd52331f734b0f92410ae24305643d62b5f143c81766395",
+    "tests/fixtures/dma44/mission.json": "e11e72f0ecd6ee6d75a712b7c558be08ca872a1d1f4cb04df7389a98c90b2e70",
+    "tests/fixtures/dma44/private/test_dma_plan.py": "2d059f1eb8fc082a237b271353a843daedcfa7cc99dcf42d940f02108c41620c",
+    "tests/fixtures/dma44/private/test_integrated.py": "18d9e02816207a646926ddaa9958ecf897339bc622a38f1746c28ee48cd04274",
+    "tests/fixtures/dma44/public/test_dma_plan.py": "93794198d5c0ea421529e69f31b613a34a8ef9ff0491880fd5fac4a759c40569",
+    "tests/test_comparison44.py": "b005dc59ec77cec8a3620c0857e75d2f37ec87e458cf88400e110405d7380177",
+    "tests/test_paired_budget.py": "08499f8b40865b62c23ec5c6c4a66e0290a26c6bbeaa7ecb165648709cb22e43",
+    "tests/test_paired_model.py": "165c17bdd538a317d49be63291c064967e9cdef47d7a3651fbb13ca6b6cfbb6d",
+    "tools/check_dma44.py": "8e457ce74f01021aa44fddf303b7a76b7233e899017f990848c6bc3edc34ecff",
+    "tools/compare44.py": "2b1cfe75dbc81bd95ba526e6d4c299785e0fcfed3961b946e9ca9d5347111599",
+    "tools/dma44/control.py": "609fd0ba976c6b68c6965717f2e02c58bd97e2ac1845f87c048bbd606d03fe75"
+  }
+}

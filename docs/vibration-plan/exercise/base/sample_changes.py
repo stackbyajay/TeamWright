@@ -1,0 +1,2 @@
+def changes(samples):
+    return []

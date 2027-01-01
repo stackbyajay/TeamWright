@@ -1,0 +1,173 @@
+{
+  "version": "0.4.7",
+  "date": "2026-12-27",
+  "mission": "d1c98a7759ddb289c3615cea",
+  "scope_id": "9bde1b255ca5cac39545adfec76220c1f515338d32e543682a1065db56088e51",
+  "code_commit": "b580e18343ff3765c68384de8b140d8497f2fe8e",
+  "model": "qwen2.5-coder:7b",
+  "model_sha256": "dae161e27b0e90dd1856c8bb3209201fd6736d8eb66298e75ed87571486f4364",
+  "approval": "operator",
+  "control_checks_passed": 33,
+  "controls_rejected": 4,
+  "attempts": {
+    "a": 1,
+    "b": 1,
+    "c": 0,
+    "d": 0
+  },
+  "after_decoder": {
+    "ready": [
+      "b"
+    ],
+    "blocked_by_a": [
+      "c",
+      "d"
+    ]
+  },
+  "original_state": "BLOCKED",
+  "token_budget": 2048,
+  "seconds_per_call": 600,
+  "max_output_per_call": 512,
+  "elapsed_between_first_start_and_last_end": 955.284,
+  "exact_total_generated": null,
+  "live_skill_records": 0,
+  "available_inputs": [
+    {
+      "producer": "a",
+      "consumer": "c",
+      "output": "samples",
+      "source": null
+    },
+    {
+      "producer": "c",
+      "consumer": "d",
+      "output": "changes",
+      "source": null
+    },
+    {
+      "producer": "b",
+      "consumer": "d",
+      "output": "limits",
+      "source": null
+    }
+  ],
+  "plan_sha256": "53e97dc0bd93bf2a13f179d210fe59984212b08d2ff387151d086ee2c993d984",
+  "frozen_manifest_sha256": "a8e9a03a8393dcc8e38a64753f4df576f6bf4403e181e46dc2a07d8bf840a271",
+  "telemetry": {
+    "a": {
+      "service": "Ollama",
+      "loopback": true,
+      "requests": 1,
+      "source_sha256": "201b1ca579b86c91fd83bd435637dcea14524cbc0132a9f3b880cbbf7a79678d",
+      "excerpt_sha256": "450013aad305208034ac931dc8cc167302ef351176e5a0041303f83aa11ff9cd",
+      "runner_start_seconds": 67.13,
+      "prompt_tokens": 650,
+      "progress_last_tokens": 115,
+      "progress_last_tps": 0.27,
+      "progress_observations": 16,
+      "reported_output_tokens": null,
+      "recorded_seconds": 600.141,
+      "status": "TIMEOUT",
+      "observed_output_lower_bound": 115
+    },
+    "b": {
+      "service": "Ollama",
+      "loopback": true,
+      "requests": 1,
+      "source_sha256": "b89d9940a2769ddc80ee1cb4a09c4ebcf1af13ee5e8579f80db8c3912f617817",
+      "excerpt_sha256": "ff34a4451f56105e3fbbc64040b87e038fa61f14c0fc3c132380800f016fca8d",
+      "runner_start_seconds": 45.33,
+      "prompt_tokens": 636,
+      "progress_last_tokens": null,
+      "progress_last_tps": null,
+      "progress_observations": 0,
+      "reported_output_tokens": 60,
+      "recorded_seconds": 345.319,
+      "status": "AWAITING_INSPECTION",
+      "observed_output_lower_bound": 60
+    },
+    "serial_gap_seconds": 9.824,
+    "note": "Progress observations are lower bounds. Missing provider counts are unknown. Receipt elapsed time includes returning from a timeout and updating task state."
+  },
+  "review": "Independent verifier and two adversarial reviews",
+  "replay": {
+    "reproduced": true,
+    "assignments": {
+      "a": {
+        "status": "TIMEOUT",
+        "elapsed": 600.141,
+        "input_tokens": null,
+        "output_tokens": null
+      },
+      "b": {
+        "status": "ERROR",
+        "elapsed": 345.319,
+        "input_tokens": 636,
+        "output_tokens": 60,
+        "public": "PASS",
+        "hidden": "ERROR"
+      },
+      "c": {
+        "status": "NOT_TESTED",
+        "blocked_by": [
+          "a"
+        ]
+      },
+      "d": {
+        "status": "NOT_TESTED",
+        "blocked_by": [
+          "b",
+          "c"
+        ]
+      }
+    },
+    "verified": [],
+    "calls": 2,
+    "metered_output": 60,
+    "complete_meter": false,
+    "integration": "NOT_TESTED",
+    "checks": {
+      "passed": 6,
+      "failed": 1,
+      "not_run": 26
+    },
+    "accepted": false
+  },
+  "offline_evidence_tests": [
+    {
+      "case": "input",
+      "rejected": true,
+      "reason": "ValueError: Inconsistent locked evidence vibration/brief_adc_decode.md"
+    },
+    {
+      "case": "approval",
+      "rejected": true,
+      "reason": "ValueError: Inconsistent locked evidence live47/owner.json"
+    },
+    {
+      "case": "wrong model",
+      "rejected": true,
+      "reason": "ValueError: Inconsistent receipt"
+    },
+    {
+      "case": "receipt",
+      "rejected": true,
+      "reason": "ValueError: Inconsistent receipt"
+    },
+    {
+      "case": "pickup",
+      "rejected": true,
+      "reason": "ValueError: Inconsistent PICKUP count a"
+    },
+    {
+      "case": "public packet",
+      "rejected": true,
+      "reason": "ValueError: Inconsistent public delivery"
+    },
+    {
+      "case": "candidate",
+      "rejected": true,
+      "reason": "ValueError: Inconsistent proposal identity"
+    }
+  ]
+}

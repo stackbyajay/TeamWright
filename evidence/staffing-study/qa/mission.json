@@ -1,0 +1,8 @@
+{
+  "goal": "Produce an offline field report for a board's millivolt readings during active capture windows.",
+  "tasks": [
+    {"id": "a", "module": "field_samples", "needs": []},
+    {"id": "b", "module": "field_windows", "needs": []},
+    {"id": "c", "module": "field_summary", "needs": ["a", "b"]}
+  ]
+}
