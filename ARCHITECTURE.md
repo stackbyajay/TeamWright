@@ -1140,3 +1140,7 @@ An operator-issued capability binds one accepted mission, manager, task, allowed
 ## Adoption release inventory retention
 
 An adoption advance requires independently pinned full first-parent qualification and confirms each prior passing test ID among current actual successes. [Rule G1](docs/retained-inventory-840.md) rejects missing or altered inventories before recipient qualification. It preserves the standalone host check and does not change runtime authorization, test execution isolation or architecture scoring.
+
+## Matched scheduler and worktree comparison
+
+The [Noodle comparison](docs/noodle-comparison-841.md) uses the actual reference scheduler and worktrees against the local queue on identical toy repairs, with no provider calls. TeamWright retains independent verification and rejects conflicting file scopes at intake, while Noodle can discover overlap at merge time. Reopening review state is not a power-loss test. Keep the observed upstream failure and differences visible; no architecture credit or comparative performance claim.

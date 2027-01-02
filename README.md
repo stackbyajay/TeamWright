@@ -6,6 +6,10 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.41 · Compare the local queue with Noodle
+
+[Matched offline probes](docs/noodle-comparison-841.md) exercised the real pinned Noodle scheduler and Git worktrees alongside the local queue. Both use scripted worker transport; a failed upstream default-branch discovery test remains visible.
+
 ## v0.8.40 · Retain the earlier passing test inventory
 
 The [adoption release gate](docs/retained-inventory-840.md) binds a full previous result to the first parent and rejects any lost passing method, even when the total rises. Standalone host validation remains separate.
