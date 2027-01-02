@@ -48,6 +48,10 @@ def check_route(state, name, profile, config):
                 and route['kind'] == config['kind'] and route['model'] == config['model'],
                 'profile differs from approved assignment for ' + name)
         recommendation = state['plan']['scope']['recommendation']
+        if 'override' in route:
+            from . import task_override
+            task_override.check_transport(route['override'], config)
+            require(task_override.cooled(recommendation, name, time.time()), 'task override backoff active')
         if 'delegation' in recommendation:
             from .allocate import check_transport
             check_transport(config)
@@ -144,6 +148,10 @@ def _generate(q, snapshot, name, config, destination, *, on_pickup, profile):
         fit = snapshot['plan']['scope']['recommendation']['capacity']['tasks'][name]
         config.update(timeout=min(fit['budget_ms']//1000, config['timeout']),
                       max_tokens=min(config['max_tokens'], fit['output_limit']))
+    if route and 'override' in route:
+        override = route['override']
+        config.update(max_tokens=min(config['max_tokens'], override['output_tokens']),
+                      timeout=min(config['timeout'], override['seconds']))
     providers.validate(config)
     record = destination.parent.parent/'receipts'/destination.name
     require(not destination.exists() and not record.exists(), 'an earlier proposal needs review')
@@ -288,6 +296,9 @@ def check_origin(root, state, name, worker, proposal):
         require(type(receipt['output_tokens']) is int and 0<=receipt['output_tokens']<=receipt['max_output'],
                 'provider usage exceeds approved limit')
     if route is not None:
+        if 'override' in route:
+            from .task_override import check_receipt
+            check_receipt(route['override'], receipt)
         task = state['tasks'][name]
         pickups = [e for e in state['events'] if e['action']=='PICKUP' and e['task']==name]
         require(len(pickups)==1 and pickups[0]['ticket']==receipt['ticket']

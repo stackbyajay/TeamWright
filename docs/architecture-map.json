@@ -1309,8 +1309,27 @@
         "T10"
       ],
       "start": 1128,
-      "end": 1132,
-      "sha256": "0928f172e282e8559df123f2e9741e05c6a9485f6824832505de9fddb2066059"
+      "end": 1133,
+      "sha256": "9190ad0ee9951ec261800d876c8070dc7a4db96148a4a3ca5da7596f77fc61a1"
+    },
+    {
+      "heading": "## Task-specific local routing and scoped delegation",
+      "checks": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5",
+        "O6",
+        "O7",
+        "O9",
+        "O10",
+        "T1",
+        "T2"
+      ],
+      "start": 1134,
+      "end": 1138,
+      "sha256": "60992cd60e761fb9b4818abd526fa2fd01a91b9454315a23260c056874de8152"
     }
   ]
 }

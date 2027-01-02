@@ -74,12 +74,16 @@ def available(root, state):
     return eligible, held
 
 
-def task_window(root, state):
+def task_window(root, state, *, at=None):
     # An absent or changed handoff must not consume a dependent ticket.
     eligible = ready(state)
     if 'routing' not in state['plan'].get('scope', {}).get('recommendation', {}):
         return eligible, [], [], []
     from .worker import recheck
+    from .task_override import cooled
+    now = time.time() if at is None else at
+    recommendation = state['plan']['scope']['recommendation']
+    eligible = [name for name in eligible if cooled(recommendation, name, now)]
     held = []
     for name in eligible:
         try:
@@ -344,12 +348,14 @@ class Queue:
             authorize(s, name, 'builder', builder)
             scope = s['plan'].get('scope', {})
             details = {}
+            from .task_override import cooled
+            require(cooled(scope.get('recommendation', {}), name, at), 'task override backoff active')
             if manager is not None or scope.get('agreement', {}).get('delegation_version') == 1:
                 from .hierarchy import route
                 require('recommendation' in scope, 'manager scope requires a designed mission')
                 actor = scope['work'][name]['manager'] if manager is None else manager
                 details['delegation'] = route(scope, name, actor)
-                eligible, held, admissions, conflicts = task_window(self.path.parent, s)
+                eligible, held, admissions, conflicts = task_window(self.path.parent, s, at=at)
                 require(name not in held, 'missing prerequisite evidence')
                 require(name in eligible[:s['cap']-active], 'outside eligible window')
                 if held:
@@ -384,6 +390,8 @@ class Queue:
             from .worker import assigned
             route = assigned(s, name)
             if route is not None:
+                from .task_override import cooled
+                require(cooled(s['plan']['scope']['recommendation'], name, at), 'task override backoff active')
                 from .worker import recheck
                 from .manager import assignment, encoded
                 path = self.path.parent/'outbox'/(name+'-1.json')

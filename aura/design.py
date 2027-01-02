@@ -225,6 +225,13 @@ def design(spec, cap=None, budget=None, *, allocate_reviews=True):
         fitted = capacity['tasks'].values()
         needed = sum(f['output_limit'] for f in fitted)
         serial_seconds = sum(f['budget_ms']//1000 for f in fitted)
+    if routes and routes.get('overrides'):
+        require('wav_prediction' not in spec, 'one-job override needs a single-call design')
+        if not capacity:
+            for route in routes['assignments'].values():
+                if 'override' in route:
+                    needed -= limits['tokens_per_call'] - route['override']['output_tokens']
+                    serial_seconds -= limits['seconds_per_call'] - route['override']['seconds']
     if 'wav_prediction' in spec:
         from .wav_worker81 import validate_design
         validate_design(spec, tasks)

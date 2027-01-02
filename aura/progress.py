@@ -64,6 +64,7 @@ _ACTIONS = {
     'CANCELLED': 'No more work. Discard late results.',
     'DEPENDENCY': 'Await verification of the listed prerequisites.',
     'CAPACITY': 'Await a free reservation.',
+    'MODEL_BACKOFF': 'Wait for the owner-reviewed task backoff; do not route to a different model.',
     'DISPATCH': 'Dispatch eligible work.',
     'ARTIFACT_CONFLICT': 'Reconcile artifacts for this unclaimed task before reserving it.',
     'WORKFORCE_HOLD': 'Check this employee and the current knowledge and skill records before dispatch.',
@@ -96,7 +97,11 @@ def progress(run, *, state=None, conflicts=()):
         if stage == 'BUILDING':
             stage = 'INVALID_ARTIFACTS' if name in conflicts else proposal_stage(root, state, name, info)
         elif stage == 'QUEUED':
+            from .task_override import cooled
+            import time
             stage = info['wait_reason']
+            if stage in ('CAPACITY', 'DISPATCH') and not cooled(report['scope']['recommendation'], name, time.time()):
+                stage = info['wait_reason'] = 'MODEL_BACKOFF'
             if failures.get(name):
                 info['blocked_by'] = sorted(failures[name])
                 if state['state'] == 'OPEN':

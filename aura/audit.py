@@ -214,6 +214,9 @@ def _schedule(saved, root=None):
             name = event.get('task')
             require(name in jobs and joining is None,'unrecognised event')
             if kind == 'CLAIM':
+                from .task_override import cooled
+                recommendation = saved['plan'].get('scope', {}).get('recommendation', {})
+                require(cooled(recommendation, name, at), 'assignment started during model backoff')
                 require(not {'workforce_hold','artifact_hold'} & event.keys() or 'delegation' in event,
                         'workforce hold outside delegation')
                 if 'delegation' in event or agreement.get('delegation_version') == 1:
@@ -223,7 +226,7 @@ def _schedule(saved, root=None):
                             route(saved['plan']['scope'], name, delegation.get('requested_by')),
                             'missing or incorrect manager delegation')
                     window = [k for k in jobs if k not in occupied | completed
-                              and set(jobs[k]['needs']) <= completed]
+                              and set(jobs[k]['needs']) <= completed and cooled(recommendation, k, at)]
                     if 'evidence_hold' in event:
                         held = event['evidence_hold']
                         require('routing' in saved['plan']['scope']['recommendation']

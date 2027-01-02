@@ -6,6 +6,10 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.39 · Scope one local model override and delegated task
+
+[Task overrides and delegation](docs/task-adoption-839.md) bind an explicit zero-hosted-budget local profile and bounded effort to one planned module. The ordinary confirmation, queue and independent verification gates remain in force. An owner-issued local capability exposes a single task and limited action. Real cross-user host/service isolation remains unverified.
+
 ## v0.8.38 · Compare solo, split and cross-reviewed work
 
 The [offline comparison](docs/arena.md) records who wrote each function, includes discarded proposals and reviews in the budget, and checks the final application. The first pilot stayed on hold after one invalid submission. Track the remaining evidence in the [adoption checklist](docs/adoption-checklist.md).

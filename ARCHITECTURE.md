@@ -1130,3 +1130,9 @@ The [adoption checklist](docs/adoption-checklist.md) tracks behaviors and source
 An operator [registers distinct projects](docs/arena.md) and equal total limits before issuing assignments. The solo engineer revises their own solution. One pair follows a registered split, a second follows a planner, and two independent proposals receive anonymous cross-review in opposite orders. Each step binds its parents. The verifier keeps losing work, rejected terminal submissions and all worker charges.
 
 The local selector uses public tests and votes to choose whole functions. An externally retained identifier binds the assembly before private evaluation. The verifier repeats controls and checks the combined result, including the effect of every required function. A rejection prevents ranking. The operator remains responsible for trust, confidentiality, identity and timing. Fixed partitions and seeded repairs cannot establish a human comparison or a repeatable team advantage.
+
+## Task-specific local routing and scoped delegation
+
+A confirmed design may [pin one local task override](docs/task-adoption-839.md) within its source profile, skill and effort constraints. A recorded cooldown prevents early reservation. The worker checks the current route, transport and limits before pickup; receipts bind the task's actual parameters. No hosted escalation or automatic fallback is granted.
+
+An operator-issued capability binds one accepted mission, manager, task, allowed action and expiry. The operator-mediated interface rejects expired, revoked and wrong-task capabilities. It projects only task metadata and preserves the existing dispatch checks. The trusted local operator interfaces remain unchanged; OS-level cross-user isolation is unverified.
