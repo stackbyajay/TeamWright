@@ -77,3 +77,5 @@ A solved project passes every suite within both limits. A completed comparison c
 ## Pilot outcome
 
 Seven out of eight final applications passed all 37 checks each. One Swarm response was syntactically invalid and had to be reconstructed after a worker edit. The original comparison remains unranked. Arena matched one whole candidate and solo on both exercises, with more aggregate worker time. The fixed split leaves the blind human comparison open. See the [checklist](adoption-checklist.md) for what remains to be demonstrated.
+
+A later human split assigned A with C and B with D. Four fresh contributors built two passing assemblies under the same limits on the same tasks. The planner had already committed its choices. The human response came after preliminary feedback, so this remains a separate observation. A syntax error in a submission cannot tell us which division of work is better.
