@@ -1340,8 +1340,22 @@
         "O10"
       ],
       "start": 1140,
-      "end": 1142,
-      "sha256": "5ab161918e1af6c960fe60b1989332b287236b953e2cd153a2b941286c4bc2be"
+      "end": 1143,
+      "sha256": "5a9941a8616dbfefd2de6d12f8326e23c48bc97fb2b2f9a1ebac493c60e374f5"
+    },
+    {
+      "heading": "## Matched scheduler and worktree comparison",
+      "checks": [
+        "O4",
+        "O5",
+        "O6",
+        "O7",
+        "O10",
+        "T1"
+      ],
+      "start": 1144,
+      "end": 1146,
+      "sha256": "74ab3126a67c0ed67ace05d22921237aac81eb08e8e6dcc02a25840403d19144"
     }
   ]
 }
