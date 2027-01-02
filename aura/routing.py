@@ -62,7 +62,7 @@ def _attestation(record):
 
 def plan(rule, basis, *, capacity=None, limits=None, team=None, delegation=None):
     """Require complete coverage by one profile. Repeated examples add no extra weight."""
-    require(isinstance(rule, dict) and rule.keys() == {'needs', 'profiles', 'records'},
+    require(isinstance(rule, dict) and {'needs', 'profiles', 'records'} <= rule.keys() <= {'needs', 'profiles', 'records', 'overrides'},
             'supply module needs, profiles and qualification records')
     needs, profiles, records = rule['needs'], rule['profiles'], rule['records']
     require(isinstance(needs, dict) and needs.keys() == {row['module'] for row in basis.values()},
@@ -76,6 +76,8 @@ def plan(rule, basis, *, capacity=None, limits=None, team=None, delegation=None)
         _identity(profile)
         trials[name] = set(_skills(profile['trial_skills'], optional=True))
         coverage[name] = {}
+    from . import task_override
+    overrides = task_override.validate(rule, basis, profiles, limits)
     seen, tickets, receipts, missions = set(), set(), set(), {}
     for record in records:
         _attestation(record)
@@ -125,7 +127,11 @@ def plan(rule, basis, *, capacity=None, limits=None, team=None, delegation=None)
                                          len(missing), role=='specialist', load[name], name)
                 else:
                     choices[name] = profile['kind'] == 'custom', len(missing), name
-        return ranking.assess(task, choices) if ranking else choices
+        choices = ranking.assess(task, choices) if ranking else choices
+        if module in overrides:
+            preferred = overrides[module]['profile']
+            choices = {name: value for name, value in choices.items() if name == preferred}
+        return choices
 
     if ranking:
         pools = {task:candidates(task,row) for task,row in basis.items()}
@@ -139,13 +145,17 @@ def plan(rule, basis, *, capacity=None, limits=None, team=None, delegation=None)
         else:
             choices = candidates(task, row)
         if capacity is not None:
-            assessment = assessments[task] = sizing.select(capacity, limits, module, choices, adaptive=team is not None)
+            scoped_limits = task_override.limit(overrides[module], limits) if module in overrides else limits
+            assessment = assessments[task] = sizing.select(capacity, scoped_limits, module, choices, adaptive=team is not None)
             if choices and assessment['profile'] is None:
                 blockers.append(sizing.explain(module, assessment))
                 continue
         if ranking:
             ranked = ranking.order(task, choices, assessments.get(task))
         if not choices:
+            if module in overrides:
+                blockers.append('Approved override profile is ineligible for ' + module + '; no fallback.')
+                continue
             if ranking:
                 reasons = ranking.rows[task]['candidates']
                 why = ', '.join(p+'='+('/'.join(v['excluded'])) for p,v in reasons.items())
@@ -179,7 +189,11 @@ def plan(rule, basis, *, capacity=None, limits=None, team=None, delegation=None)
         assignments[task] = dict(profile=chosen, kind=profile['kind'], model=profile['model'],
                                  fingerprint=profile['fingerprint'], skills=skills, mode=mode,
                                  trial_skills=missing, evidence=evidence)
+        if basis[task]['module'] in overrides:
+            assignments[task]['override'] = dict(overrides[basis[task]['module']])
     result = dict(rule_id=digest(rule), assignments=assignments)
+    if overrides:
+        result['overrides'] = {name: dict(row) for name, row in overrides.items()}
     if capacity is not None:
         result['capacity'] = sizing.report(capacity, assessments)
     if ranking:

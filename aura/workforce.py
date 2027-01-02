@@ -339,8 +339,11 @@ def gate(scope, task=None):
 
 
 def read_rule(plan,active,records):
-    return dict(profiles={k:descriptor(v) for k,v in active.items()}, records=records,
+    rule = dict(profiles={k:descriptor(v) for k,v in active.items()}, records=records,
                 needs=plan['management']['workforce']['needs'])
+    if 'overrides' in plan['routing']:
+        rule['overrides'] = plan['routing']['overrides']
+    return rule
 
 
 def backup(path,destination):
