@@ -6,6 +6,10 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.31 · Check a paired application before review
+
+[Reproduce a JSON parsing failure](docs/paired-review.md) and inspect a separate repair proposal. The offline review checks handoff sizes, Python syntax and test expectations against a reviewed public reference. It preserves the original files and repeats the submitted suite. A human reviewer decides whether to accept the result.
+
 ## v0.8.30 · Recover an interrupted application repair
 
 [Run the debugging and recovery exercise](docs/debug-recovery.md) to diagnose three seeded faults in the PCM application and check the delivered ZIP after three coordinator interruptions. The workers search a bounded set of operator edits using public tests. No model service is required. The exercise runs trusted code on a Linux host and needs a fresh output directory.
