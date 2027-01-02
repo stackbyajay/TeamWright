@@ -1113,3 +1113,8 @@ The paired review scorer charges the common first submission to both the origina
 The [debugging workflow](docs/debug-project.md) ranks lines reached by failing public methods and preserves passing controls. A local analyst records the diagnosis before the engineer submits a correction. The verifier replays the observation and compares both suites before and after the repair. Restoring each original module distinguishes lost checks from an incompatible import.
 
 The reviewer checks the explanation and scope and replays verification against the retained result. An accepted repair can export the tested application and a separate principle for another project. The operator retains independent digests and controls access to private checks. A shared principle alone cannot prove coaching benefit or a team advantage.
+## Comparing reviews on historical defects
+
+The [historical review study](docs/review-study.md) checks that an original revision has both failing and passing tests and that its known fix passes every method. The operator retains the source history, input digests, reviewer assignments and scoring rules before issuing a case. Reviewers receive the same draft. Only the guided reviewer receives the registered advice.
+
+Each review pays for the initial answer and one revision. The scorer repeats the tests in fresh offline sandboxes and compares corrections and regressions both against the original source and against the first answer. An advantage requires more completed repairs on every registered set. Worker assignments, timing and model identity remain operator records. An unchanged correct answer cannot demonstrate a coaching gain.

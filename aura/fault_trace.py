@@ -1,4 +1,4 @@
-"""Repeatable per-test line coverage for trusted, local unittest exercises.
+"""Repeatable per-test outcomes and coverage for trusted, local unittest exercises.
 
 Each observation runs inside trial_sandbox. Tests share an interpreter with
 the application, so the observations do not authenticate hostile code.
@@ -15,11 +15,14 @@ from .engineering import MAX_BYTES, unique_object
 
 _TARGETS = ('core.py', 'pipeline.py')
 _FILES = {*_TARGETS, 'cli.py', 'README.md'}
+_SOLUTION = ('solution.py',)
 
 _RUN = """
 import contextlib, dis, importlib, inspect, io, json, os, sys, unittest
 
-targets = {os.path.abspath(name): name for name in ('core.py', 'pipeline.py')}
+targets = {os.path.abspath(name): name for name in sys.argv[2:]}
+single = len(targets) == 1
+del sys.argv[2:]
 source = os.path.abspath(sys.argv[1] + '.py')
 contexts = {'assertRaises', 'assertRaisesRegex', 'assertWarns', 'assertWarnsRegex',
             'assertLogs', 'assertNoLogs'}
@@ -56,6 +59,8 @@ def observe(frame, event, arg):
             # As in test_oracle, count a bare assert only if its guard runs.
             if code not in branches:
                 branches[code] = assertion_guards(code)
+            # CPython 3.13 needs a local trace before enabling opcode events.
+            frame.f_trace = observe
             frame.f_trace_opcodes = bool(branches[code])
         if event == 'opcode' and frame.f_lasti in branches[code]:
             result.checked = True
@@ -97,11 +102,14 @@ class Measurement(unittest.TestResult):
         sys.settrace(None)
         if active is not observe or self.passed is None:
             raise ValueError()
-        rows[test.id()] = dict(passed=self.passed,
-                               lines={k:sorted(v) for k,v in self.lines.items()})
+        rows[test.id()] = self.passed if single else dict(
+            passed=self.passed, lines={k:sorted(v) for k,v in self.lines.items()})
         super().stopTest(test)
 
 with contextlib.redirect_stdout(io.StringIO()):
+    if single:
+        # A broken solution is not a suite of failed tests, even for lazy imports.
+        importlib.import_module('solution')
     module = importlib.import_module(sys.argv[1])
     loader = unittest.TestLoader()
     suite = loader.loadTestsFromModule(module)
@@ -139,18 +147,22 @@ def _inventory(suite, module):
     return ids
 
 
-def _observe(files, module, ids):
+def _observe(files, module, ids, targets):
     with TemporaryDirectory() as folder:
         root = Path(folder)
         for name, body in files.items():
             (root / name).write_bytes(body.encode())
-        status, out, err = trial_sandbox.run(root, ['-c', _RUN, module])
+        status, out, err = trial_sandbox.run(root, ['-c', _RUN, module, *targets])
     if type(status) is not int or status or err != '' or type(out) is not str or len(out) >= 65536:
         raise ValueError()
     rows = json.loads(out, object_pairs_hook=unique_object)
     if type(rows) is not dict or rows.keys() != ids:
         raise ValueError()
-    limits = {name: len(files[name].splitlines()) for name in _TARGETS}
+    if targets == _SOLUTION:
+        if any(type(passed) is not bool for passed in rows.values()):
+            raise ValueError()
+        return rows
+    limits = {name: len(files[name].splitlines()) for name in targets}
     for row in rows.values():
         if (type(row) is not dict or row.keys() != {'passed', 'lines'}
                 or type(row['passed']) is not bool or type(row['lines']) is not dict
@@ -166,15 +178,10 @@ def _observe(files, module, ids):
     return rows
 
 
-def trace(files: dict[str, str], suite: str, *, private=False) -> dict:
-    """Return each test's outcome and sorted core/pipeline line numbers.
-
-    Passing tests must execute both tracked code and an assertion. Errors
-    and failed assertions are negative outcomes. Incomplete or inconsistent
-    measurements raise ValueError without forwarding diagnostics or source.
-    """
+def _trace(files, suite, private, targets):
     try:
-        if (type(files) is not dict or files.keys() != _FILES or type(private) is not bool
+        expected = _FILES if targets == _TARGETS else set(targets)
+        if (type(files) is not dict or files.keys() != expected or type(private) is not bool
                 or any(type(name) is not str for name in files)):
             raise ValueError()
         module = 'test_hidden' if private else 'test_public'
@@ -184,9 +191,29 @@ def trace(files: dict[str, str], suite: str, *, private=False) -> dict:
                     or '\x00' in body or len(body.encode()) > MAX_BYTES):
                 raise ValueError()
         ids = _inventory(suite, module)
-        rows = _observe(sources, module, ids)
-        if rows == _observe(sources, module, ids):
+        rows = _observe(sources, module, ids, targets)
+        if rows == _observe(sources, module, ids, targets):
             return dict(sorted(rows.items()))
     except (OSError, SyntaxError, ValueError, TypeError, RuntimeError, OverflowError):
         pass
     raise ValueError('incomplete or inconsistent isolated trace')
+
+
+def trace(files: dict[str, str], suite: str, *, private=False) -> dict:
+    """Return each test's outcome and sorted core/pipeline line numbers.
+
+    Passing tests must execute both tracked code and an assertion. Errors
+    and failed assertions are negative outcomes. Incomplete or inconsistent
+    measurements raise ValueError without forwarding diagnostics or source.
+    """
+    return _trace(files, suite, private, _TARGETS)
+
+
+def trace_solution(source: str, suite: str) -> dict[str, bool]:
+    """Replay test_hidden.py against solution.py and return outcomes by full ID.
+
+    Passes require solution execution and an assertion. Test failures and errors
+    return False. Import failures, incomplete runs and unstable outcomes raise
+    ValueError without forwarding diagnostics or source.
+    """
+    return _trace({'solution.py': source}, suite, True, _SOLUTION)

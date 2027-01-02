@@ -1259,6 +1259,23 @@
       "start": 1111,
       "end": 1115,
       "sha256": "0c941915ea00f9d73e22d444f811c1a43c7d8be1f533727cafef34b9ae4859a6"
+    },
+    {
+      "heading": "## Comparing reviews on historical defects",
+      "checks": [
+        "E3",
+        "E5",
+        "E8",
+        "O4",
+        "O7",
+        "O10",
+        "T1",
+        "T9",
+        "T10"
+      ],
+      "start": 1116,
+      "end": 1120,
+      "sha256": "bfa0dc50adcc854de80a32ea38e4b36de98e256ce17152d5a15dd4f566aa2038"
     }
   ]
 }
