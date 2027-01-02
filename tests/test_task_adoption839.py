@@ -248,3 +248,73 @@ class Scoped(TestCase):
         self.q.cancel()
         with self.assertRaisesRegex(ValueError,'accepted mission'):
             self.service.use(token,'dispatch','a')
+
+    def test_two_isolated_clients_cannot_see_operator_or_sibling_token(self):
+        # Real local Linux mount/process isolation, with a trusted owner mediating
+        # the requests. This is not a test of distinct host UIDs or a service API.
+        from aura import trial_sandbox
+        home=self.run.parent
+        script="""import json,sys
+from pathlib import Path
+print(json.dumps(dict(token=Path('capability').read_text(),action=sys.argv[1],task=sys.argv[2],
+ database_visible=Path(sys.argv[3]).exists(),sibling_visible=Path(sys.argv[4]).exists())))
+"""
+        clients={}
+        for label,role,task,dispatch_allowed in (
+            ('left','engineering-1','a',False),('right','engineering-2','c',True)):
+            folder=home/label
+            folder.mkdir(mode=0o700)
+            token=self.service.issue(role,task,allow_dispatch=dispatch_allowed)
+            (folder/'capability').write_text(token)
+            (folder/'client.py').write_text(script)
+            clients[label]=(folder,token)
+        for label,action,task,expected in (
+            ('left','view','a',True),('left','view','c',False),
+            ('left','dispatch','a',False),('right','view','c',True),
+            ('right','view','a',False),('right','dispatch','c',True)):
+            with self.subTest(label=label,action=action,task=task):
+                folder,token=clients[label]
+                sibling=clients['right' if label=='left' else 'left'][0]/'capability'
+                status,stdout,stderr=trial_sandbox.run(folder,
+                    ['client.py',action,task,str(self.run/'run.db'),str(sibling)])
+                self.assertEqual(status,0,stderr)
+                request=json.loads(stdout)
+                self.assertFalse(request['database_visible'] or request['sibling_visible'])
+                self.assertEqual(request['token'],token)
+                if expected:
+                    outcome=self.service.use(request['token'],request['action'],request['task'])
+                    self.assertEqual(outcome['task'],task)
+                    self.assertNotIn('ticket',outcome)
+                    self.assertFalse(outcome['approval_granted'])
+                else:
+                    with self.assertRaises(ValueError):
+                        self.service.use(request['token'],request['action'],request['task'])
+        self.service.revoke(clients['right'][1])
+        with self.assertRaises(ValueError):
+            self.service.use(clients['right'][1],'view','c')
+
+    def test_private_cli_grants_survive_separate_processes(self):
+        import stat
+        import subprocess
+        import sys
+        def cmd(*args):
+            return subprocess.run([sys.executable,'-BS','-m','aura.scoped',str(self.run),*map(str,args)],
+                                  cwd=ROOT,capture_output=True,text=True,timeout=15)
+        a=self.run.parent/'a.token'
+        b=self.run.parent/'b.token'
+        p=cmd('issue','engineering-1','a','--token-file',a)
+        self.assertEqual(p.returncode,0,p.stderr)
+        self.assertEqual(stat.S_IMODE(a.stat().st_mode),0o600)
+        self.assertNotIn(a.read_text(),p.stdout+p.stderr)
+        p=cmd('issue','engineering-2','c','--allow-dispatch','--token-file',b)
+        self.assertEqual(p.returncode,0,p.stderr)
+        self.assertNotIn(b.read_text(),p.stdout+p.stderr)
+        self.assertEqual(json.loads(cmd('view','a','--token-file',a).stdout)['task'],'a')
+        for args in [('view','c','--token-file',a),('dispatch','a','--token-file',a),
+                     ('issue','engineering-1','a','--token-file',a)]:
+            p=cmd(*args)
+            self.assertEqual(p.returncode,2)
+        p=cmd('dispatch','c','--token-file',b)
+        self.assertEqual(json.loads(p.stdout)['state'],'QUEUED')
+        self.assertEqual(cmd('revoke','--token-file',b).returncode,0)
+        self.assertEqual(cmd('view','c','--token-file',b).returncode,2)

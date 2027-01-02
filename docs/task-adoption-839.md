@@ -35,7 +35,7 @@ python3 -BS -m aura.scoped RUN revoke --token-file PRIVATE_TOKEN
 
 These commands are for the trusted operator or an operator-mediated call boundary. The grant store keeps only a token hash. It serializes revocation and authorized calls, checks mission identity and rejects a revoked, expired, wrong-task or wrong-action token. Never publish a token, the run database or the grant store. An existing authorized action may finish before revocation commits.
 
-The existing operator CLI and run files remain trusted local interfaces. The capability does not isolate mutually untrusted OS users with filesystem access and does not implement a network broker or authentication. Do not expose owner/direct commands to teammates. Real cross-user host/service isolation is still an open PC2 gate.
+The existing operator CLI and run files remain trusted local interfaces. The capability does not isolate mutually untrusted OS users with filesystem access and does not implement a network broker or authentication. Do not expose owner/direct commands to teammates. The local PC2 qualification tests separate isolated clients, with distinct capabilities and operator mediation. Distinct host-user and managed-service isolation remain a deployment gap; the tests do not establish either.
 
 ## Validate
 
@@ -44,4 +44,4 @@ python3 -BS -m unittest -v tests.test_task_adoption839
 python3 -BS -m tools.adoption --base HEAD
 ```
 
-The test transport substitutes known local fixture responses and checks real queue dispatch, budget/receipt binding, no fallback, independent verification and scoped delegation. It is not live inference or paid/provider qualification.
+The test transport substitutes known local fixture responses and checks real queue dispatch, budget/receipt binding, no fallback, independent verification and scoped delegation. Revision 2 also exercises two separate isolated clients, denial of direct operator/sibling file visibility, and the token-file lifecycle across CLI processes. It is not live inference, paid/provider qualification or a multi-user service security qualification.

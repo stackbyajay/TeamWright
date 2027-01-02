@@ -1,6 +1,6 @@
 # TeamWright adoption checklist
 
-**v0.8.39 · Revision 1 · 2 January 2027**
+**v0.8.39 · Revision 2 · 2 January 2027**
 Owner approval remains separate from technical review. This checklist tracks the behavior we want from each reference. It does not award points for installing software or adding tests.
 
 ## Progress
@@ -18,7 +18,7 @@ A checked item has met its stated scope. An unchecked item names the remaining t
 | N1 | 0.8.37 | [x] Noodle scheduling scenarios. Preserve review ownership, reject duplicate submission and integrate once after reopen. | [Three Python tests](../tests/test_noodle_contracts.py) exercise the existing queue. |
 | N2 | 0.8.41 | [ ] Compare Noodle scheduling and isolated worktrees with the local queue. | Matched projects, capacity, cancellation, recovery and conflict handling. One scheduler per run. |
 | PC1 | 0.8.39 | [x] Paperclip per-task model and effort. Bound escalation to one approved job. | [Task tests](../tests/test_task_adoption839.py) check one explicit local override, zero hosted budget, denied routes, backoff, receipt replay and return to defaults. No automatic paid fallback or live hosted work. |
-| PC2 | 0.8.39 | [ ] Scoped delegation. Restrict teammate visibility and authority. | [Scoped trials](../tests/test_task_adoption839.py) reject sibling access, wrong actions, revoked grants and expired grants, and preserve queue dependency checks. Cross-user host/service isolation remains open. |
+| PC2 | 0.8.39 | [x] Scoped delegation. Restrict teammate visibility and authority in the trusted operator-mediated local workflow. | [Scoped trials](../tests/test_task_adoption839.py) validate separate sandbox clients, wrong-task and wrong-action denials, revocation across processes, private tokens and dependency gates. Distinct host accounts and a managed-service broker remain unqualified. |
 | PC3 | 0.8.37 | [x] Expired ownership. A replacement review or integration supersedes a stale result. | [LeaseRecovery](../tests/test_paperclip_contracts.py) checks both late success and late failure. |
 | PC4 | 0.8.37 | [x] Ambiguous timeouts. Resume proven unstarted work and hold uncertain reservations. | [DispatchBoundary](../tests/test_paperclip_contracts.py) uses a simulated transport. |
 | TW1 | 0.8.42 | [ ] Demonstrate repeatable engineering value on fresh tasks. | Preselect two sets with weak drafts and correct controls. Match model and total limits. Require more full solves on both. |
@@ -59,3 +59,4 @@ Use the parent commit as the base when checking after commit. Each revision reco
 | 0.8.38 | 1 | PS3 partial, PS4 local behavior tested. pstack and Noodle unchanged at the observed revisions. Adapted the Paperclip identity check without adding dependencies. | Seven of eight deliveries passed. One rejected response was reconstructed after an edit. The comparison stays on hold. No human split, verified token parity or gain over solo. | 97/120 unchanged. E37 O37 T23. |
 | 0.8.38 | 2 | PS3 follow-up. Rechecked all three upstream heads, unchanged since revision 1. | Four fresh workers delivered two passing assemblies for the human-selected split. Selection followed a preliminary result. Preserve the original hold. No causal advantage established. | 97/120 unchanged. E37 O37 T23. |
 | 0.8.39 | 1 | PC1 and PC2 candidate. pstack and Noodle heads unchanged; Paperclip master observed at 07be3d6. Retain all earlier pins. | 15 focused offline tests passed, including real queue replay with mocked local transport. Full regression of this frozen tree remains the release gate. No live provider dispatch or cross-user host isolation claimed. | 97/120 unchanged. E37 O37 T23. |
+| 0.8.39 | 2 | PC2 local qualification: retain revision 1 and add isolated client and CLI lifecycle controls. Upstream pins unchanged at the previous observation. | Revision 1 passed all 2,748 isolated Linux methods, including 2,733 baseline methods. Revision 2 focused tests passed 17/17. Local capabilities remain operator-mediated; real host-user or service isolation is NOT TESTED. Full regression of this revision is required before the next version. | 97/120 unchanged. E37 O37 T23. |
