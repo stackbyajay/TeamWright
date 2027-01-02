@@ -6,6 +6,10 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## Checking v0.8.36 on macOS
+
+Use the [portable validation guide](docs/mac-validation.md) with Python 3.12 on a fresh checkout of the Mac validation branch. It checks the full original test inventory and runs a limited offline selection. The standard full suite needs Linux x86-64 isolation. A portable pass leaves Linux qualification and model execution untested.
+
 ## v0.8.36 · Measure what independent review changes
 
 [Replay a historical defect](docs/review-study.md) against its original and fixed revisions. Preserve a first attempt and compare self-review, independent review and a review with advice. The report separates new fixes from regressions and checks whether a peer wins on both problem sets.
