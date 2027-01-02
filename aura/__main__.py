@@ -278,12 +278,14 @@ def main(argv=None):
         if name in ('verify','join'):
             cmd.add_argument('--reviewer',required=True)
             cmd.add_argument('--trusted-code',required=True,action='store_true')
-    from . import team, retrospective
+    from . import team, retrospective, decisions, review_match
     from . import workforce, onboarding, knowledge, accountability
     for module in (workforce, onboarding, knowledge, accountability):
         module.add_cli(sub)
     team.add_cli(sub)
     retrospective.add_cli(sub)
+    decisions.add_cli(sub)
+    review_match.add_cli(sub)
     a = parser.parse_args(argv)
     if hasattr(a,'handler'):
         result = a.handler(a)

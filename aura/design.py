@@ -135,7 +135,7 @@ def design(spec, cap=None, budget=None, *, allocate_reviews=True):
     required = {'goal','outcome','constraints','questions','inputs','contracts','limits'}
     require(isinstance(spec,dict) and required <= spec.keys() <= required | {
                 'wav_prediction','deadline_minutes','routing','capacity','management','review',
-                'delegation','deliverables','application'},
+                'delegation','deliverables','application','planned_cap'},
             'supply a goal, outcome, constraints, questions, inputs, contracts and limits')
     require(text(spec['goal']) and text(spec['outcome']) and isinstance(spec['constraints'], list)
             and spec['constraints'] and all(map(text,spec['constraints'])), 'clarify outcome and constraints')
@@ -194,7 +194,15 @@ def design(spec, cap=None, budget=None, *, allocate_reviews=True):
                             fits_deadline=deadline is None or bound<=deadline))
     possible = [o for o in options if o['fits_deadline']]
     preferred = [o for o in possible if target and o['high'] <= target]
-    if preferred:
+    if 'planned_cap' in spec:
+        planned = spec['planned_cap']
+        require(type(planned) is int and 1 <= planned <= slots
+                and not {'routing', 'management', 'wav_prediction', 'application'} & spec.keys(),
+                'use an available planned cap for a plain local design')
+        selected = options[planned - 1]
+        possible = [selected] if selected['fits_deadline'] else []
+        reason = 'Use the proposed staffing count within the current slot and deadline limits.'
+    elif preferred:
         selected = preferred[0]
         reason = 'Fewest concurrent slots meeting the advisory high scenario target.'
     elif deadline is not None and possible:
@@ -205,7 +213,9 @@ def design(spec, cap=None, budget=None, *, allocate_reviews=True):
         reason = 'Fastest high scenario, then fastest low scenario, then fewest slots.'
     blocks = []
     if not possible:
-        if policy:
+        if 'planned_cap' in spec:
+            blocks.append('The proposed staffing count exceeds the deadline. Review the split or staffing.')
+        elif policy:
             blocks.append('No tested slot count meets the explicit deadline with these assignments. Review the split or deadline.')
         else:
             blocks.append('No staffing option meets the conservative deadline. Reduce scope or change the deadline.')

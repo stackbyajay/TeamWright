@@ -1225,6 +1225,22 @@
       "start": 1101,
       "end": 1105,
       "sha256": "5fb65fda4e82697dec9c16ae0029cc9b4b130d35b540c5a3e2e9fc2b42fe6cf5"
+    },
+    {
+      "heading": "## Staffing decisions and measured progress",
+      "checks": [
+        "O1",
+        "O2",
+        "O7",
+        "O9",
+        "O10",
+        "T1",
+        "T9",
+        "T10"
+      ],
+      "start": 1106,
+      "end": 1110,
+      "sha256": "26ed316808eb119ee88219ab76f9a86543284ecfdaaad3b78ffdc52960ca565f"
     }
   ]
 }

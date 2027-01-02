@@ -1103,3 +1103,8 @@ The reviewer supplies a decision on the pinned result. Only accepted evidence ca
 The [requirements planner](docs/requirement-planning.md) reads explicit products and acceptance checks. It holds unresolved decisions, unrecognised statements and inconsistent dependencies. It compares connected groups of at most three products and gives each elevated product a separate owner. Every eligible split uses the existing effort estimates and deadline checks.
 
 A draft links each check to a source line, its owner and the final deliveries that depend on it. Revising a draft replays its inputs and traces effects through the old and new dependencies. The exported design still needs project fixtures and fresh agreement. Neither the planning digest nor the schedule proves the quality of a proposed split in operation.
+## Staffing decisions and measured progress
+
+The [local decision command](docs/decisions.md) compares staffing options using prior verified missions of the selected mode. The ordinary planning deadline and confirmation step remain in force. A separate target selects a feasible proposal or holds the work. The observer reconstructs the decision and checks current progress without issuing or cancelling a ticket.
+
+The paired review scorer charges the common first submission to both the original author and the independent review arm. It checks method coverage, worker separation, lineage and stage limits. It relies on the operator for the original records and cannot infer model cost or prove who performed the work.
