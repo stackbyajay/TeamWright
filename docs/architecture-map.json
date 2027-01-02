@@ -1163,6 +1163,22 @@
       "start": 1081,
       "end": 1085,
       "sha256": "87fc6d8101c655ead829b57cc6fc27907c9ee320bcea47fd58c0e4cd62fe9614"
+    },
+    {
+      "heading": "## Resuming a bounded application repair",
+      "checks": [
+        "E3",
+        "E4",
+        "E5",
+        "E10",
+        "O3",
+        "O4",
+        "O6",
+        "O10"
+      ],
+      "start": 1086,
+      "end": 1090,
+      "sha256": "31c6fb5108eda4acb739df1b3a40d97444b5a51ed36c35c4f356b129c207f3f2"
     }
   ]
 }
