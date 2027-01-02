@@ -6,6 +6,14 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.36 · Measure what independent review changes
+
+[Replay a historical defect](docs/review-study.md) against its original and fixed revisions. Preserve a first attempt and compare self-review, independent review and a review with advice. The report separates new fixes from regressions and checks whether a peer wins on both problem sets.
+
+```sh
+python3 -BS -m aura review-study --help
+```
+
 ## v0.8.35 · Diagnose and review a multi-file repair
 
 [Investigate a failing project](docs/debug-project.md) using per-test line coverage. Save the diagnosis, hand it to an engineer and check which edits are needed. An independent reviewer can replay the proposed fix, export a tested ZIP and share one reviewed principle with another project.
