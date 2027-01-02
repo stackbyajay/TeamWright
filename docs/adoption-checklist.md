@@ -1,6 +1,6 @@
 # TeamWright adoption checklist
 
-**v0.8.39 · Revision 2 · 2 January 2027**
+**v0.8.40 · Revision 1 · 2 January 2027**
 Owner approval remains separate from technical review. This checklist tracks the behavior we want from each reference. It does not award points for installing software or adding tests.
 
 ## Progress
@@ -13,7 +13,7 @@ A checked item has met its stated scope. An unchecked item names the remaining t
 | PS2 | 0.8.37 | [x] Attack the premise. Test an assumption with an independent calculation after repeated misses. | [Review guidance](../skills/engineering/probe-review.md) exposed a previously missed rounding error on a replay. Fresh transfer remains open under TW1. |
 | PS3 | 0.8.38 | [ ] Swarm. Compare agent and human task splits under identical total limits. | The [pilot](arena.md) compared a planner with a fixed split. One of two planner teams delivered. A malformed function blocked the other. A later human split delivered two of two on the same tasks. A prospective blind comparison is still open. |
 | PS4 | 0.8.38 | [x] Arena. Compare multiple proposed solutions, then verify the combined change. | [A controlled test](../tests/test_arena.py) combines two failing proposals into a passing result. The pilot retained both proposals and charged reviewers. Two results matched a single proposal and tied solo. No ranked win. |
-| PS5 | 0.8.40 | [ ] Correct. Turn a recurring error into a durable guard. | Prove the guard catches the historical fault and a new variant without rejecting correct controls. |
+| PS5 | 0.8.40 | [x] Correct. Guard against partial or invalid passing test inventories at adoption qualification. | [Retained inventory](retained-inventory-840.md) reconstructs two documented verification fault classes and rejects a new same-count substitution. Valid unchanged and additive inventories pass. The full pinned release gate must pass before advancement. |
 | PS6 | 0.8.42 | [ ] Create verification skill. Validate the delivered application through the recipient's actual workflow. | Repeat from a clean install on unseen projects, including one broken package. |
 | N1 | 0.8.37 | [x] Noodle scheduling scenarios. Preserve review ownership, reject duplicate submission and integrate once after reopen. | [Three Python tests](../tests/test_noodle_contracts.py) exercise the existing queue. |
 | N2 | 0.8.41 | [ ] Compare Noodle scheduling and isolated worktrees with the local queue. | Matched projects, capacity, cancellation, recovery and conflict handling. One scheduler per run. |
@@ -60,3 +60,4 @@ Use the parent commit as the base when checking after commit. Each revision reco
 | 0.8.38 | 2 | PS3 follow-up. Rechecked all three upstream heads, unchanged since revision 1. | Four fresh workers delivered two passing assemblies for the human-selected split. Selection followed a preliminary result. Preserve the original hold. No causal advantage established. | 97/120 unchanged. E37 O37 T23. |
 | 0.8.39 | 1 | PC1 and PC2 candidate. pstack and Noodle heads unchanged; Paperclip master observed at 07be3d6. Retain all earlier pins. | 15 focused offline tests passed, including real queue replay with mocked local transport. Full regression of this frozen tree remains the release gate. No live provider dispatch or cross-user host isolation claimed. | 97/120 unchanged. E37 O37 T23. |
 | 0.8.39 | 2 | PC2 local qualification: retain revision 1 and add isolated client and CLI lifecycle controls. Upstream pins unchanged at the previous observation. | Revision 1 passed all 2,748 isolated Linux methods, including 2,733 baseline methods. Revision 2 focused tests passed 17/17. Local capabilities remain operator-mediated; real host-user or service isolation is NOT TESTED. Full regression of this revision is required before the next version. | 97/120 unchanged. E37 O37 T23. |
+| 0.8.40 | 1 | PS5. Adopt the pstack Correct rule pattern at the release gate. Earlier upstream pins retained. | Revision 2 of 0.8.39 passed all 2,750 methods, retaining every 0.8.38 and 0.8.39 rev1 method. Six new regression controls and all seven previous host-validator controls passed. Historical fault classes reconstructed; original raw incident bytes unavailable. Full pinned first-parent retention and qualification required. | 97/120 unchanged. E37 O37 T23. |

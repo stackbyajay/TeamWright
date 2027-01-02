@@ -104,6 +104,55 @@ def collect(parts):
     return names
 
 
+def baseline_inventory(folder, report_digest, commit, tree):
+    """Verify a previously qualified full inventory against external pins.
+
+    A report is evidence, not a host attestation. The operator must obtain the
+    digest independently. A portable subset cannot stand in for a full run.
+    """
+    require(re.fullmatch('[0-9a-f]{64}', report_digest), 'full report digest required')
+    raw = (folder / 'report.json').read_bytes()
+    require(sha(raw) == report_digest, 'prior report digest differs')
+    report = json.loads(raw)
+    require(isinstance(report, dict) and report.get('status') == 'PASS'
+            and report.get('system') == 'Linux' and report.get('uid_nonzero') is True
+            and report.get('commit') == commit and report.get('tree') == tree
+            and type(report.get('tests')) is int, 'prior report scope or parent differs')
+    inventory = (folder / 'tests.txt').read_bytes()
+    names = inventory.decode('utf-8').splitlines()
+    require(names and names == sorted(set(names)) and
+            all(name.startswith('tests.') and not any(c.isspace() for c in name) for name in names)
+            and inventory == ''.join(name + '\n' for name in names).encode()
+            and report['tests'] == len(names) and report.get('tests_sha256') == sha(inventory),
+            'invalid prior passing inventory')
+    return dict(commit=commit, tree=tree, tests=len(names),
+                tests_sha256=sha(inventory), report_sha256=report_digest), frozenset(names)
+
+
+def retain_inventory(names, prior):
+    """Do not exchange an earlier passing method for a new one."""
+    record, expected = prior
+    missing = expected.difference(names)
+    require(not missing, f'{len(missing)} prior passing methods absent')
+    return dict(record, retained=len(expected), added=len(set(names) - expected))
+
+
+def parent_pins(root, commit, env):
+    pins = subprocess.check_output(
+        ['git', '--no-optional-locks', 'rev-parse', '--verify', '--end-of-options', commit + '^'],
+        cwd=root, env=dict(env, GIT_CONFIG_NOSYSTEM='1', GIT_NO_REPLACE_OBJECTS='1',
+                           GIT_ALLOW_PROTOCOL='file', GIT_TERMINAL_PROMPT='0'),
+        stdin=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=60).decode().strip()
+    tree = subprocess.check_output(
+        ['git', '--no-optional-locks', 'rev-parse', '--verify', '--end-of-options', pins + '^{tree}'],
+        cwd=root, env=dict(env, GIT_CONFIG_NOSYSTEM='1', GIT_NO_REPLACE_OBJECTS='1',
+                           GIT_ALLOW_PROTOCOL='file', GIT_TERMINAL_PROMPT='0'),
+        stdin=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=60).decode().strip()
+    require(all(re.fullmatch('[0-9a-f]{40}', pin) for pin in (pins, tree)), 'invalid parent pins')
+    return pins, tree
+
+
+
 # Fresh network namespace. Local HTTP test fixtures require its loopback device.
 # Clear ambient capabilities before executing the ordinary, unprivileged runner.
 _LOOPBACK = """
@@ -129,9 +178,10 @@ def execute(root, env, log, args, timeout):
                                        stdin=subprocess.DEVNULL, stderr=errors)
 
 
-def validate(commit, tree, output):
+def validate(commit, tree, output, *, prior_result=None, prior_report_sha256=None):
     require(sys.platform == 'linux' and os.getuid() != 0 and os.geteuid() != 0,
             'use a dedicated non-root Linux account')
+    require((prior_result is None) == (prior_report_sha256 is None), 'provide both prior result and digest')
     require(not output.is_symlink(), 'output cannot be a link')
     output = output.resolve()
     require(not output.is_relative_to(ROOT), 'output must be outside the checkout')
@@ -142,6 +192,8 @@ def validate(commit, tree, output):
         home.mkdir()
         env = dict(PATH=os.defpath, HOME=str(home), LC_ALL='C.UTF-8', PYTHONDONTWRITEBYTECODE='1')
         checkout(ROOT, source, commit, tree, env)
+        prior = (baseline_inventory(prior_result, prior_report_sha256, *parent_pins(ROOT, commit, env))
+                 if prior_result is not None else None)
         def shard(index):
             part = scratch / f'suite-{index}'
             part.mkdir()
@@ -159,6 +211,7 @@ def validate(commit, tree, output):
         inventory = ''.join(name + '\n' for name in names).encode()
         with (output / 'tests.txt').open('xb') as passed:
             passed.write(inventory)
+        retention = retain_inventory(names, prior) if prior is not None else None
         run = scratch / 'qualification'
         raw = execute(source, env, output / 'qualification.log',
                       ['-m', 'tools.qualify830', '--trusted-code', run], 300)
@@ -174,6 +227,8 @@ def validate(commit, tree, output):
                   system=platform.system(), machine=platform.machine(), uid_nonzero=True,
                   tests=len(names), tests_sha256=sha(inventory), evidence_sha256=sha(evidence),
                   archive_sha256=sha(delivery))
+    if retention is not None:
+        report['prior_inventory'] = retention
     with (output / 'report.json').open('x', encoding='utf-8') as file:
         print(json.dumps(report, sort_keys=True, indent=2), file=file)
     return report
@@ -185,9 +240,12 @@ def main():
     parser.add_argument('--commit', required=True)
     parser.add_argument('--tree', required=True)
     parser.add_argument('--output', type=Path, required=True, help='new folder outside checkout')
+    parser.add_argument('--prior-result', type=Path, help='independently qualified first-parent full result')
+    parser.add_argument('--prior-report-sha256', help='independently pinned digest of the prior report')
     args = parser.parse_args()
     try:
-        report = validate(args.commit, args.tree, args.output)
+        report = validate(args.commit, args.tree, args.output, prior_result=args.prior_result,
+                          prior_report_sha256=args.prior_report_sha256)
     except (OSError, ValueError, tarfile.TarError, subprocess.SubprocessError) as exc:
         parser.exit(2, f'Validation stopped ({type(exc).__name__}). Check the pins, checkout and local logs.\n')
     print(json.dumps(report, indent=2))

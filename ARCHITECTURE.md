@@ -1136,3 +1136,7 @@ The local selector uses public tests and votes to choose whole functions. An ext
 A confirmed design may [pin one local task override](docs/task-adoption-839.md) within its source profile, skill and effort constraints. A recorded cooldown prevents early reservation. The worker checks the current route, transport and limits before pickup; receipts bind the task's actual parameters. No hosted escalation or automatic fallback is granted.
 
 An operator-issued capability binds one accepted mission, manager, task, allowed action and expiry. The operator-mediated interface rejects expired, revoked and wrong-task capabilities. It projects only task metadata and preserves the existing dispatch checks. The trusted local operator interfaces remain unchanged; OS-level cross-user isolation is unverified.
+
+## Adoption release inventory retention
+
+An adoption advance requires independently pinned full first-parent qualification and confirms each prior passing test ID among current actual successes. [Rule G1](docs/retained-inventory-840.md) rejects missing or altered inventories before recipient qualification. It preserves the standalone host check and does not change runtime authorization, test execution isolation or architecture scoring.
