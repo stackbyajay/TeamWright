@@ -1211,6 +1211,20 @@
       "start": 1096,
       "end": 1100,
       "sha256": "599c8c92338e96e2629a3c8ae167ec968452e7a58b9b233ad73355ec50d20457"
+    },
+    {
+      "heading": "## Choosing ownership from requirements",
+      "checks": [
+        "O1",
+        "O2",
+        "O9",
+        "O10",
+        "T1",
+        "T6"
+      ],
+      "start": 1101,
+      "end": 1105,
+      "sha256": "5fb65fda4e82697dec9c16ae0029cc9b4b130d35b540c5a3e2e9fc2b42fe6cf5"
     }
   ]
 }
