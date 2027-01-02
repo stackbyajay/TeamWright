@@ -1,0 +1,14 @@
+{
+  "name": "stationery",
+  "requirement": "Each delivery adds pages. Each pad contains 10 pages and each box contains 6 pads. Show 3 credits per whole pad in the current box.",
+  "stages": ["feed", "pads", "mark"],
+  "files": {
+    "feed.py": "def feed(s, e): return s + e\n",
+    "pads.py": "def pads(x): return x // 10\n",
+    "mark.py": "def mark(x): return 3 * x\n"
+  },
+  "cases": [
+    [0, [1, 9, 49, 1, 10], [0, 3, 15, 0, 3]],
+    [59, [1, 99], [0, 9]]
+  ]
+}

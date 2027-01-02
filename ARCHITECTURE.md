@@ -1056,3 +1056,20 @@ The original adapter and independent checks remain fixed. Corrected behavior mus
 The [reviewed correction](docs/row810.md) uses two local model contexts. A coordinator checks the review and passes only verbatim observations to a separate developer. The workflow records each request, its usage and the exact handoff.
 
 The developer gets one reply. Repeated source stops before execution. Changed code follows the existing inspection, independent acceptance and join path. The diagnostic reviewer has no approval role.
+## Qualification, verification and recovery
+
+The qualification runner keeps diagnosis and repair attempts separate. Only a confirmed budget and an unspent slot can release a new request. A transport failure is recorded as an uncertain outcome. Local workers write the intent before dispatch and keep the receipt apart from the submitted code. Automatic replay must never turn an interrupted paid request into a fresh call.
+
+The independent verifier compares accepted source, behaviour and previous passes. The [record of earlier findings](docs/knowledge.md) and the [repair workflow](docs/stream-repair.md) retain failed proposals and prior working files. Evidence from controlled repairs cannot establish new model capability by itself.
+## Customer approval and local proposals
+
+The [discussion](docs/discussion.md) asks for unresolved information and a separate confirmation of the latest recap. A local model can suggest facts. Recognising every conflict in natural language remains an open problem. A reviewer must withhold approval if the recap is wrong.
+
+In the [local engineering pilot](docs/local-delivery.md), a confirmed discussion and a technical contract become two separate chats for planning and implementation. A proposal is checked in a disposable environment. This path uses supplied technical interfaces and has not established repeatable delivery through the normal mission queue.
+## One correction and an independent test writer
+
+The [correction](docs/local-correction.md) keeps the earlier proposal intact. A separate tester can receive the confirmed public goal, contract, callable interface and observed failure in a new context. The tester receives no implementation, developer tests, private checks or reference answer. Review the exact outgoing request before using a single local turn. The test writer cannot modify a submission or grant approval.
+
+Run the unchanged test on the old and corrected programs in separate disposable directories. An assertion must expose the reported defect. Errors that stop the test before the assertion give no credit. A test that passes both versions supplies no proof of repair. Report failures from the original author separately. A later assisted result never replaces a first-attempt result.
+
+The [local tester](tools/local_tester.py) reuses the engineering journal and the runner availability check. The caller retains the recorded proposal and the existing approval state. The caller must independently verify the test and the application. Claims of team advantage need matched unseen projects with identical total budgets, including management work.

@@ -168,7 +168,11 @@ def _generate(q, snapshot, name, config, destination, *, on_pickup, profile):
             from .coaching import guided
             packet = guided(packet,claim['guidance'])
             receipt.update(guide_ref=claim['guide_ref'], guided_packet=digest(packet))
-        remaining = min(claim['until'] - time.time(), config['timeout'])
+        # Pickup callbacks can outlive a guidance revision. Recheck admission
+        # before the request, without holding the workforce DB during inference.
+        from .workforce import gate
+        with gate(snapshot['plan']['scope'], name):
+            remaining = min(claim['until'] - time.time(), config['timeout'])
         if remaining <= 0:
             raise TimeoutError('assignment expired before the model call')
         predictive = limits.get('wav_prediction') in ('v1', 'v2', 'v3')

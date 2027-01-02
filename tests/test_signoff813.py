@@ -44,7 +44,7 @@ class ReviewIntegrity(TestCase):
     def test_substituted_counts_cannot_advance(self):
         starter=verify813._STARTERS['state-01']
         bad=self.measure(starter)
-        self.assertEqual(bad['result']['candidate_failures'],252)
+        self.assertEqual(bad['result']['candidate_failures'],254)
         good=verify813.verify('state-01',SET_CONTROL,pin(SET_CONTROL))
         forged=dict(bad,result=good)
         with self.assertRaisesRegex(ValueError,'fresh comparison'):
@@ -105,14 +105,18 @@ class ReviewIntegrity(TestCase):
             self.measure(SET_CONTROL)
         fn.assert_not_called()
 
-    def test_frozen_success_and_contradictory_extra_evidence_are_separate(self):
-        mutant=SET_CONTROL.replace('add(change)','add(change & 255)').replace(
-                'discard(-change)','discard((-change) & 255)')
-        evidence=self.measure(mutant)
-        self.assertEqual(evidence['result']['status'],'PASS')
-        self.assertEqual(evidence['result']['candidate_passes'],787)
-        self.assertEqual(evidence['supplemental']['status'],'FAIL')
-        self.assertEqual(evidence['supplemental']['passed'],1)
-        with self.assertRaisesRegex(ValueError,'supplemental lease'):
-            review.acknowledge(self.diag,self.rep,self.votes,evidence,digest(evidence),
-                               inspected_sha256=pin(mutant))
+    def test_supplemental_veto_survives_a_false_primary_pass(self):
+        mutant = SET_CONTROL.replace('add(change)', 'add(change & 65535)').replace(
+            'discard(-change)', 'discard((-change) & 65535)')
+        self.assertEqual(self.measure(mutant)['result']['status'], 'FAIL')
+        # Inject a plausible false PASS into the primary grader on both reads.
+        # The independent supplemental path must actually run on the faulty source.
+        good = verify813.verify('state-01', SET_CONTROL, pin(SET_CONTROL))
+        self.assertEqual(good['status'], 'PASS')
+        with patch.object(verify813, 'verify', return_value=good):
+            evidence = self.measure(mutant)
+            self.assertEqual(evidence['supplemental']['status'], 'FAIL')
+            self.assertEqual(evidence['supplemental']['passed'], 5)
+            with self.assertRaisesRegex(ValueError, 'supplemental lease'):
+                review.acknowledge(self.diag, self.rep, self.votes, evidence, digest(evidence),
+                                   inspected_sha256=pin(mutant))

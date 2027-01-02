@@ -95,6 +95,46 @@ class Knowledge(TestCase):
         with self.assertRaises(ValueError):
             k.retire(self.db, original, 'lead', reason='Retire old record.')
 
+    def test_conflicts_are_reviewed_public_topics_in_the_selected_project_only(self):
+        self.publish(scope='*', key='units', text='Use ms.')
+        self.publish(scope='radio', key='units', text='Use ns.')
+        self.publish(key='units', visibility='private', text='Private observation.')
+        self.draft(key='UNITS', text='Pending direction.')
+        self.assertEqual(k.conflicting_topics(self.view()['public']), [])
+        other = k.snapshot(self.db, 'radio')
+        self.assertEqual(k.conflicting_topics(other['public']), ['units'])
+        self.assertEqual(len(other['public']), 2)
+        self.assertEqual(len(k.history(self.db, 'radio', 'units')), 2)
+
+    def test_compatible_overlap_and_reviewed_replacement(self):
+        self.publish(scope='*', key='Width', text='Keep 24 bits.')
+        local = self.publish(key='width', text='Keep 24 bits.')
+        self.assertEqual(k.conflicting_topics(self.view()['public']), [])
+        change = self.draft(key='width', prior=local, text='Keep 16 bits.')
+        self.assertEqual(k.conflicting_topics(self.view()['public']), [])
+        k.review(self.db, change, 'qa')
+        self.assertEqual(k.conflicting_topics(self.view()['public']), ['width'])
+        self.publish(prior=change, text='Keep 24 bits.')
+        self.assertEqual(k.conflicting_topics(self.view()['public']), [])
+
+    def test_diagnostic_preserves_case_sensitive_values_and_hides_text(self):
+        for key in ('scale', 'rate'):
+            self.publish(scope='*', key=key, text='Use mW.')
+            self.publish(key=key, text='Use MW.')
+        self.db.commit()
+        parser = ArgumentParser()
+        k.add_cli(parser.add_subparsers())
+        args = parser.parse_args(['knowledge', 'show', str(self.path), 'audio'])
+        from contextlib import nullcontext
+        with patch('aura.workforce.connection', return_value=nullcontext(self.db)):
+            view = args.handler(args)
+        self.assertEqual(view['conflicting_topics'], ['rate', 'scale'])
+        self.assertNotIn('private', view)
+        with self.assertRaisesRegex(ValueError, 'conflicting public guidance') as error:
+            k.require_consistent(view['public'])
+        self.assertNotIn('mW', str(error.exception))
+        self.assertNotIn('MW', str(error.exception))
+
     def test_history_survives_retirement_and_restart(self):
         uid=self.publish()
         pending=self.draft(prior=uid, text='Use 20 bits.')

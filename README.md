@@ -6,6 +6,57 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.27 · From a request to a reviewed proposal
+
+Start with a [customer discussion](docs/discussion.md). Try giving the lead two conflicting instructions about the same file. It asks which one you want, updates the recap and waits for a separate confirmation. The reader handles simple clock times and percentage thresholds. Review the recap carefully when a request contains aliases, time zones or conditions.
+
+This release brings together the development work since v0.8.13. The [practice checks](docs/qualification813.md) cover additional boundary cases, including elapsed time that crosses midnight. The [knowledge journal](docs/knowledge.md) tracks changes to worker guidance. The [repair exercises](docs/repair-session.md) demonstrate rollback and independent checks. The optional [local proposal](docs/local-delivery.md) and [correction](docs/local-correction.md) tools keep generated source separate from the checkout.
+
+For a short offline check on Linux x86-64 with Python 3.12, run the following from the repository root.
+
+```bash
+python3 -B -m unittest tests.test_conversation tests.test_paired_delivery
+python3 -B -m aura brief "Show a warning when the battery drops below 20%."
+```
+
+The paired delivery helper builds separate developer, tester and integration requests. The team tester sees the contract alone. The final handoff retains the submitted tests. This checks file ownership and visibility. It does not measure model ability or grant permission to run a provider or deploy a project.
+
+## v0.8.25-dev · Independent regression tests
+
+Use `python3 -BS -m tools.local_tester DISCUSSION CONTRACT INTERFACE FAILURE` to preview a test-only request for an existing, confirmed local 8B proposal. CONTRACT is the original public specification. INTERFACE describes how the test can call the program. FAILURE is the observed input, result and requirement. Check the preview for source leaks or private data. Only with approval, append `--run-once` and the displayed fingerprint. Keep the same discussion directory on recovery. The request stores test source as text in `proposal/tester.json`. Follow [the independent review steps](ARCHITECTURE.md#one-correction-and-an-independent-test-writer) before accepting anything.
+
+## v0.8.24-dev · One local correction
+
+[Review a failed proposal](docs/local-correction.md) and request one local 8B correction. TeamWright keeps the original source and checks runner availability before spending a new attempt.
+
+## v0.8.23-dev · Test a local engineering proposal
+
+[Prepare a local proposal](docs/local-delivery.md) from a confirmed discussion. The program stores a plan, source and tests separately and checks the submission before review. Nothing is applied to your project.
+
+## v0.8.22-dev · Ask before preparing a brief
+
+[Read a customer request with a local model](docs/discussion.md#optional-local-ollama-reading). The lead can use one local Ollama response to help read a request. It asks for missing details and waits for a separate confirmation. The default reader still runs without a model.
+
+## v0.8.21-dev · Confirm the task before starting
+
+[Talk through a request](docs/discussion.md) with the offline team lead. It asks about gaps, restates the work and waits for confirmation. Try `python3 -B -m aura discuss runs/paper --exercise examples/intake21/stationery.json --chat` on a trusted host.
+
+## v0.8.20-dev · Reading counter requirements
+
+The [counter exercise](docs/counter-repair.md) checks what a device must remember when its display rolls over. It can reject an edit that looks correct on screen but loses the running total.
+
+## v0.8.19-dev · Stateful repair from final outputs
+
+The [offline stream exercise](docs/stream-repair.md) traces a rolling state across events and searches for a single consistent change without intermediate answer tables. A tie preserves the original source and identifies where surviving explanations first diverge, when observable in the supplied sequences.
+
+## v0.8.18-dev · Targeted integer repairs
+
+Run `python3 -B -m tools.stage_repair examples/stage18/playback.json /tmp/playback-practice` on a trusted development host. The [targeted repair guide](docs/stage-repair.md) explains the bounded edit search, independent checks and recovery. The public command makes no provider requests.
+
+## v0.8.17-dev · Offline repair practice
+
+Run `python3 -B -m tools.repair_demo` to reproduce the earlier label-printer failure, test rollback and inspect the synthetic control. The [repair session guide](docs/repair-session.md) describes recovery, evidence and the limits of repeat detection. This opt-in path has no model or queue integration.
+
 ## v0.8.13 · Engineering repeatability
 
 This public checkout includes the engineering workbench, local workers, review gates, interruption checks and example verification data. The [offline qualification guide](docs/qualification813.md) explains how to run the 20 public practice assignments. Their inputs and reference answers are separate from the private assessment. The public v0.8.13 dispatcher refuses live issuance.

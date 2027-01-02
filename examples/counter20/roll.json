@@ -1,0 +1,15 @@
+{
+  "name": "material-feed",
+  "requirement": "Each event adds its pulse count. Starting with the supplied reading, store the cumulative pulse count. A roll contains 8 strips or 40 pulses. Find the whole strips within the current roll. Report the strip position multiplied by 4 plus 8.",
+  "stages": ["feed", "strips", "mark"],
+  "files": {
+    "feed.py": "def feed(total, incoming): return total + incoming\n",
+    "strips.py": "def strips(x): return x // 5\n",
+    "mark.py": "def mark(x): return 4 * x + 8\n"
+  },
+  "cases": [
+    [0, [1, 3, 1, 29, 5, 1, 1], [8, 8, 12, 32, 36, 8, 8]],
+    [10, [29, 2, 4, 40, 75], [36, 8, 12, 12, 8]],
+    [39, [0, 1, 40, 1, 4, 5], [36, 8, 8, 8, 12, 16]]
+  ]
+}

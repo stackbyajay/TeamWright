@@ -14,11 +14,11 @@ class SupplementalLeaseChecks(TestCase):
         self.assertEqual(result, dict(id='state-01', scope='SUPPLEMENTAL_ONLY',
                         source=pin(SET_CONTROL), status='PASS', passed=8, total=8, failed_cases=[]))
 
-    def test_byte_narrowing_evades_frozen_cases_but_fails_supplement(self):
+    def test_byte_narrowing_fails_both_practice_and_supplement(self):
         source = SET_CONTROL.replace('add(change)', 'add(change & 255)').replace(
             'discard(-change)', 'discard((-change) & 255)')
         base = verify813.verify('state-01', source, pin(source))
-        self.assertEqual((base['status'], base['candidate_passes'], base['total']), ('PASS', 787, 787))
+        self.assertEqual((base['status'], base['candidate_passes'], base['total']), ('FAIL', 787, 789))
         result = lease.verify(source, pin(source))
         self.assertEqual(result['status'], 'FAIL')
         self.assertIn('byte-collision', result['failed_cases'])

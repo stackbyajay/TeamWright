@@ -6,7 +6,7 @@ The organisation keeps a reviewed journal in its local workforce database. A rec
 
 ## Dated research observations
 
-The [private research register](TeamWright-Research-Register.md) links each entry to dated sources, project evidence, an accountable role and the next verification step. See [the intake and replay procedure](qualification813.md). Worker packets do not include these records.
+The [research register](TeamWright-Research-Register.md) links each entry to dated sources, project evidence, an accountable role and the next verification step. See [the intake and replay procedure](qualification813.md). Worker packets do not include these records.
 
 ## Record an engineering decision
 
@@ -31,7 +31,18 @@ A pending proposal has no effect on the worker brief. An independent reviewer re
 | Managers | Add `--visibility private` when proposing. Use `show team.sqlite audio --private` when inspecting. | Current manager notes, kept outside the public revision. |
 | Historical review | Use `history` with the exact scope and key | Proposals, including their source, review decisions, replacements and retirements for that topic. |
 
-A private note has no effect on the public revision. Teaching future engineers a lesson from a private review requires a separately written, reviewed public proposal. Project and organisation keys are separate. Avoid conflicting rules and resolve overlaps before assigning work.
+A private note has no effect on the public revision. Teaching future engineers a lesson from a private review requires a separately written, reviewed public proposal. Project and organisation keys remain distinct journal records. Before issuing managed work, TeamWright checks their combined public text for conflicts.
+
+## Resolve conflicting guidance
+
+Run `python3 -B -m aura knowledge show team.sqlite audio`. If `conflicting_topics` is present, inspect the matching public records and their history in both the project and the organisation. For example, a rule requiring milliseconds and another requiring nanoseconds under the same topic would give the worker contradictory units.
+
+- Topic matching ignores letter case. Active public records with the same topic must have exactly the same text, including letter case. Different wording means review is needed, even if the wording might be equivalent. Both records stay available to reviewers.
+- A conflict holds the affected managed project because its brief is project-wide. Other projects remain eligible unless their own guidance conflicts. Private, pending, rejected, superseded and retired records do not enter this check.
+- Resolve the intended unit with the owner. Have a different reviewer approve a replacement or retire an obsolete record with a reason. Review the resulting brief, refresh the exam and onboarding, then prepare a fresh plan. Never reuse a consumed attempt.
+- The check runs for planning, admission and onboarding, including previously saved conflicting plans. A final admission check follows worker pickup. Changing guidance cannot recall a request already sent.
+
+The guard detects topic collisions only. It cannot infer related meanings under different keys or judge free-form instructions outside the journal. The CLI displays public topic names in the hold reason. Source notes and private records stay outside the worker brief.
 
 ## Replace a decision and preserve its history
 

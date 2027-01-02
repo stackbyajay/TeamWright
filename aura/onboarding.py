@@ -103,6 +103,7 @@ def exam(db, project_id, questions, *, author, reviewer):
             and author.casefold()!=reviewer.casefold(), 'an independent exam reviewer is required')
     _questions(questions)
     notes = knowledge.snapshot(db,project_id)
+    knowledge.require_consistent(notes['public'])
     require(any(row['scope']==project_id for row in notes['public']), 'publish reviewed public project knowledge before onboarding')
     meta = dict(project_id=project_id,revision=notes['revision'],generation=notes['generation'],author=author,reviewer=reviewer,
                 count=len(questions),status='EXAM')
@@ -120,7 +121,8 @@ def _context(db, history, project_id, employee):
     if not latest or employee.casefold() in (latest['author'].casefold(),latest['reviewer'].casefold()):
         return None
     notes = knowledge.snapshot(db,project_id)
-    if latest['revision'] != notes['revision'] or latest['generation'] != notes['generation'] or not notes['public']:
+    if (latest['revision'] != notes['revision'] or latest['generation'] != notes['generation']
+            or not notes['public'] or knowledge.conflicting_topics(notes['public'])):
         return None
     identity = dict(project_id=project_id, employee=employee, binding=member['id'],
                     epoch=member['epoch'], fingerprint=member['fingerprint'],

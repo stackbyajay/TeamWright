@@ -15,6 +15,19 @@ class Digest(TestCase):
         self.assertEqual(len({x['link'] for x in d['entries'] if 'arxiv.org/abs/' in x['link']}),4)
         self.assertTrue(all('2027-01-01' in register.lesson(d,x)[0] for x in d['entries']))
 
+    def test_second_digest_is_separate_and_replayable(self):
+        source, output = register.REGISTERS['002']
+        doc = register.read(source)
+        self.assertEqual(register.render(doc), output.read_text())
+        self.assertEqual(doc['reviewed'], '2027-01-02')
+        self.assertEqual(len(doc['entries']), 5)
+        with TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'lessons.sqlite'
+            workforce.create(path)
+            register.stage(path, register.read())
+            self.assertEqual(register.stage(path, doc), 5)
+            self.assertEqual(register.stage(path, doc), 0)
+
     def test_no_silent_publication_duplicate_or_rewrite(self):
         doc=register.read()
         with TemporaryDirectory() as tmp:

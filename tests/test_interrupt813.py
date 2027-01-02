@@ -34,6 +34,10 @@ class Interruption(TestCase):
         def hook(home,label,entry):
             if where=='before_reserve' and label=='bitmasks-01.diagnose.reserved':
                 os.kill(os.getpid(),signal.SIGKILL)
+            if where == 'before_receipt' and label == 'state-01.diagnose.receipt':
+                # Kill only when the synthetic response has already been parsed and metered.
+                if entry['status'] == 'EXACT' and entry['list_price_microusd'] > 0:
+                    os.kill(os.getpid(), signal.SIGKILL)
             original(home,label,entry)
             if where=='after_receipt' and label=='state-01.diagnose.receipt':
                 os.kill(os.getpid(),signal.SIGKILL)
@@ -67,7 +71,14 @@ class Interruption(TestCase):
         self.restart()
 
     def test_unknown_payment(self):
-        self.crash('unknown')
+        self.check_uncertain('unknown')
+
+    def test_processed_response_before_durable_receipt(self):
+        self.check_uncertain('before_receipt')
+
+    def check_uncertain(self, where):
+        self.crash(where)
+        self.assertFalse((self.fixture.home / 'state-01.diagnose.receipt').exists())
         with self.assertRaises(ValueError):
             self.restart()
         out=d._run(self.fixture.home,1,'diagnose',self.fixture.m,'FIXTURE')

@@ -11,6 +11,10 @@ ROOT = Path(__file__).resolve().parents[1]
 INPUT = ROOT / 'docs/research/001.json'
 SCOPE = 'TeamWright'
 MARKDOWN = ROOT / 'docs/TeamWright-Research-Register.md'
+REGISTERS = {
+    '001': (INPUT, MARKDOWN),
+    '002': (INPUT.with_name('002.json'), MARKDOWN.with_name('TeamWright-Research-002.md')),
+}
 
 
 def _local_source(name):
@@ -33,7 +37,9 @@ def read(path=INPUT):
         require(key.startswith('D' + doc['digest'] + '-') and key not in seen, 'duplicate or unrelated entry')
         seen.add(key)
         require(date.fromisoformat(item['published']) <= when, 'postdated source')
-        require(item['link'].startswith('https://arxiv.org/abs/') or _local_source(item['link']),
+        require(item['link'].startswith('https://arxiv.org/abs/')
+                or item['link'] == 'https://vercel.com/changelog/harnessagent-v2-durable-execution'
+                or _local_source(item['link']),
                 'missing source')
         require(all(_local_source(name) for name in item['evidence'].split(' · ')),
                 'missing project evidence')
@@ -115,14 +121,17 @@ def stage(path, doc):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--digest', choices=REGISTERS, default='001')
     commands=parser.add_mutually_exclusive_group()
     commands.add_argument('--render',action='store_true')
     commands.add_argument('--stage-private',type=Path)
     args=parser.parse_args()
-    doc=read()
+    source, output = REGISTERS[args.digest]
+    doc = read(source)
+    require(doc['digest'] == args.digest, 'wrong register')
     if args.render:
-        MARKDOWN.write_text(render(doc),encoding='utf-8')
-    require(render(doc)==MARKDOWN.read_text(encoding='utf-8'),'register and data differ')
+        output.write_text(render(doc),encoding='utf-8')
+    require(render(doc)==output.read_text(encoding='utf-8'),'register and data differ')
     if args.stage_private:
         print('New private proposals',stage(args.stage_private,doc))
     else:

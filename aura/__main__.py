@@ -117,10 +117,23 @@ def main(argv=None):
     qualify.add_argument('run', type=Path)
     qualify.add_argument('project', type=Path)
     qualify.add_argument('--rerun-trusted-code', required=True, action='store_true')
+    discuss = sub.add_parser('discuss', help='Describe the task, answer questions and confirm a recap offline')
+    discuss.add_argument('home', type=Path)
+    topic = discuss.add_mutually_exclusive_group()
+    topic.add_argument('--request', help='Start with your own words')
+    topic.add_argument('--exercise', type=Path, help='Start with a trusted offline counter exercise')
+    topic.add_argument('--reply', help='Answer the current question or approve the recap')
+    topic.add_argument('--replace', help='Replace an unconfirmed request')
+    discuss.add_argument('--ollama', metavar='MODEL:TAG', help='Read the initial request once with installed local weights')
+    discuss.add_argument('--turn', type=int, help='Which turn this reply answers')
+    mode = discuss.add_mutually_exclusive_group()
+    mode.add_argument('--chat', action='store_true', help='Continue the discussion in this terminal')
+    mode.add_argument('--json', action='store_true', help='Print each field for other tools')
     design = sub.add_parser('design',help='Derive a team from interface contracts without dispatch')
     design.add_argument('file',nargs='?',type=Path,help='path to a design.json contract')
     design.add_argument('--goal',help='interview locally or draft with an explicit profile')
     design.add_argument('--profile')
+    design.add_argument('--session', type=Path, help='Save an offline discussion to continue with discuss')
     design.add_argument('--model')
     design.add_argument('--config',type=Path)
     design.add_argument('--write',type=Path,help='save the new contract for owner review')
@@ -131,6 +144,7 @@ def main(argv=None):
     source = brief.add_mutually_exclusive_group()
     source.add_argument('--profile')
     source.add_argument('--draft',type=Path,help='read a locally authored lead response')
+    brief.add_argument('--session', type=Path, help='Save an offline discussion to continue with discuss')
     brief.add_argument('--model')
     brief.add_argument('--config',type=Path)
     brief.add_argument('--cap',type=int,default=2)
@@ -274,6 +288,20 @@ def main(argv=None):
                           trusted_code=a.trusted_code, steps=a.steps)
         output(result)
         return 0 if result['stop'] in ('OWNER_REVIEW', 'TRUST_REQUIRED', 'STEP_LIMIT') else 1
+    if op=='discuss':
+        from .conversation import command
+        view = command(a)
+        if a.json:
+            output(view)
+        return 0
+    if op in ('brief', 'design') and a.session is not None:
+        require(a.profile is None and a.config is None and a.model is None and a.write is None
+                and a.budget is None and a.cap == (2 if op == 'brief' else None)
+                and (a.draft is None if op == 'brief' else a.file is None and a.goal is not None),
+                'Use --session with just the offline request.')
+        from .conversation import begin
+        output(begin(a.session, a.request if op == 'brief' else a.goal))
+        return 0
     if op=='design':
         from .design import plan_command
         output(plan_command(a))

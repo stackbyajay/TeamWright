@@ -133,6 +133,67 @@ class Workforce(unittest.TestCase):
         self.assertCountEqual(self.prepare()['routing']['records'], records)
         return project, q
 
+    def add_global_policy(self):
+        with workforce.connection(self.store, write=True) as db:
+            row = knowledge.propose(db, '*', 'policy', 'standard', 'Count every build.',
+                                    author='editor', source='Test procedure')
+            knowledge.review(db, row['id'], 'reviewer')
+        return row['id']
+
+    def test_conflict_blocks_planning_exam_and_old_assignment_until_resolved(self):
+        _, q = self.start('active')
+        manager.dispatch(q.path.parent)
+        uid = self.add_global_policy()
+        with self.assertRaisesRegex(ValueError, 'conflicting public guidance.*policy'):
+            self.prepare()
+        with workforce.connection(self.store, write=True) as db:
+            self.assertIsNone(onboarding.ready(db, PROJECT, MEMBER))
+            with self.assertRaisesRegex(ValueError, 'conflicting public guidance'):
+                self.exam(db)
+        with patch.object(providers, 'propose') as call, self.assertRaises(ValueError):
+            self.generate(q, 'a')
+        call.assert_not_called()
+        self.assertNotIn('worker', q.snapshot()['tasks']['a'])
+        with workforce.connection(self.store, write=True) as db:
+            knowledge.retire(db, uid, 'reviewer', reason='Project instructions govern the count.')
+            self.assertIsNone(onboarding.ready(db, PROJECT, MEMBER))
+            self.exam(db)
+        self.assertNotEqual(self.induct(), self.proof)
+        self.assertEqual(self.prepare()['management']['brief'], [FACT])
+
+    def test_legacy_exam_and_sealed_plan_cannot_bypass_conflict(self):
+        self.add_global_policy()
+        # Reproduce the pre-guard data through the original approval paths.
+        with patch.object(knowledge, 'conflicting_topics', return_value=[]):
+            with workforce.connection(self.store, write=True) as db:
+                self.exam(db)
+            spec = self.prepare()
+        with self.assertRaisesRegex(ValueError, 'conflicting public guidance'):
+            workforce.validate(spec['management'], spec['routing'])
+        with patch.object(onboarding, '_ask') as call, self.assertRaises(ValueError):
+            onboarding.check(self.store, PROJECT, MEMBER, self.config, approved=True)
+        call.assert_not_called()
+
+    def test_conflict_during_onboarding_makes_the_result_stale(self):
+        def change(*args):
+            self.add_global_policy()
+            return 'MATCH'
+        with patch.object(onboarding, '_ask', side_effect=change):
+            record = onboarding.check(self.store, PROJECT, MEMBER, self.config, approved=True)
+        self.assertEqual((record['status'], record['reason']), ('FAIL', 'STALE'))
+
+    def test_changed_guidance_after_pickup_never_reaches_provider(self):
+        _, q = self.start('pickup')
+        manager.dispatch(q.path.parent)
+        path = q.path.parent / 'proposals' / 'a-1.json'
+        with patch.object(providers, 'propose') as call, self.assertRaisesRegex(
+                ValueError, 'conflicting public guidance'):
+            worker.generate(q, q.snapshot(), 'a', self.config, path, profile=MEMBER,
+                            on_pickup=self.add_global_policy)
+        call.assert_not_called()
+        self.assertFalse(path.exists())
+        self.assertEqual(q.snapshot()['tasks']['a']['attempt'], 1)
+
     def test_switch_keeps_reviewed_brief_and_original_audit_but_needs_new_evidence(self):
         project, original = self.certify()
         history = self.capture(original)
