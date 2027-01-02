@@ -5,6 +5,7 @@ import json
 import sys
 from aura.engineering import require,digest
 from tools.trace66 import read
+from tools import adoption
 
 ROOT=Path(__file__).resolve().parents[1]
 IDS={f'{group}{n}' for group in 'EOT' for n in range(1,11)}
@@ -79,7 +80,10 @@ def verify(home):
         p=(home/name).resolve()
         require(p.is_relative_to(home.resolve()) and p.is_file() and p.stat().st_size>0,'missing evidence')
         refs[name]=hashlib.sha256(p.read_bytes()).hexdigest()
-    return dict(version=after['version'],baseline=before['version'],lines=len(lines),sections=len(spec['sections']),
+    register=adoption.check()
+    require(register['version']==after['version'].removesuffix('-dev'),'checklist and ledger disagree')
+    register['sha256']=hashlib.sha256((ROOT/adoption.PATH).read_bytes()).hexdigest()
+    return dict(adoption=register,version=after['version'],baseline=before['version'],lines=len(lines),sections=len(spec['sections']),
                 checkpoint_deltas=moves,design_pages={x['page']:x['status'] for x in review['pages']},
                 evidence=refs,review_sha256=digest(review),map_sha256=digest(spec))
 

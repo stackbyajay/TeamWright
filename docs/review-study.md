@@ -92,3 +92,37 @@ aura review-study challenge projects plan.json registry.json submissions.json ea
 ```
 
 The original score must reproduce and the historical fix must pass the additional suite. A previously solved submission that fails a new check produces HOLD and exit 1. Keep it out of delivery. NO_NEW_LOSS means no previously completed solution failed these particular checks. Invalid evidence stops the command with exit 2. The new finding is bound to the original report and stored separately. It cannot change who won the original trial. Future repairs need their own evidence.
+
+## Test a prediction before editing (v0.8.37)
+
+Use this diagnostic path on a single issued review task. Start with a frozen study, the retained first submission and the exact packet for solo, peer or guided. Each reviewer gets the same draft. Only a guided reviewer receives the predeclared advice. An example is [Test an assumption before editing](../skills/engineering/probe-review.md). Place that text in the guided case's private advice file before freezing. Never show workers the historical fix or private tests.
+
+Ask the reviewer for one to eight ordinary unittest methods importing solution. Use explicit assertions on promised behavior. Keep tests focused. Review the code before running it. Set the following shell variables from the operator record. Times are integer nanoseconds on one clock.
+
+```sh
+aura review-study probe peer-task.json test_review.py --packet-id "$PACKET_ID" \
+  --worker blair --started-ns "$START_NS" --finished-ns "$TEST_NS" \
+  --trusted-code --output probe.json
+```
+
+Retain probe_id independently before requesting a revision. A method must execute the draft and check an assertion. Discovery failures, skips, execution errors on the draft and inconsistent runs stop the assessment. Return the observed result only. A failure against the draft alone can be a bad expectation. If nothing fails, preserve the source exactly. Otherwise try one correction. Keep the registered suite and probe unchanged.
+
+```sh
+aura review-study record peer-task.json revision.py --packet-id "$PACKET_ID" \
+  --worker blair --probe-id "$PROBE_ID" --started-ns "$REVISE_NS" \
+  --finished-ns "$END_NS" --output revision.json
+aura review-study resolve projects registry.json east peer first.json probe.json revision.json \
+  --study-id "$STUDY_ID" --first-id "$FIRST_ID" --probe-id "$PROBE_ID" \
+  --revision-id "$REVISION_ID" --trusted-code --output resolution.json
+```
+
+Use the revision's receipt_id as REVISION_ID. Keep these records separate from the four-arm score command. The diagnostic assessment replays the original failure pattern and checks the reference, first answer and revision against both suites. Each observation repeats in a fresh sandbox. The complete interval from probe start through revision finish, including waiting, counts against the review cap. Both submitted UTF-8 bodies count. The draft must independently meet its original cap.
+
+| Result | Interpretation |
+|---|---|
+| REPAIRED | A probe passed the reference, failed the draft and passed the revision. All registered checks passed on the revision within limits. |
+| NO_FAILURE_OBSERVED | An unchanged draft passed both suites and the reference agrees. |
+| HOLD (exit 1) | A control disagreed, a defect was missed, a failure remains, the change lacked reproduction or the budget was exceeded. Inspect reasons. |
+| Incomplete (exit 2) | Evidence, authority to run or a stable trace is missing. Retain the attempt. Never infer success. |
+
+Keep an independent list of issued tasks and one original probe ID per task. Report missing and invalid attempts as well as completions. A finding demonstrates a behavioral difference. It may be unrelated to a registered failure. The operator must check causality, scope, timing and reviewer independence. This mode makes no release decision or team ranking. Guidance developed after seeing a miss must be tested on fresh cases before claiming a coaching gain.

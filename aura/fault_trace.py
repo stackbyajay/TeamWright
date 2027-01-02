@@ -89,6 +89,13 @@ class Measurement(unittest.TestResult):
     def addFailure(self, test, err):
         if not isinstance(test, unittest.TestCase):
             raise ValueError()  # class or module fixture failure
+        if strict_failure:
+            tb = err[2]
+            while tb is not None and tb.tb_frame.f_code is not self.method:
+                tb = tb.tb_next
+            if (tb is None or not issubclass(err[0], AssertionError)
+                    or not self.checked or not any(self.lines.values())):
+                raise ValueError()
         self.passed = False
 
     addError = addFailure
@@ -147,12 +154,13 @@ def _inventory(suite, module):
     return ids
 
 
-def _observe(files, module, ids, targets):
+def _observe(files, module, ids, targets, strict_failure=False):
     with TemporaryDirectory() as folder:
         root = Path(folder)
         for name, body in files.items():
             (root / name).write_bytes(body.encode())
-        status, out, err = trial_sandbox.run(root, ['-c', _RUN, module, *targets])
+        script = f'strict_failure = {strict_failure!r}\n' + _RUN
+        status, out, err = trial_sandbox.run(root, ['-c', script, module, *targets])
     if type(status) is not int or status or err != '' or type(out) is not str or len(out) >= 65536:
         raise ValueError()
     rows = json.loads(out, object_pairs_hook=unique_object)
@@ -178,21 +186,23 @@ def _observe(files, module, ids, targets):
     return rows
 
 
-def _trace(files, suite, private, targets):
+def _trace(files, suite, private, targets, *, probe=False, strict_failure=False):
     try:
         expected = _FILES if targets == _TARGETS else set(targets)
         if (type(files) is not dict or files.keys() != expected or type(private) is not bool
                 or any(type(name) is not str for name in files)):
             raise ValueError()
-        module = 'test_hidden' if private else 'test_public'
+        module = 'test_probe' if probe else ('test_hidden' if private else 'test_public')
         sources = {**files, module + '.py': suite}
         for body in sources.values():
             if (type(body) is not str or len(body) > MAX_BYTES or not body.strip()
                     or '\x00' in body or len(body.encode()) > MAX_BYTES):
                 raise ValueError()
         ids = _inventory(suite, module)
-        rows = _observe(sources, module, ids, targets)
-        if rows == _observe(sources, module, ids, targets):
+        if probe and len(ids) > 8:
+            raise ValueError()
+        rows = _observe(sources, module, ids, targets, strict_failure)
+        if rows == _observe(sources, module, ids, targets, strict_failure):
             return dict(sorted(rows.items()))
     except (OSError, SyntaxError, ValueError, TypeError, RuntimeError, OverflowError):
         pass
@@ -217,3 +227,11 @@ def trace_solution(source: str, suite: str) -> dict[str, bool]:
     ValueError without forwarding diagnostics or source.
     """
     return _trace({'solution.py': source}, suite, True, _SOLUTION)
+
+
+def trace_probe(source: str, suite: str, *, control=False) -> dict[str, bool]:
+    """A reviewer must exercise the draft. A test harness error is not a finding."""
+    # An error running against a control invalidates the probe. An error on
+    # the draft cannot establish a reproducible assertion failure.
+    return _trace({'solution.py': source}, suite, True, _SOLUTION, probe=True,
+                  strict_failure=not control)

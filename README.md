@@ -6,6 +6,16 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.37 · Test a reviewer's prediction before changing code
+
+Use the [adoption checklist](docs/adoption-checklist.md) for every iteration and revision. [Record an executable test](docs/review-study.md#test-a-prediction-before-editing-v0837) before asking for a repair. Reproduce the finding, flag control disagreements and preserve the original score.
+
+```sh
+python3 -BS -m tools.adoption
+python3 -BS -m unittest tests.test_pstack_contracts tests.test_noodle_contracts tests.test_paperclip_contracts
+python3 -BS -m aura review-study probe --help
+```
+
 ## v0.8.36 · Measure what independent review changes
 
 [Replay a historical defect](docs/review-study.md) against its original and fixed revisions. Preserve a first attempt and compare self-review, independent review and a review with advice. The report separates new fixes from regressions and checks whether a peer wins on both problem sets.
