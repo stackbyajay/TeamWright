@@ -6,6 +6,16 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.29 · Deliver a runnable multi-file application
+
+Try the [PCM period report](docs/application-delivery.md). A parser and a sequence analyser can work in parallel. The command-line task waits for both to pass. The new `aura deliver` command checks an exported application on fresh inputs, exercises error handling and looks for a case where replacing each helper with its starter changes the output. A successful run creates a ZIP with the reviewed source, a working example, instructions, checks and a manifest.
+
+On a trusted Linux x86-64 checkout with Python 3.12, bubblewrap, util-linux, libseccomp and unprivileged user and network namespaces, replay the included example with the following command. Use fresh paths. The demo runs reviewed Python code and tests on your host and uses no provider.
+
+```sh
+python3 -BS -m tools.period_demo runs/periods periods.zip --trusted-code
+```
+
 ## v0.8.28 · Check the task split against the requested outputs
 
 In a project’s `design.json`, add a top-level field such as `"deliverables": ["report"]`. The planner traces each required result back to its inputs. A missing report or a helper whose output never reaches the report now stops the plan before approval. Each worker sees which results it must supply, who needs them and which checks apply to upstream inputs. Existing designs can leave the field out.

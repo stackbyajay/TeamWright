@@ -1,0 +1,3 @@
+TeamWright v0.8.29 public offline project. A Linux audio developer needs a standalone PCM period loss report from a UTF-8 JSON Lines capture. Python 3.11+, standard library. Three modules.
+
+period_log.py: parse(text) -> list of (stream, seq) tuples in file order. Each nonblank line is one JSON object with exactly "stream" (ASCII [A-Za-z0-9_-]{1,32}, case-sensitive) and "seq" (exact JSON integer 0..65535 excluding bool), no duplicate keys. Ignore blank lines. Error ValueError on malformed input, include 1-based physical line number in invalid row message. Only LF or CRLF separate lines. Empty input valid.

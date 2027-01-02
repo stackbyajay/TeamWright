@@ -1147,6 +1147,22 @@
       "start": 1076,
       "end": 1080,
       "sha256": "314f6400007d136b0429fffd128d81d2f0db0a52e91f347ee9899104c762307e"
+    },
+    {
+      "heading": "## Application delivery after integration",
+      "checks": [
+        "O1",
+        "O4",
+        "O8",
+        "O10",
+        "E8",
+        "E9",
+        "E10",
+        "T8"
+      ],
+      "start": 1081,
+      "end": 1085,
+      "sha256": "87fc6d8101c655ead829b57cc6fc27907c9ee320bcea47fd58c0e4cd62fe9614"
     }
   ]
 }

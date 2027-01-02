@@ -135,7 +135,7 @@ def design(spec, cap=None, budget=None, *, allocate_reviews=True):
     required = {'goal','outcome','constraints','questions','inputs','contracts','limits'}
     require(isinstance(spec,dict) and required <= spec.keys() <= required | {
                 'wav_prediction','deadline_minutes','routing','capacity','management','review',
-                'delegation','deliverables'},
+                'delegation','deliverables','application'},
             'supply a goal, outcome, constraints, questions, inputs, contracts and limits')
     require(text(spec['goal']) and text(spec['outcome']) and isinstance(spec['constraints'], list)
             and spec['constraints'] and all(map(text,spec['constraints'])), 'clarify outcome and constraints')
@@ -251,6 +251,9 @@ def design(spec, cap=None, budget=None, *, allocate_reviews=True):
         trace = coverage(spec['deliverables'], basis)
         recommendation.update(deliverables=list(spec['deliverables']), coverage=trace)
         blocks.extend(coverage_blockers(trace))
+    if 'application' in spec:
+        from .application import describe
+        recommendation['application'] = describe(spec, basis)
     if routes is not None:
         if 'delegation' in routes:
             recommendation['delegation'] = routes.pop('delegation')

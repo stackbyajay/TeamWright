@@ -1,0 +1,85 @@
+{
+  "goal": "Deliver a standalone command that reports missing PCM periods from interleaved audio streams.",
+  "outcome": "Run python3 -BS period_report.py INPUT OUTPUT on JSON Lines and produce a deterministic loss report without risking the previous report.",
+  "constraints": [
+    "Use Python 3.11+ and the standard library. Keep every component importable in isolation.",
+    "Never modify the input. Treat the sequence as an unsigned 16-bit counter per stream."
+  ],
+  "inputs": [
+    "log_schema",
+    "sequence_policy",
+    "paths"
+  ],
+  "deliverables": [
+    "report"
+  ],
+  "contracts": [
+    {
+      "module": "period_log",
+      "reads": [
+        "log_schema"
+      ],
+      "produces": "parser",
+      "check": "Reject malformed rows and duplicate keys. Keep physical line numbers and event order.",
+      "risk": "standard"
+    },
+    {
+      "module": "period_stats",
+      "reads": [
+        "sequence_policy"
+      ],
+      "produces": "reducer",
+      "check": "Account for gaps across wrap without advancing on duplicates or late periods.",
+      "risk": "elevated"
+    },
+    {
+      "module": "period_report",
+      "reads": [
+        "paths",
+        "parser",
+        "reducer"
+      ],
+      "produces": "report",
+      "check": "Run both components through the command and replace the report only on success.",
+      "risk": "elevated"
+    }
+  ],
+  "questions": {},
+  "limits": {
+    "workers": 2,
+    "tokens_per_call": 2048,
+    "total_output_tokens": 6144,
+    "seconds_per_call": 600
+  },
+  "application": {
+    "entrypoint": "period_report.py",
+    "usage": "Read a UTF-8 JSON Lines trace with one object per nonblank line. Each record contains exactly a stream name (1 to 32 ASCII letters, digits, underscores or hyphens) and an integer seq from 0 through 65535. For example, use `{\"stream\":\"rx\",\"seq\":99}`.\n\nThe first event establishes each stream's counter. Forward steps of 1 through 32767 count gaps, including across wrap. Repeats and older packets leave the counter unchanged. A distance of exactly 32768 counts as late. Missing counts describe observed sequence gaps, not a diagnosis of hardware loss.\n\nThe command writes one JSON report with per-stream counts and total_missing. Exit code 2 indicates an invalid trace, path or argument. The previous report survives an error. Use a different output path from the input.",
+    "cases": [
+      {
+        "name": "wrap_and_reordering",
+        "input": "{\"stream\": \"rx\", \"seq\": 65534}\n{\"stream\": \"tx\", \"seq\": 3}\n{\"stream\": \"rx\", \"seq\": 1}\n{\"stream\": \"rx\", \"seq\": 1}\n{\"stream\": \"tx\", \"seq\": 7}\n{\"stream\": \"rx\", \"seq\": 65535}\n{\"stream\": \"rx\", \"seq\": 2}\n",
+        "output": "{\"streams\":{\"rx\":{\"accepted\":3,\"duplicates\":1,\"late\":1,\"missing\":2},\"tx\":{\"accepted\":2,\"duplicates\":0,\"late\":0,\"missing\":3}},\"total_missing\":5}\n"
+      },
+      {
+        "name": "half_range",
+        "input": "{\"stream\": \"left\", \"seq\": 0}\n{\"stream\": \"left\", \"seq\": 32768}\n{\"stream\": \"left\", \"seq\": 32767}\n",
+        "output": "{\"streams\":{\"left\":{\"accepted\":2,\"duplicates\":0,\"late\":1,\"missing\":32766}},\"total_missing\":32766}\n"
+      },
+      {
+        "name": "empty",
+        "input": "",
+        "output": "{\"streams\":{},\"total_missing\":0}\n"
+      },
+      {
+        "name": "invalid_row",
+        "input": "{\"stream\":\"rx\",\"seq\":0}\n{\"stream\":\"rx\",\"seq\":false}\n",
+        "output": null
+      },
+      {
+        "name": "duplicate_key",
+        "input": "{\"stream\":\"rx\",\"seq\":1,\"seq\":2}\n",
+        "output": null
+      }
+    ]
+  }
+}

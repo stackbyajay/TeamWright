@@ -1,0 +1,11 @@
+"""Use only the success rows published in the command contract."""
+import unittest
+
+from period_log import parse
+
+
+class PublicExamples(unittest.TestCase):
+    def test_decode_examples(self):
+        for name, text, pairs, _ in EXAMPLES:
+            with self.subTest(name=name):
+                self.assertEqual(parse(text), pairs)
