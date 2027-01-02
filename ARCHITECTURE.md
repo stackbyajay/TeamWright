@@ -1118,3 +1118,9 @@ The reviewer checks the explanation and scope and replays verification against t
 The [historical review study](docs/review-study.md) checks that an original revision has both failing and passing tests and that its known fix passes every method. The operator retains the source history, input digests, reviewer assignments and scoring rules before issuing a case. Reviewers receive the same draft. Only the guided reviewer receives the registered advice.
 
 Each review pays for the initial answer and one revision. The scorer repeats the tests in fresh offline sandboxes and compares corrections and regressions both against the original source and against the first answer. An advantage requires more completed repairs on every registered set. Worker assignments, timing and model identity remain operator records. An unchanged correct answer cannot demonstrate a coaching gain.
+
+## Test-first review and upstream adoption
+
+The local [review procedure](docs/review-study.md) can bind one executable prediction to an issued draft before the reviewer proposes a revision. The operator retains the probe ID and the timing record. A separate offline replay checks the original failure pattern, reference, draft and revision. Disagreements stay on hold for human review. A confirmed difference can justify a correction without establishing a team advantage.
+
+The [adoption checklist](docs/adoption-checklist.md) tracks behaviors and source revisions for pstack, Noodle and Paperclip. The queue, approval boundary and existing 30 checkpoints remain unchanged. Reproducing an upstream case locally tests that specific behavior. Team comparisons require independent assignments with the same model and total limits.

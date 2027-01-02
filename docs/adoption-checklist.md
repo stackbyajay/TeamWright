@@ -1,0 +1,58 @@
+# TeamWright adoption checklist
+
+**v0.8.37 · Revision 1 · 2 January 2027**
+Owner approval remains separate from technical review. This checklist tracks the behavior we want from each reference. It does not award points for installing software or adding tests.
+
+## Progress
+
+A checked item has met its stated scope. An unchecked item names the remaining test or decision. The version is the target iteration. Evidence always describes TeamWright unless labelled upstream.
+
+| ID | Target | Decision and acceptance test | Evidence or remaining work |
+|---|---|---|---|
+| PS1 | 0.8.37 | [x] Interrogate and TDD. Record an executable prediction before the edit and independently reproduce it on the draft, known fix and revision. | [Probe tests](../tests/test_review_probe.py) cover a repair, an unchanged control, a missed defect and a bad assertion. |
+| PS2 | 0.8.37 | [x] Attack the premise. Test an assumption with an independent calculation after repeated misses. | [Review guidance](../skills/engineering/probe-review.md) exposed a previously missed rounding error on a replay. Fresh transfer remains open under TW1. |
+| PS3 | 0.8.38 | [ ] Swarm. Compare agent and human task splits under identical total limits. | Require both helpers to matter, include handoff failures and measure end-to-end completion. |
+| PS4 | 0.8.38 | [ ] Arena. Compare multiple proposed solutions, then verify the combined change. | Retain losing candidates and charge all work. Compare with one equally funded engineer. |
+| PS5 | 0.8.40 | [ ] Correct. Turn a recurring error into a durable guard. | Prove the guard catches the historical fault and a new variant without rejecting correct controls. |
+| PS6 | 0.8.42 | [ ] Create verification skill. Validate the delivered application through the recipient's actual workflow. | Repeat from a clean install on unseen projects, including one broken package. |
+| N1 | 0.8.37 | [x] Noodle scheduling scenarios. Preserve review ownership, reject duplicate submission and integrate once after reopen. | [Three Python tests](../tests/test_noodle_contracts.py) exercise the existing queue. |
+| N2 | 0.8.41 | [ ] Compare Noodle scheduling and isolated worktrees with the local queue. | Matched projects, capacity, cancellation, recovery and conflict handling. One scheduler per run. |
+| PC1 | 0.8.39 | [ ] Paperclip per-task model and effort. Bound escalation to one approved job. | Test cost limits, denied routes, backoff and return to defaults. No automatic paid fallback. |
+| PC2 | 0.8.39 | [ ] Scoped delegation. Restrict teammate visibility and authority. | Evidence identity and redaction are covered. Cross-user isolation and revoked delegation still need tests. |
+| PC3 | 0.8.37 | [x] Expired ownership. A replacement review or integration supersedes a stale result. | [LeaseRecovery](../tests/test_paperclip_contracts.py) checks both late success and late failure. |
+| PC4 | 0.8.37 | [x] Ambiguous timeouts. Resume proven unstarted work and hold uncertain reservations. | [DispatchBoundary](../tests/test_paperclip_contracts.py) uses a simulated transport. |
+| TW1 | 0.8.42 | [ ] Demonstrate repeatable engineering value on fresh tasks. | Preselect two sets with weak drafts and correct controls. Match model and total limits. Require more full solves on both. |
+
+## Upstream register
+
+The links pin the versions inspected. Keep the imported revision separate from the last observed default branch. No upstream test program is installed or executed by these adaptations.
+
+| Project | Evidence checked on 2 January 2027 | Local scope |
+|---|---|---|
+| [pstack](https://github.com/cursor/plugins/tree/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/pstack) | Same subtree at [a5edb84](https://github.com/cursor/plugins/tree/a5edb84a705ff364f9892d4489bde657e4a99cfe/pstack). The TwoPhase and TwoPhaseFixed reports record an inconsistent outcome and a corrected control. | [Two consistency tests](../tests/test_pstack_contracts.py) exercise both review orders and a clean join. Interrogate and TDD are guidance. |
+| [Noodle](https://github.com/poteto/noodle/tree/82d2921c52370f23f29086de81ccfb600939c037) | Go tests exist for pending review, crash replay and merge recovery. No successful test workflow verified at the pinned head. | N1 adapts the scenarios to SQLite. A reopened connection does not simulate every process crash. |
+| [Paperclip](https://github.com/paperclipai/paperclip/tree/bc1c45f85e38d2458fe77c01d87f59968886265c) | The [timeout change](https://github.com/paperclipai/paperclip/pull/28657) reports 233 TypeScript test passes. This is upstream evidence only. | Five local tests cover PC3, PC4 and parts of PC1 and PC2. No dashboard, service or provider integration. |
+
+## Scoring
+
+Keep the [30 checkpoints](architecture-map.json) at four points each. Engineering, orchestration and teamwork retain 40 points each. Add separate observations for registered failures, confirmed findings, repairs, misses, incorrect alarms, reference conflicts, regressions, costs and over-budget submissions. A hold remains visible. A check that disagrees with the reference needs investigation even if the draft is correct. Never replace the first result with a follow-up.
+
+T6 needs a blind task split comparison. T9 needs a matched, verified coaching gain. T10 needs a repeatable advantage over solo work. Replay, test count and feature presence earn no automatic credit.
+
+## Every iteration and revision
+
+1. Start with the last entry. Review relevant upstream changes against the pins. Record unchanged, updated, deferred or unavailable, with reasons.
+2. Update the affected rows and state what still needs evidence. Append a revision below, including same-version fixes. Preserve prior entries and report any adverse results.
+3. Run the focus tests, full regression suite and [architecture review](architecture-review.md). Compare the previous Git commit with the working copy using the command below. A successful check validates record keeping. The reviewer remains responsible for the evidence.
+
+```sh
+python3 -BS -m tools.adoption --base HEAD
+```
+
+Use the parent commit as the base when checking after commit. Each revision records a version, sequential revision number, scope and upstream decision, evidence and gaps, then the scoring decision.
+
+## Revision log
+
+| Version | Revision | Scope and upstream decision | Evidence and gaps | Score decision |
+|---|---|---|---|---|
+| 0.8.37 | 1 | PS1, PS2, N1, PC3 and PC4. Reviewed all three upstream pins and retained the existing dependencies. | Ten adapted tests passed. Four initial reviews repaired one seeded defect. Three follow-ups repaired the historical rounding error and caught one incorrect reviewer assumption. No fresh solo comparison. | 97/120 unchanged. E37 O37 T23. |

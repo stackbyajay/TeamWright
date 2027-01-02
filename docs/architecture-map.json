@@ -1274,8 +1274,24 @@
         "T10"
       ],
       "start": 1116,
-      "end": 1120,
-      "sha256": "bfa0dc50adcc854de80a32ea38e4b36de98e256ce17152d5a15dd4f566aa2038"
+      "end": 1121,
+      "sha256": "e9376d59d7ea7f0d332f22ecdb5b4aa5d12b97b8ffb126519fa4a7e4eac61f3b"
+    },
+    {
+      "heading": "## Test-first review and upstream adoption",
+      "checks": [
+        "E3",
+        "E5",
+        "E8",
+        "O4",
+        "O7",
+        "O10",
+        "T9",
+        "T10"
+      ],
+      "start": 1122,
+      "end": 1126,
+      "sha256": "7a8cded833129863ce937e3eae5682dab6e37b7cbfb88faaa956767b5972f6f6"
     }
   ]
 }
