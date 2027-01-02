@@ -6,6 +6,14 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.33 · Turn requirements into a proposed team
+
+[Plan from a structured brief](docs/requirement-planning.md). Name the inputs, required outputs and acceptance checks. TeamWright asks for missing choices, compares possible module boundaries and shows which downstream work changes when you revise a requirement. The plan stays offline until you review it.
+
+```sh
+python3 -BS -m aura design --requirements examples/requirements/capture.txt --answer rounding=floor
+```
+
 ## v0.8.32 · Predict a failure before proposing a repair
 
 [Run an offline debugging trial](docs/repair-cycle.md). The worker identifies an executed operation and predicts the next failure before it can edit a module. TeamWright checks the original and proposed code twice, keeps earlier passes visible and requires a separate review. The included worker handles integer threshold comparisons.

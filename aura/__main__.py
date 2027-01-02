@@ -135,8 +135,11 @@ def main(argv=None):
     mode = discuss.add_mutually_exclusive_group()
     mode.add_argument('--chat', action='store_true', help='Continue the discussion in this terminal')
     mode.add_argument('--json', action='store_true', help='Print each field for other tools')
-    design = sub.add_parser('design',help='Derive a team from interface contracts without dispatch')
+    design = sub.add_parser('design',aliases=['plan'],help='Derive a team from interface contracts without dispatch')
     design.add_argument('file',nargs='?',type=Path,help='path to a design.json contract')
+    design.add_argument('--requirements',type=Path,help='compare task splits for a structured text brief offline')
+    design.add_argument('--answer',action='append',default=[],metavar='ID=VALUE',help='answer a decision in the brief')
+    design.add_argument('--previous',type=Path,help='compare with a saved requirements plan')
     design.add_argument('--goal',help='interview locally or draft with an explicit profile')
     design.add_argument('--profile')
     design.add_argument('--session', type=Path, help='Save an offline discussion to continue with discuss')
@@ -286,7 +289,13 @@ def main(argv=None):
         result = a.handler(a)
         output(result)
         return int(a.command=='onboard' and result.get('status')=='FAIL')
-    op = a.command
+    op = 'design' if a.command == 'plan' else a.command
+    if op == 'design':
+        if a.requirements is not None:
+            from .requirements_plan import command
+            output(command(a))
+            return 0
+        require(not a.answer and a.previous is None, 'use --answer and --previous with --requirements')
     if op == 'deliver':
         from .application import package
         output(package(a.project, a.run, a.archive, trusted=a.trusted_code))

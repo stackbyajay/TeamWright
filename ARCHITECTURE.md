@@ -1098,3 +1098,8 @@ Two narrow proposals are possible. A damaged final module can be restored from a
 The [offline repair cycle](docs/repair-cycle.md) records an exact source line, a causal explanation, a falsifying control and the predicted outcome on a separate input. The coordinator measures that input after recording the forecast. A wrong prediction stops the attempt. One changed module is eligible for independent replay against the original contract and a separate case set. Failure or regression holds the result.
 
 The reviewer supplies a decision on the pinned result. Only accepted evidence can contribute an advisory lesson to a new source. A lesson never grants a review decision. The local operator owns adapter review, role assignment, storage and the independent record of digests. The threshold example uses a deterministic comparison rule. It exercises the protocol without claiming general autonomous debugging.
+## Choosing ownership from requirements
+
+The [requirements planner](docs/requirement-planning.md) reads explicit products and acceptance checks. It holds unresolved decisions, unrecognised statements and inconsistent dependencies. It compares connected groups of at most three products and gives each elevated product a separate owner. Every eligible split uses the existing effort estimates and deadline checks.
+
+A draft links each check to a source line, its owner and the final deliveries that depend on it. Revising a draft replays its inputs and traces effects through the old and new dependencies. The exported design still needs project fixtures and fresh agreement. Neither the planning digest nor the schedule proves the quality of a proposed split in operation.

@@ -1,0 +1,11 @@
+Goal: Report capture gaps and delay for each audio stream.
+Outcome: Return a per-stream report with gap counts and latency in microseconds.
+Constraint: Work offline using exact integer arithmetic.
+Inputs: records, clock_rate
+Deliver: report
+Ask rounding: How should fractional microseconds be rounded? | floor | ceiling
+Produce timestamps from records | Reject negative timestamps and preserve order.
+Produce gaps from timestamps | Count strictly increasing sequence gaps once.
+Produce period from clock_rate | Reject zero or negative rates.
+Produce delay from timestamps, period | Round using {rounding} after scaling to microseconds.
+Produce report from gaps, delay | Return both metrics even if all gaps are zero. | elevated
