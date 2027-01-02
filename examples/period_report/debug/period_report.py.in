@@ -1,0 +1,16 @@
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from period_report import main
+
+
+class Report(unittest.TestCase):
+    def test_two_paths(self):
+        with TemporaryDirectory() as folder:
+            src, dst = Path(folder) / 'in', Path(folder) / 'out'
+            src.write_text('hi')
+            self.assertEqual(main([src, dst], str.upper, lambda x: [x]), 0)
+            self.assertEqual(dst.read_bytes(), b'["HI"]\n')
+
+    def test_missing_path(self):
+        self.assertEqual(main([], str, list), 2)

@@ -6,6 +6,14 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.30 · Recover an interrupted application repair
+
+[Run the debugging and recovery exercise](docs/debug-recovery.md) to diagnose three seeded faults in the PCM application and check the delivered ZIP after three coordinator interruptions. The workers search a bounded set of operator edits using public tests. No model service is required. The exercise runs trusted code on a Linux host and needs a fresh output directory.
+
+```sh
+python3 -BS -m tools.qualify830 --trusted-code ../period-trial
+```
+
 ## v0.8.29 · Deliver a runnable multi-file application
 
 Try the [PCM period report](docs/application-delivery.md). A parser and a sequence analyser can work in parallel. The command-line task waits for both to pass. The new `aura deliver` command checks an exported application on fresh inputs, exercises error handling and looks for a case where replacing each helper with its starter changes the output. A successful run creates a ZIP with the reviewed source, a working example, instructions, checks and a manifest.

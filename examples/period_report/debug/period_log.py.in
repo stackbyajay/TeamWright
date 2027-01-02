@@ -1,0 +1,21 @@
+import unittest
+from period_log import parse
+
+
+class Parser(unittest.TestCase):
+    def check_row(self, value):
+        try:
+            row = parse('{"stream":"r","seq":%d}' % value)
+        except ValueError:
+            self.fail('valid sequence rejected')
+        self.assertEqual(row, [('r', value)])
+
+    def test_zero(self):
+        self.check_row(0)
+
+    def test_maximum(self):
+        self.check_row(65535)
+
+    def test_overflow(self):
+        with self.assertRaises(ValueError):
+            parse('{"stream":"r","seq":65536}')
