@@ -6,6 +6,10 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.40 · Retain the earlier passing test inventory
+
+The [adoption release gate](docs/retained-inventory-840.md) binds a full previous result to the first parent and rejects any lost passing method, even when the total rises. Standalone host validation remains separate.
+
 ## v0.8.39 · Scope one local model override and delegated task
 
 [Task overrides and delegation](docs/task-adoption-839.md) bind an explicit zero-hosted-budget local profile and bounded effort to one planned module. The ordinary confirmation, queue and independent verification gates remain in force. An owner-issued local capability exposes a single task and limited action. Real cross-user host/service isolation remains unverified.

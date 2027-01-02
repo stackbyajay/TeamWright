@@ -1328,8 +1328,20 @@
         "T2"
       ],
       "start": 1134,
-      "end": 1138,
-      "sha256": "60992cd60e761fb9b4818abd526fa2fd01a91b9454315a23260c056874de8152"
+      "end": 1139,
+      "sha256": "0bd5af4b980029b56668afd07dd2fd59fb01448670d3318cd3a6787d4e9da73c"
+    },
+    {
+      "heading": "## Adoption release inventory retention",
+      "checks": [
+        "E5",
+        "E8",
+        "E10",
+        "O10"
+      ],
+      "start": 1140,
+      "end": 1142,
+      "sha256": "5ab161918e1af6c960fe60b1989332b287236b953e2cd153a2b941286c4bc2be"
     }
   ]
 }
