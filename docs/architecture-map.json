@@ -1133,6 +1133,20 @@
       "start": 1069,
       "end": 1075,
       "sha256": "6d1bd2ad494e2268a877ff9a00a008ba3302d583008d57abf44308ca2e998a30"
+    },
+    {
+      "heading": "## Deliverable coverage and worker handoffs",
+      "checks": [
+        "O1",
+        "O2",
+        "O10",
+        "T1",
+        "T6",
+        "T8"
+      ],
+      "start": 1076,
+      "end": 1080,
+      "sha256": "314f6400007d136b0429fffd128d81d2f0db0a52e91f347ee9899104c762307e"
     }
   ]
 }

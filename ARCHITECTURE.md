@@ -1073,3 +1073,8 @@ The [correction](docs/local-correction.md) keeps the earlier proposal intact. A 
 Run the unchanged test on the old and corrected programs in separate disposable directories. An assertion must expose the reported defect. Errors that stop the test before the assertion give no credit. A test that passes both versions supplies no proof of repair. Report failures from the original author separately. A later assisted result never replaces a first-attempt result.
 
 The [local tester](tools/local_tester.py) reuses the engineering journal and the runner availability check. The caller retains the recorded proposal and the existing approval state. The caller must independently verify the test and the application. Claims of team advantage need matched unseen projects with identical total budgets, including management work.
+## Deliverable coverage and worker handoffs
+
+A project author can name [required outputs](docs/deliverables.md) in the design. After validating ownership and dependencies, the lead follows each output back through the individual contracts, including steps owned by the same module. Missing targets and unused outputs block confirmation. The hierarchy recomputes coverage before displaying assignments.
+
+Intake derives a public handoff for each job before calculating the scope identifier. The existing approval, queue and audit paths bind that handoff to the job brief. A consumer waits for the usual independent verification of all direct producers. The handoff describes interfaces. Tests must still show that the implementation uses those inputs correctly.

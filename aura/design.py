@@ -81,10 +81,61 @@ def _contracts(spec, *, adaptive=False):
     return tasks, basis, effort
 
 
+def coverage(deliverables, basis):
+    """Trace required values back through the validated contracts, including local edges."""
+    require(isinstance(deliverables, list) and 1 <= len(deliverables) <= 48,
+            'declare 1..48 deliverable names')
+    targets = _names(deliverables)
+    reads = {unit['produces']: unit['reads'] for item in basis.values()
+             for unit in item['contracts']}
+    reaches = {name: set() for name in reads}
+    for target in targets.intersection(reads):
+        pending = [target]
+        while pending:
+            output = pending.pop()
+            if target in reaches[output]:
+                continue
+            reaches[output].add(target)
+            pending.extend(value for value in reads[output] if value in reads)
+    return dict(targets=sorted(targets), missing=sorted(targets - reads.keys()),
+                unused=sorted(name for name in reads if not reaches[name]),
+                contributes_to={name: sorted(reaches[name]) for name in sorted(reads)})
+
+
+def coverage_blockers(trace):
+    reasons = []
+    if trace['missing']:
+        reasons.append('Supply a producer for each missing deliverable: ' + ', '.join(trace['missing']))
+    if trace['unused']:
+        reasons.append('Connect these outputs to a deliverable or revise the scope: ' +
+                       ', '.join(trace['unused']))
+    return reasons
+
+
+def delivery_contracts(basis, trace):
+    """Give each owner the checks for direct inputs and the destination of each output."""
+    producers = {}
+    consumers = {}
+    for task, item in basis.items():
+        for unit in item['contracts']:
+            producers[unit['produces']] = dict(task=task, module=item['module'], check=unit['check'])
+        for name in item['handoffs']:
+            consumers.setdefault(name, []).append(task)
+    return {
+        task: dict(inputs={name: producers[name] for name in sorted(item['handoffs'])},
+                   outputs={name: dict(consumers=sorted(consumers.get(name, [])),
+                                       targets=trace['contributes_to'][name])
+                            for name in item['outputs']})
+        for task, item in basis.items()
+    }
+
+
 def design(spec, cap=None, budget=None, *, allocate_reviews=True):
     """Compare feasible staffing alternatives without running code or calling a model."""
     required = {'goal','outcome','constraints','questions','inputs','contracts','limits'}
-    require(isinstance(spec,dict) and required <= spec.keys() <= required | {'wav_prediction','deadline_minutes','routing','capacity','management','review','delegation'},
+    require(isinstance(spec,dict) and required <= spec.keys() <= required | {
+                'wav_prediction','deadline_minutes','routing','capacity','management','review',
+                'delegation','deliverables'},
             'supply a goal, outcome, constraints, questions, inputs, contracts and limits')
     require(text(spec['goal']) and text(spec['outcome']) and isinstance(spec['constraints'], list)
             and spec['constraints'] and all(map(text,spec['constraints'])), 'clarify outcome and constraints')
@@ -196,6 +247,10 @@ def design(spec, cap=None, budget=None, *, allocate_reviews=True):
                           estimates='Minutes are assumptions. Start at 4, add 2 per contract, 2 for elevated risk and 2 per extra predecessor. Double for the high scenario.',
                           review_policy='One separate verifier checks every assignment and the integrated result.',
                           escalation='Stop on an unmet prerequisite, a failed check or exhaustion. Replan before any new attempt.')
+    if 'deliverables' in spec:
+        trace = coverage(spec['deliverables'], basis)
+        recommendation.update(deliverables=list(spec['deliverables']), coverage=trace)
+        blocks.extend(coverage_blockers(trace))
     if routes is not None:
         if 'delegation' in routes:
             recommendation['delegation'] = routes.pop('delegation')

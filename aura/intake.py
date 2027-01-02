@@ -102,6 +102,13 @@ def prepare(project, cap=None, *, answers=None, budget=None, historical=False, p
         spec = json.loads(design_path.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
         auto = design(spec,cap,budget,allocate_reviews=review)
         plan = load_project(project, config=auto['mission'])
+        if 'deliverables' in spec:
+            from .design import delivery_contracts
+            proposal = auto['recommendation']
+            # Bind the public contract into the existing approval, packet and audit paths.
+            for name, contract in delivery_contracts(proposal['basis'], proposal['coverage']).items():
+                plan['jobs'][name]['brief'] += '\n\nDelivery contract\n' + json.dumps(
+                    contract, sort_keys=True, ensure_ascii=False)
         cap = auto['scope']['cap']
     else:
         plan = load_project(project)

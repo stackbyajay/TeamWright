@@ -38,6 +38,14 @@ def _checked(report):
                 'staffing exceeds capacity')
     require(list(work) == list(expected) and digest(expected) == digest(basis),
             'contract ownership or order differs from design')
+    if 'deliverables' in plan or 'coverage' in plan:
+        from .design import coverage, coverage_blockers
+        trace = coverage(plan['deliverables'], expected)
+        require(digest(trace) == digest(plan['coverage']), 'deliverable coverage differs from design')
+        problems = coverage_blockers(trace)
+        require(not problems or (report['status'] == 'NEEDS_REVISION'
+                and all(reason in plan['blockers'] for reason in problems)),
+                'unresolved deliverables require a revised plan')
     require(report['acceptance'][-1] == QUALITY_GATE
             and Counter(u['check'] for u in units) == Counter(report['acceptance'][:-1]),
             'module checks differ from acceptance criteria')
@@ -124,6 +132,11 @@ def hierarchy(report):
                 if lead not in source['chain']:
                     teams[lead]['incoming'].append(edge)
 
+    plan = report['recommendation']
+    if 'coverage' in plan:
+        from .design import delivery_contracts
+        for name, contract in delivery_contracts(plan['basis'], plan['coverage']).items():
+            assignments[name]['delivery'] = deepcopy(contract)
     return dict(teams=teams, assignments=assignments, staffing=staffing, handoffs=handoffs)
 
 
