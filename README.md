@@ -6,6 +6,14 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.34 · Choose staffing and check progress
+
+[Choose a plan](docs/decisions.md) using a target duration and the measured times of previous local jobs. TeamWright can ask for missing information, hold work that cannot fit or present an eligible design for approval. Compare the saved forecast with the subsequent run. A separate offline scorer compares independent review with self-review under the same source and time limits.
+
+```sh
+python3 -BS -m aura decide examples/requirements/capture.txt --answer rounding=floor --window 4100
+```
+
 ## v0.8.33 · Turn requirements into a proposed team
 
 [Plan from a structured brief](docs/requirement-planning.md). Name the inputs, required outputs and acceptance checks. TeamWright asks for missing choices, compares possible module boundaries and shows which downstream work changes when you revise a requirement. The plan stays offline until you review it.
