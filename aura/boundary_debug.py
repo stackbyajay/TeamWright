@@ -110,3 +110,12 @@ def repair(source: str, evaluate: Callable[[str], dict[str, bool]], *,
                     candidates=candidates, evaluations=2 * (1 + len(candidates)),
                     before_sha256=_sha(source), after_sha256=_sha(patched))
     return patched, evidence
+
+
+def operator_variants(source, limit=16):
+    """Enumerate the complete bounded flip set without evaluating any code."""
+    check_sources({'draft.py': source})
+    require(type(limit) is int and 1 <= limit <= 16, 'invalid candidate budget')
+    edits = _edits(source, limit)
+    return [(source[:pos] + edit['new'] + source[pos + len(edit['old']):], edit)
+            for pos, edit in edits]
