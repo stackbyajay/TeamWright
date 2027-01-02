@@ -6,6 +6,14 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.32 · Predict a failure before proposing a repair
+
+[Run an offline debugging trial](docs/repair-cycle.md). The worker identifies an executed operation and predicts the next failure before it can edit a module. TeamWright checks the original and proposed code twice, keeps earlier passes visible and requires a separate review. The included worker handles integer threshold comparisons.
+
+```sh
+python3 -BS -m tools.debug_trial examples/threshold ../buffer-trial --trusted-code attempt
+```
+
 ## v0.8.31 · Check a paired application before review
 
 [Reproduce a JSON parsing failure](docs/paired-review.md) and inspect a separate repair proposal. The offline review checks handoff sizes, Python syntax and test expectations against a reviewed public reference. It preserves the original files and repeats the submitted suite. A human reviewer decides whether to accept the result.

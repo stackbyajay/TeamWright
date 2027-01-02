@@ -1,0 +1,21 @@
+{
+  "brief": "Flag a full or overfull buffer. Both fields are integer frame counts.",
+  "module": "core.py",
+  "author": "application-author",
+  "diagnostician": "boundary-investigator",
+  "repairer": "boundary-worker",
+  "reviewer": "independent-checker",
+  "public": {
+    "full": {"input": {"queued": 4, "capacity": 4}, "expected": true},
+    "low": {"input": {"queued": 1, "capacity": 4}, "expected": false},
+    "high": {"input": {"queued": 5, "capacity": 4}, "expected": true}
+  },
+  "probe": {
+    "equal": {"input": {"queued": 257, "capacity": 257}, "expected": true}
+  },
+  "private": {
+    "near": {"input": {"queued": 65534, "capacity": 65535}, "expected": false},
+    "over": {"input": {"queued": 65536, "capacity": 65535}, "expected": true},
+    "one": {"input": {"queued": 1, "capacity": 1}, "expected": true}
+  }
+}
