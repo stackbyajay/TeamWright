@@ -13,6 +13,14 @@ def validate(stage, answer):
             or any(type(s) is not str or not s.strip() or len(s.encode()) > 24576
                    for s in answer.values())):
         raise ValueError('Missing or invalid assignment output.')
+    for field, text in answer.items():
+        if field != 'readme':
+            try:
+                # Compiling catches invalid scope (such as a top-level return)
+                # that a syntax tree alone would allow. Never import the reply.
+                compile(text, field + '.py', 'exec', dont_inherit=True)
+            except (SyntaxError, ValueError, RecursionError, OverflowError) as exc:
+                raise ValueError('Invalid Python in ' + field) from exc
     return answer
 
 

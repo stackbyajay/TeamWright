@@ -1,0 +1,32 @@
+{
+  "arm": "team",
+  "brief": "Triple n. Read an object with a single integer field n, write a result object. Reject malformed JSON or invalid input with exit 2 and preserve the previous result.",
+  "prior": {
+    "draft": {
+      "core": "def build(data):\n    if type(data) != dict or list(data) != ['n'] or type(data['n']) != int:\n        raise ValueError()\n    return {'result': 3 * data['n']}\n",
+      "cli": "import json\nfrom pathlib import Path\nimport sys\nfrom core import build\n\n\ndef main(argv):\n    if len(argv) != 2:\n        return 2\n    try:\n        a, b = map(Path, argv)\n        if b.exists() and a.samefile(b):\n            return 2\n        data = json.loads(a.read_text(encoding='utf-8'))\n        b.write_text(json.dumps(build(data)), encoding='utf-8')\n        return 0\n    except (OSError, ValueError):\n        return 2\n\n\nif __name__ == '__main__':\n    raise SystemExit(main(sys.argv[1:]))\n"
+    },
+    "test": {
+      "tests": "from pathlib import Path\nfrom tempfile import TemporaryDirectory\nimport json\nimport unittest\nimport cli\nimport core\n\n\nclass Delivery(unittest.TestCase):\n    def test_zero(self):\n        self.assertEqual(core.build({'n': 0}), {'result': 0})\n\n    def test_scale(self):\n        self.assertEqual(core.build({'n': 3}), {'result': 9})\n\n    def test_boolean(self):\n        with self.assertRaises(ValueError):\n            core.build({'n': True})\n\n    def test_cli(self):\n        with TemporaryDirectory(dir='.') as tmp:\n            a, b = Path(tmp) / 'a', Path(tmp) / 'b'\n            a.write_text('{\"n\": 2}')\n            self.assertEqual(0, cli.main([str(a), str(b)]))\n            self.assertEqual(json.loads(b.read_text()), {'result': 6})\n            old = b.read_bytes()\n            a.write_text('{')\n            self.assertEqual(2, cli.main([str(a), str(b)]))\n            self.assertEqual(b.read_bytes(), old)\n"
+    },
+    "final": {
+      "core": "def build(data):\n    if type(data) != dict or list(data) != ['n'] or type(data['n']) != int:\n        raise ValueError()\n    return {'result': 3 * data['n']}\n",
+      "cli": "import json\nfrom pathlib import Path\nimport sys\nfrom core import build\n\n\ndef main(argv):\n    if len(argv) != 2:\n        return 2\n    try:\n        a, b = map(Path, argv)\n        if b.exists() and a.samefile(b):\n            return 2\n        data = json.loads(a.read_text(encoding='utf-8'))\n        b.write_text(json.dumps(build(data)), encoding='utf-8')\n        return 0\n    except (OSError, ValueError):\n        return 2\n\n\nif __name__ == '__main__':\n    raise SystemExit(main(sys.argv[1:]))\n",
+      "readme": "Run python3 cli.py input.json output.json\nTest with python3 -m unittest test_delivery\n"
+    }
+  },
+  "cases": [
+    {
+      "input": "{\"n\": 1}",
+      "output": {
+        "result": 3
+      }
+    },
+    {
+      "input": "{\"n\": -7}",
+      "output": {
+        "result": -21
+      }
+    }
+  ]
+}
