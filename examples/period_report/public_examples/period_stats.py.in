@@ -1,0 +1,12 @@
+"""Check the documented output against its published sequence pairs."""
+import json
+import unittest
+
+from period_stats import summarize
+
+
+class PublicExamples(unittest.TestCase):
+    def test_reduce_examples(self):
+        for name, _, pairs, output in EXAMPLES:
+            with self.subTest(name=name):
+                self.assertEqual(summarize(pairs), json.loads(output))

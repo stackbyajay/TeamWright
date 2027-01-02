@@ -1,0 +1,19 @@
+"""Render each public result using supplied inputs and a fixed reducer."""
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from period_report import main
+
+
+class PublicExamples(unittest.TestCase):
+    def test_render_examples(self):
+        for name, text, _, output in EXAMPLES:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as folder:
+                src, dst = Path(folder) / 'in', Path(folder) / 'out'
+                src.write_bytes(text.encode())
+                status = main([src, dst], lambda s: s, lambda s: json.loads(output))
+                self.assertEqual(status, 0)
+                self.assertTrue(dst.exists())
+                self.assertEqual(dst.read_bytes(), output.encode())

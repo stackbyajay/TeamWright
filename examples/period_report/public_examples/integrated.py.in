@@ -1,0 +1,14 @@
+"""Compose the two public interfaces against the documented I/O examples."""
+import json
+import unittest
+
+from period_log import parse
+from period_stats import summarize
+
+
+class PublicExamples(unittest.TestCase):
+    def test_pipeline_examples(self):
+        for name, text, _, output in EXAMPLES:
+            with self.subTest(name=name):
+                actual = summarize(parse(text))
+                self.assertEqual(json.dumps(actual, sort_keys=True, separators=(',', ':')) + '\n', output)

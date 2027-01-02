@@ -97,6 +97,12 @@ def parallel(args):
 def main(argv=None):
     parser = ArgumentParser(prog='aura', description='Local engineering workbench for trusted projects')
     sub = parser.add_subparsers(dest='command',required=True)
+    deliver = sub.add_parser('deliver', help='Audit, exercise and package a trusted CLI application')
+    deliver.add_argument('run', type=Path)
+    deliver.add_argument('project', type=Path)
+    deliver.add_argument('archive', type=Path, help='new ZIP file for human review')
+    deliver.add_argument('--trusted-code', required=True, action='store_true',
+                         help='Rerun trusted tests on the host before isolated command checks')
     execute_cli = sub.add_parser('execute', help='Coordinate trusted local agent scripts on a confirmed fixed mission')
     execute_cli.add_argument('run', type=Path)
     execute_cli.add_argument('--agents', type=Path, required=True, help='Local role and script configuration')
@@ -281,6 +287,10 @@ def main(argv=None):
         output(result)
         return int(a.command=='onboard' and result.get('status')=='FAIL')
     op = a.command
+    if op == 'deliver':
+        from .application import package
+        output(package(a.project, a.run, a.archive, trusted=a.trusted_code))
+        return 0
     if op=='execute':
         from .execute import execute, supervise as supervised_execution
         run_team = supervised_execution if a.recover else execute
