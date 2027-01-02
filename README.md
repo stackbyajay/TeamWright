@@ -6,6 +6,14 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.38 · Compare solo, split and cross-reviewed work
+
+The [offline comparison](docs/arena.md) records who wrote each function, includes discarded proposals and reviews in the budget, and checks the final application. The first pilot stayed on hold after one invalid submission. Track the remaining evidence in the [adoption checklist](docs/adoption-checklist.md).
+
+```sh
+python3 -BS -m unittest -v tests.test_arena.ArenaCli
+```
+
 ## v0.8.37 · Test a reviewer's prediction before changing code
 
 Use the [adoption checklist](docs/adoption-checklist.md) for every iteration and revision. [Record an executable test](docs/review-study.md#test-a-prediction-before-editing-v0837) before asking for a repair. Reproduce the finding, flag control disagreements and preserve the original score.

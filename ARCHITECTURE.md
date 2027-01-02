@@ -1124,3 +1124,9 @@ Each review pays for the initial answer and one revision. The scorer repeats the
 The local [review procedure](docs/review-study.md) can bind one executable prediction to an issued draft before the reviewer proposes a revision. The operator retains the probe ID and the timing record. A separate offline replay checks the original failure pattern, reference, draft and revision. Disagreements stay on hold for human review. A confirmed difference can justify a correction without establishing a team advantage.
 
 The [adoption checklist](docs/adoption-checklist.md) tracks behaviors and source revisions for pstack, Noodle and Paperclip. The queue, approval boundary and existing 30 checkpoints remain unchanged. Reproducing an upstream case locally tests that specific behavior. Team comparisons require independent assignments with the same model and total limits.
+
+## Swarm and Arena comparison
+
+An operator [registers distinct projects](docs/arena.md) and equal total limits before issuing assignments. The solo engineer revises their own solution. One pair follows a registered split, a second follows a planner, and two independent proposals receive anonymous cross-review in opposite orders. Each step binds its parents. The verifier keeps losing work, rejected terminal submissions and all worker charges.
+
+The local selector uses public tests and votes to choose whole functions. An externally retained identifier binds the assembly before private evaluation. The verifier repeats controls and checks the combined result, including the effect of every required function. A rejection prevents ranking. The operator remains responsible for trust, confidentiality, identity and timing. Fixed partitions and seeded repairs cannot establish a human comparison or a repeatable team advantage.

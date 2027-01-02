@@ -1290,8 +1290,27 @@
         "T10"
       ],
       "start": 1122,
-      "end": 1126,
-      "sha256": "7a8cded833129863ce937e3eae5682dab6e37b7cbfb88faaa956767b5972f6f6"
+      "end": 1127,
+      "sha256": "2df9b794d50016c39be9c6a65e082a3aeaa4fd499d19e0c291c8d70920ed9238"
+    },
+    {
+      "heading": "## Swarm and Arena comparison",
+      "checks": [
+        "E5",
+        "E8",
+        "E9",
+        "O2",
+        "O4",
+        "O7",
+        "O10",
+        "T6",
+        "T7",
+        "T8",
+        "T10"
+      ],
+      "start": 1128,
+      "end": 1132,
+      "sha256": "0928f172e282e8559df123f2e9741e05c6a9485f6824832505de9fddb2066059"
     }
   ]
 }
