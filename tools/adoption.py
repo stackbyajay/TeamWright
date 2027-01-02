@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PATH = 'docs/adoption-checklist.md'
 REQUIRED = {f'{p}{n}' for p, count in [('PS',6), ('PC',4), ('N',2), ('TW',1)]
             for n in range(1, count+1)}
+ROADMAP = {f'R{v}': f'0.8.{v}' for v in range(44, 49)}
 
 
 def rows(text):
@@ -22,9 +23,19 @@ def rows(text):
 
 
 def validate(text, version, prior=None):
-    items = re.findall(r'^\| ([A-Z]+\d+) \| [0-9.]+ \| \[([ x])\] .+', text, re.M)
-    require(len(dict(items)) == len(items) and REQUIRED <= dict(items).keys(),
+    progress, heading, future = text.partition('## Roadmap\n')
+    require(heading and heading not in future, 'need one roadmap')
+    pattern = r'^\| ([A-Z]+\d+) \| (\d+\.\d+\.\d+) \| \[([ x])\] ([^|\n]+) \| ([^|\n]+) \|$'
+    items = re.findall(pattern, progress, re.M)
+    plans = re.findall(pattern, future.split('\n## ', 1)[0], re.M)
+    ids = re.findall(r'^\| ([A-Z]+\d+) \|', text, re.M)
+    require(len(set(ids)) == len(ids) == len(items) + len(plans)
+            and {item[0] for item in items} == REQUIRED,
             'missing, duplicate or malformed adoption item')
+    require({item[0]: item[1] for item in plans} == ROADMAP,
+            'missing, duplicate or mistargeted roadmap milestone')
+    require(all(item[3].strip() and item[4].strip() for item in items + plans),
+            'empty work or evidence column')
     log = rows(text)
     require(log, 'empty revision log')
     previous = None
@@ -44,8 +55,11 @@ def validate(text, version, prior=None):
         history = rows(prior) if prior else []
         require(log[:len(history)] == history and len(log) > len(history),
                 'retain earlier revisions and append evidence for this change')
+    require(all(item[2] == ' ' or tuple(map(int, item[1].split('.'))) <= current
+                for item in plans), 'future milestone marked complete')
     return dict(version=version, revision=revision, items=len(items),
-                completed=sum(mark == 'x' for _, mark in items))
+                completed=sum(item[2] == 'x' for item in items),
+                roadmap=dict(items=len(plans), completed=sum(item[2] == 'x' for item in plans)))
 
 
 def check(base=None):

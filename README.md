@@ -6,6 +6,10 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.43 · Reproduce failing examples and verify repairs
+
+[Guided repair](docs/guided-repair-843.md) reproduces an integer-function failure, checks the proposed solution and can search for one unambiguous operator edit. A separate verification step checks the selected source on hidden inputs. See the [adoption checklist and roadmap](docs/adoption-checklist.md) for the original 13 items and the next five milestones.
+
 ## v0.8.42 · Verify the delivered application independently
 
 The [recipient workflow](docs/recipient-verification-842.md) verifies an approved, pinned delivery using a separately installed checker and independent fresh cases. Two packages passed and a producer-passing broken package held. [Fresh transfer trials](docs/fresh-comparison-842.md) did not establish an engineering gain.

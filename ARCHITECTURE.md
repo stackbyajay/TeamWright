@@ -1148,3 +1148,7 @@ The [Noodle comparison](docs/noodle-comparison-841.md) uses the actual reference
 ## Recipient verification and fresh engineering comparison
 
 A separately installed [recipient verifier](docs/recipient-verification-842.md) binds an approved command, reviewed source digest and exact archive, checks the canonical handoff, then runs independent command cases under the existing execution boundary. An operator must authorize trusted source explicitly. Producer qualification alone is not acceptance. The [fresh transfer comparisons](docs/fresh-comparison-842.md) retain both adverse and tied outcomes; no teamwork gain or new score is warranted.
+
+## Public repair selection and private verification
+
+The offline [guided repair tool](docs/guided-repair-843.md) separates public observation, bounded repair and independent verification. The operator provides trusted inputs, an external commitment to the private cases and a separate receipt pin. The tool reuses the existing sandbox and operator edits. A public decision records both failed proposals and discarded alternatives. Only the verifier receives the held-out inputs. Its result does not authorize integration or delivery. The [roadmap](docs/adoption-checklist.md#roadmap) tracks later team, model and release work separately.

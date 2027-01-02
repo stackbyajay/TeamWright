@@ -1372,8 +1372,27 @@
         "T10"
       ],
       "start": 1148,
-      "end": 1150,
-      "sha256": "7e0e5d48470e92586eff79093386c94f87de2208c915ca6088638656b573f33f"
+      "end": 1151,
+      "sha256": "11d6796bfc7342f15aa1abd230776c763ebc96f593e8b7bd0eca598e17d69752"
+    },
+    {
+      "heading": "## Public repair selection and private verification",
+      "checks": [
+        "E1",
+        "E2",
+        "E3",
+        "E5",
+        "E8",
+        "E10",
+        "O4",
+        "O7",
+        "O10",
+        "T9",
+        "T10"
+      ],
+      "start": 1152,
+      "end": 1154,
+      "sha256": "c3102a5979c58c9f5b7a34299e74a561832dad9a8e86d353595305ab101b90de"
     }
   ]
 }
