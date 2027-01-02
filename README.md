@@ -6,6 +6,12 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.28 · Check the task split against the requested outputs
+
+In a project’s `design.json`, add a top-level field such as `"deliverables": ["report"]`. The planner traces each required result back to its inputs. A missing report or a helper whose output never reaches the report now stops the plan before approval. Each worker sees which results it must supply, who needs them and which checks apply to upstream inputs. Existing designs can leave the field out.
+
+[Try the field report example](docs/deliverables.md) or replay the planning and queue checks with `python3 -B -m unittest tests.test_deliverables tests.test_delivery_queue`.
+
 ## v0.8.27 · From a request to a reviewed proposal
 
 Start with a [customer discussion](docs/discussion.md). Try giving the lead two conflicting instructions about the same file. It asks which one you want, updates the recap and waits for a separate confirmation. The reader handles simple clock times and percentage thresholds. Review the recap carefully when a request contains aliases, time zones or conditions.
