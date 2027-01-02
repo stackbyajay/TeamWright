@@ -1144,3 +1144,7 @@ An adoption advance requires independently pinned full first-parent qualificatio
 ## Matched scheduler and worktree comparison
 
 The [Noodle comparison](docs/noodle-comparison-841.md) uses the actual reference scheduler and worktrees against the local queue on identical toy repairs, with no provider calls. TeamWright retains independent verification and rejects conflicting file scopes at intake, while Noodle can discover overlap at merge time. Reopening review state is not a power-loss test. Keep the observed upstream failure and differences visible; no architecture credit or comparative performance claim.
+
+## Recipient verification and fresh engineering comparison
+
+A separately installed [recipient verifier](docs/recipient-verification-842.md) binds an approved command, reviewed source digest and exact archive, checks the canonical handoff, then runs independent command cases under the existing execution boundary. An operator must authorize trusted source explicitly. Producer qualification alone is not acceptance. The [fresh transfer comparisons](docs/fresh-comparison-842.md) retain both adverse and tied outcomes; no teamwork gain or new score is warranted.

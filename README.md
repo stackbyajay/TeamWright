@@ -6,6 +6,10 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.42 · Verify the delivered application independently
+
+The [recipient workflow](docs/recipient-verification-842.md) verifies an approved, pinned delivery using a separately installed checker and independent fresh cases. Two packages passed and a producer-passing broken package held. [Fresh transfer trials](docs/fresh-comparison-842.md) did not establish an engineering gain.
+
 ## v0.8.41 · Compare the local queue with Noodle
 
 [Matched offline probes](docs/noodle-comparison-841.md) exercised the real pinned Noodle scheduler and Git worktrees alongside the local queue. Both use scripted worker transport; a failed upstream default-branch discovery test remains visible.
