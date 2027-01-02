@@ -1354,8 +1354,26 @@
         "T1"
       ],
       "start": 1144,
-      "end": 1146,
-      "sha256": "74ab3126a67c0ed67ace05d22921237aac81eb08e8e6dcc02a25840403d19144"
+      "end": 1147,
+      "sha256": "85db02c24a988fa8be992bf753d054acf20c9e44084bbf5e7851f8be6bb8036c"
+    },
+    {
+      "heading": "## Recipient verification and fresh engineering comparison",
+      "checks": [
+        "E5",
+        "E8",
+        "E10",
+        "O8",
+        "O10",
+        "T4",
+        "T6",
+        "T7",
+        "T9",
+        "T10"
+      ],
+      "start": 1148,
+      "end": 1150,
+      "sha256": "7e0e5d48470e92586eff79093386c94f87de2208c915ca6088638656b573f33f"
     }
   ]
 }
