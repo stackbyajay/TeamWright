@@ -6,6 +6,14 @@ TeamWright helps a lead decide how much engineering work can happen in parallel 
 
 The Python package and CLI retain their existing `aura` name. This project is a single-host pilot for trusted Python exercises. It also includes a separate C17 checker.
 
+## v0.8.35 · Diagnose and review a multi-file repair
+
+[Investigate a failing project](docs/debug-project.md) using per-test line coverage. Save the diagnosis, hand it to an engineer and check which edits are needed. An independent reviewer can replay the proposed fix, export a tested ZIP and share one reviewed principle with another project.
+
+```sh
+python3 -BS -m aura debug-project --help
+```
+
 ## v0.8.34 · Choose staffing and check progress
 
 [Choose a plan](docs/decisions.md) using a target duration and the measured times of previous local jobs. TeamWright can ask for missing information, hold work that cannot fit or present an eligible design for approval. Compare the saved forecast with the subsequent run. A separate offline scorer compares independent review with self-review under the same source and time limits.

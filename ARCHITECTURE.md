@@ -1108,3 +1108,8 @@ A draft links each check to a source line, its owner and the final deliveries th
 The [local decision command](docs/decisions.md) compares staffing options using prior verified missions of the selected mode. The ordinary planning deadline and confirmation step remain in force. A separate target selects a feasible proposal or holds the work. The observer reconstructs the decision and checks current progress without issuing or cancelling a ticket.
 
 The paired review scorer charges the common first submission to both the original author and the independent review arm. It checks method coverage, worker separation, lineage and stage limits. It relies on the operator for the original records and cannot infer model cost or prove who performed the work.
+## Collaborative debugging and independent replay
+
+The [debugging workflow](docs/debug-project.md) ranks lines reached by failing public methods and preserves passing controls. A local analyst records the diagnosis before the engineer submits a correction. The verifier replays the observation and compares both suites before and after the repair. Restoring each original module distinguishes lost checks from an incompatible import.
+
+The reviewer checks the explanation and scope and replays verification against the retained result. An accepted repair can export the tested application and a separate principle for another project. The operator retains independent digests and controls access to private checks. A shared principle alone cannot prove coaching benefit or a team advantage.

@@ -1241,6 +1241,24 @@
       "start": 1106,
       "end": 1110,
       "sha256": "26ed316808eb119ee88219ab76f9a86543284ecfdaaad3b78ffdc52960ca565f"
+    },
+    {
+      "heading": "## Collaborative debugging and independent replay",
+      "checks": [
+        "E3",
+        "E4",
+        "E5",
+        "E8",
+        "E10",
+        "O4",
+        "O10",
+        "T4",
+        "T9",
+        "T10"
+      ],
+      "start": 1111,
+      "end": 1115,
+      "sha256": "0c941915ea00f9d73e22d444f811c1a43c7d8be1f533727cafef34b9ae4859a6"
     }
   ]
 }
