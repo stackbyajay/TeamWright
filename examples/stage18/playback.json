@@ -1,0 +1,40 @@
+{
+  "name": "playback",
+  "requirement": "Find the next frame, byte offset and bus lane.",
+  "stages": [
+    "sequence",
+    "offset",
+    "lane"
+  ],
+  "files": {
+    "sequence.py": "def sequence(x): return x + 1\n",
+    "offset.py": "def offset(frame):\n    return frame - 4  # four bytes per frame\n",
+    "lane.py": "def lane(x): return x % 7\n"
+  },
+  "cases": [
+    [
+      0,
+      1,
+      4,
+      4
+    ],
+    [
+      1,
+      2,
+      8,
+      1
+    ],
+    [
+      2,
+      3,
+      12,
+      5
+    ],
+    [
+      10,
+      11,
+      44,
+      2
+    ]
+  ]
+}

@@ -17,7 +17,7 @@ from tools import qualify813 as q
 
 RUN = 'teamwright-public-rehearsal'
 CAP = 40 * MAX_STAGE
-FROZEN = 'b8b085024dc1827f88a3656699dcb50afae94f084c9a45304e5f729e406f5ef8'
+FROZEN = 'c4ecd99d8cae1c69307fe5755d07eb65b2d332801738389b23edc2896fea784f'
 # No operator release commitments are distributed with this public rehearsal.
 RELEASES = dict.fromkeys(('diagnose1','repair1','diagnose2','repair2'), '0' * 64)
 FILES = ('aura/__init__.py','aura/ramp_trace.py','aura/carbon813.py','aura/handoff813.py',

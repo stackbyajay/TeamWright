@@ -102,11 +102,8 @@ def brief(args):
         draft = json.loads(args.draft.read_text(encoding='utf-8'),object_pairs_hook=unique_object)
         source = dict(kind='supplied')
     else:
-        draft = dict(outcome=request,questions={
-            'deliverable':dict(ask='What exact behaviour should change and what should stay unchanged?'),
-            'verification':dict(ask='Which example currently fails and what output would prove the fix?'),
-            'constraints':dict(ask='Which environment, resources and deadline matter?')})
-        source = dict(kind='offline_interview')
+        from .conversation import preview
+        return preview(request)
     result = review(request,draft,args.cap,args.budget)
     if args.write and 'mission' in result:
         target = args.write

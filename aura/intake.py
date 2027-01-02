@@ -115,6 +115,16 @@ def prepare(project, cap=None, *, answers=None, budget=None, historical=False, p
         require(not auto,'conflicting scope inputs')
         inputs = json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique_object)
     require(isinstance(inputs,dict), 'expected a scope object')
+    if 'discussion' in inputs:
+        from .conversation import confirmed
+        folder = (Path(project) / inputs.pop('discussion')).resolve(strict=True)
+        require(folder.is_relative_to(Path(project).resolve()), 'discussion outside project')
+        brief = confirmed(folder)
+        require(plan['goal'] == brief['goal'], 'The mission goal differs from the confirmed goal.')
+        for key in ('outcome', 'constraints', 'acceptance'):
+            require(key not in inputs or inputs[key] == brief[key],
+                    'The project changes the confirmed ' + key)
+            inputs[key] = brief[key]
     default = inputs.get('cap',2)
     require(type(default) is int and 1 <= default <= 4, 'cap must be 1..4')
     cap = default if cap is None else cap

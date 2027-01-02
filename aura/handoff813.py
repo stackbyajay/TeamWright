@@ -1,4 +1,4 @@
-"""Operator-side adapters for the frozen v0.8.13 qualification protocol.
+"""Public rehearsal adapters using the v0.8.13 protocol.
 
 This replays the evidence supplied by a trusted caller. It does not send a
 request, sign a vote, execute a submission or confer spending authority.
@@ -14,10 +14,10 @@ from tools import qualify813 as bank
 from . import protocol813 as gate
 from .engineering import digest, require
 
-# These are the canonical JSON digests of the original offline manifest and
-# its component pins. A new bank requires its own reviewed qualification plan.
-_MANIFEST = 'b8b085024dc1827f88a3656699dcb50afae94f084c9a45304e5f729e406f5ef8'
-_COMPONENTS = '9f4dd6219151b8dec3f64fdf9a98d771b84ced09888da28c7b776709e3ea9ecd'
+# Digest 002 refreshed the public practice controls and their offline manifest.
+# These pins cannot be used to resume an earlier campaign.
+_MANIFEST = 'c4ecd99d8cae1c69307fe5755d07eb65b2d332801738389b23edc2896fea784f'
+_COMPONENTS = '8cbbff1fc91c45da6d30efa4c069e6a13a404714234a68672bc1f177568a5206'
 _READERS = ('muse', 'chatgpt')
 _ROLES = dict(diagnostician='carbon-diagnostician', reader1=_READERS[0],
               reader2=_READERS[1], developer='carbon-developer',

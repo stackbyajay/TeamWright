@@ -30,7 +30,7 @@ class AssignmentBank(TestCase):
             self.assertTrue(all(type(a) is list for a in t['probes']))
             self.assertNotIn(grade.rival_description(t['id']),json.dumps(t))
             inputs = [public['args'],*t['probes'],*(a for a,_ in grade._CONTROLS[t['id']])]
-            self.assertEqual(len({json.dumps(a) for a in inputs}),6)
+            self.assertEqual(len({json.dumps(a) for a in inputs}),len(inputs))
 
     def test_rival_and_control_probes(self):
         for task in public_tasks():
@@ -50,8 +50,8 @@ class AssignmentBank(TestCase):
     def test_deterministic_baselines(self):
         report = grade.audit()
         self.assertEqual(report,grade.audit())
-        for metric,want in [('total',10343),('independent_controls',60),
-                            ('original_passes',3312),('original_failures',7031)]:
+        for metric,want in [('total',10384),('independent_controls',101),
+                            ('original_passes',3327),('original_failures',7057)]:
             self.assertEqual(sum(row[metric] for row in report),want)
         for row in report:
             self.assertGreater(row['original_passes'],0)
@@ -69,11 +69,11 @@ class AssignmentBank(TestCase):
                 self.assertEqual(positive['candidate_passes'],positive['total'])
                 self.assertEqual(positive['regressions'],0)
                 self.assertEqual(positive['fixed'],positive['original_failures'])
-                self.assertEqual(positive['controls_passed'],3)
+                self.assertEqual(positive['controls_passed'],positive['independent_controls'])
                 negative = grade.compare(key,grade._starter(key))
                 self.assertEqual(negative['status'],'FAIL')
                 self.assertEqual(negative['candidate_failures'],positive['fixed'])
-                self.assertLess(negative['controls_passed'],3)
+                self.assertLess(negative['controls_passed'],positive['independent_controls'])
                 self.assertEqual(negative['fixed'],0)
 
     def test_bad_reference_even_if_public_result_matches(self):

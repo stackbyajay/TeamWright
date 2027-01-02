@@ -239,6 +239,7 @@ def snapshot(db,project_id,employees=None):
             'enrol the named employees before preparing a project')
     people = {name:active[name] for name in names}
     notes = knowledge.snapshot(db,project_id)
+    knowledge.require_consistent(notes['public'])
     members = {k:dict(id=v['id'],epoch=v['epoch'],fingerprint=v['fingerprint'],role=v['role'],
                       proof=onboarding.ready(db,project_id,k)) for k,v in people.items()}
     return dict(organisation=organisation(db),project_id=project_id,revision=notes['revision'],
@@ -278,6 +279,7 @@ def prepare(db,project_id,design,*,employees=None):
 
 def validate(team, rule):
     """Validate a frozen copy without relying on a live or unchanged database."""
+    from . import knowledge
     record = team['workforce']
     require(isinstance(record,dict) and record.keys()=={
             'organisation','project_id','revision','public','employees','routing_id','needs','seal'}
@@ -289,6 +291,7 @@ def validate(team, rule):
             and team['brief']==[row['text'] for row in record['public']]
             and all(row['scope'] in ('*',team['project_id']) for row in record['public']),
             'workforce snapshot changed')
+    knowledge.require_consistent(record['public'])
     require(record['employees'].keys()==team['roster'].keys(), 'different employees')
     for k,row in record['employees'].items():
         require(row['fingerprint']==rule['profiles'][k]['fingerprint']

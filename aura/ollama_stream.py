@@ -96,11 +96,18 @@ def frames(port, body):
 
 
 def validate_answer(body, content):
-    """Validate a five-field review or a single source document. Never execute it."""
+    """Validate a diagnostic review, source document or intake proposal. Never execute it."""
     _request(body)
     require(type(content) is str, 'expected answer text')
     answer = providers._decode(content)
-    if providers._decode(body).get('format') == SOURCE_FORMAT:
+    from .local_intake import FORMAT, check
+    schema = providers._decode(body).get('format')
+    if schema == FORMAT:
+        return check(answer)
+    from . import engineering_trial
+    if schema in (engineering_trial.PLAN, engineering_trial.CODE, engineering_trial.CODE_TEXT):
+        return engineering_trial.validate(schema, answer)
+    if schema == SOURCE_FORMAT:
         require(set(answer) == {'source'} and type(answer['source']) is str
                 and answer['source'].strip() and len(answer['source'].encode()) <= 16384,
                 'invalid source response')

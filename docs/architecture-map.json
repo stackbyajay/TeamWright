@@ -1081,6 +1081,58 @@
       "start": 1054,
       "end": 1058,
       "sha256": "e0c8951a4849a7a9c53442be8079334e409f2518a820022193f64b4d9deda588"
+    },
+    {
+      "heading": "## Qualification, verification and recovery",
+      "checks": [
+        "E3",
+        "E5",
+        "E8",
+        "O4",
+        "O5",
+        "O6",
+        "O7",
+        "O10"
+      ],
+      "start": 1059,
+      "end": 1063,
+      "sha256": "f7480b942ca041a7371538ecd65d4ca8e16f9733b287d83eb854eca0b37dcda8"
+    },
+    {
+      "heading": "## Customer approval and local proposals",
+      "checks": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "E1",
+        "E4",
+        "E10",
+        "T1",
+        "T3"
+      ],
+      "start": 1064,
+      "end": 1068,
+      "sha256": "df79af14e3ea620c2dbfd2a70ad19e8fa1e70358f63b9f7f4fde6b67eb150c11"
+    },
+    {
+      "heading": "## One correction and an independent test writer",
+      "checks": [
+        "E2",
+        "E5",
+        "E8",
+        "E10",
+        "O3",
+        "O5",
+        "O6",
+        "O10",
+        "T1",
+        "T9",
+        "T10"
+      ],
+      "start": 1069,
+      "end": 1075,
+      "sha256": "6d1bd2ad494e2268a877ff9a00a008ba3302d583008d57abf44308ca2e998a30"
     }
   ]
 }

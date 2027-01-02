@@ -264,9 +264,8 @@ def from_goal(goal, profile=None, *, receipt=None):
     from .worker import deadline
     require(text(goal),'provide a concrete goal')
     if profile is None:
-        return dict(outcome=goal, questions={
-            'result':dict(ask='Which input and expected result would demonstrate success?'),
-            'boundaries':dict(ask='Which interfaces, edge cases and constraints matter?')})
+        from .conversation import preview as interview
+        return interview(goal)
     providers.validate(profile)
     bounded = dict(profile, timeout=min(profile.get('timeout',600),600),
                    max_tokens=min(profile.get('max_tokens',1024),1024))
@@ -304,6 +303,8 @@ def plan_command(args):
     source=dict(kind='offline_interview') if not config else dict(
         kind=config['kind'],profile=args.profile,requested_model=config['model'])
     draft=from_goal(args.goal,config,receipt=source)
+    if config is None:
+        return draft
     if 'contracts' not in draft:
         return dict(status='NEEDS_INPUT',goal=args.goal,restatement=draft['outcome'],
                     questions=draft['questions'],source=source,dispatched=False,

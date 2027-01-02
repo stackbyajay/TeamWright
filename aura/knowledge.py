@@ -204,6 +204,25 @@ def snapshot(db, project_id):
     return dict(revision=digest(public),generation=digest(changes),public=public,private=private)
 
 
+def conflicting_topics(public):
+    """Compare visible topic names without changing the stored journal identities."""
+    first = {}
+    conflicts = set()
+    for row in public:
+        require(isinstance(row, dict) and _label(row.get('key')) and _line(row.get('text')),
+                'invalid public guidance')
+        key = row['key'].casefold()
+        if first.setdefault(key, row['text']) != row['text']:
+            conflicts.add(key)
+    return sorted(conflicts)
+
+
+def require_consistent(public):
+    conflicts = conflicting_topics(public)
+    require(not conflicts, 'conflicting public guidance on ' + ', '.join(conflicts)
+            + '. Review the active topics before preparing work.')
+
+
 def handed_off(db, project_id, employee_id, epoch):
     require(_label(employee_id) and type(epoch) is int and epoch>0, 'invalid employee or epoch')
     return any(row['kind']=='handoff' and row['scope']==project_id
@@ -225,6 +244,9 @@ def _command(args):
     with connection(args.db, write=op not in ('show','history')) as db:
         if op=='show':
             result=snapshot(db,args.project)
+            conflicts = conflicting_topics(result['public'])
+            if conflicts:
+                result['conflicting_topics'] = conflicts
             if not args.private:
                 result.pop('private')
             return result
