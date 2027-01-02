@@ -278,12 +278,13 @@ def main(argv=None):
         if name in ('verify','join'):
             cmd.add_argument('--reviewer',required=True)
             cmd.add_argument('--trusted-code',required=True,action='store_true')
-    from . import team, retrospective, decisions, review_match, repair_team_cli, review_study_cli
+    from . import team, retrospective, decisions, review_match, repair_team_cli, review_study_cli, arena_cli
     from . import workforce, onboarding, knowledge, accountability
     for module in (workforce, onboarding, knowledge, accountability):
         module.add_cli(sub)
     repair_team_cli.add_cli(sub)
     review_study_cli.add_cli(sub)
+    arena_cli.add_cli(sub)
     team.add_cli(sub)
     retrospective.add_cli(sub)
     decisions.add_cli(sub)
@@ -293,7 +294,7 @@ def main(argv=None):
         result = a.handler(a)
         output(result)
         return int((a.command=='onboard' and result.get('status')=='FAIL') or
-                   (a.command in ('debug-project', 'review-study') and result.get('status')=='HOLD'))
+                   (a.command in ('debug-project', 'review-study', 'arena') and result.get('status')=='HOLD'))
     op = 'design' if a.command == 'plan' else a.command
     if op == 'design':
         if a.requirements is not None:

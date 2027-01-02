@@ -1,6 +1,6 @@
 # TeamWright adoption checklist
 
-**v0.8.37 · Revision 1 · 2 January 2027**
+**v0.8.38 · Revision 1 · 2 January 2027**
 Owner approval remains separate from technical review. This checklist tracks the behavior we want from each reference. It does not award points for installing software or adding tests.
 
 ## Progress
@@ -11,8 +11,8 @@ A checked item has met its stated scope. An unchecked item names the remaining t
 |---|---|---|---|
 | PS1 | 0.8.37 | [x] Interrogate and TDD. Record an executable prediction before the edit and independently reproduce it on the draft, known fix and revision. | [Probe tests](../tests/test_review_probe.py) cover a repair, an unchanged control, a missed defect and a bad assertion. |
 | PS2 | 0.8.37 | [x] Attack the premise. Test an assumption with an independent calculation after repeated misses. | [Review guidance](../skills/engineering/probe-review.md) exposed a previously missed rounding error on a replay. Fresh transfer remains open under TW1. |
-| PS3 | 0.8.38 | [ ] Swarm. Compare agent and human task splits under identical total limits. | Require both helpers to matter, include handoff failures and measure end-to-end completion. |
-| PS4 | 0.8.38 | [ ] Arena. Compare multiple proposed solutions, then verify the combined change. | Retain losing candidates and charge all work. Compare with one equally funded engineer. |
+| PS3 | 0.8.38 | [ ] Swarm. Compare agent and human task splits under identical total limits. | The [pilot](arena.md) compared a planner with a fixed split. One of two planner teams delivered. A malformed function blocked the other. The blind human comparison is open. |
+| PS4 | 0.8.38 | [x] Arena. Compare multiple proposed solutions, then verify the combined change. | [A controlled test](../tests/test_arena.py) combines two failing proposals into a passing result. The pilot retained both proposals and charged reviewers. Two results matched a single proposal and tied solo. No ranked win. |
 | PS5 | 0.8.40 | [ ] Correct. Turn a recurring error into a durable guard. | Prove the guard catches the historical fault and a new variant without rejecting correct controls. |
 | PS6 | 0.8.42 | [ ] Create verification skill. Validate the delivered application through the recipient's actual workflow. | Repeat from a clean install on unseen projects, including one broken package. |
 | N1 | 0.8.37 | [x] Noodle scheduling scenarios. Preserve review ownership, reject duplicate submission and integrate once after reopen. | [Three Python tests](../tests/test_noodle_contracts.py) exercise the existing queue. |
@@ -29,9 +29,9 @@ The links pin the versions inspected. Keep the imported revision separate from t
 
 | Project | Evidence checked on 2 January 2027 | Local scope |
 |---|---|---|
-| [pstack](https://github.com/cursor/plugins/tree/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/pstack) | Same subtree at [a5edb84](https://github.com/cursor/plugins/tree/a5edb84a705ff364f9892d4489bde657e4a99cfe/pstack). The TwoPhase and TwoPhaseFixed reports record an inconsistent outcome and a corrected control. | [Two consistency tests](../tests/test_pstack_contracts.py) exercise both review orders and a clean join. Interrogate and TDD are guidance. |
+| [pstack](https://github.com/cursor/plugins/tree/3f7f415a493a0d5d42c8a178469f0146e8e7f6a1/pstack) | Same subtree at [a5edb84](https://github.com/cursor/plugins/tree/a5edb84a705ff364f9892d4489bde657e4a99cfe/pstack). The TwoPhase and TwoPhaseFixed reports record an inconsistent outcome and a corrected control. | [Two consistency tests](../tests/test_pstack_contracts.py) exercise both review orders and a clean join. Swarm and Arena informed the [local comparison](arena.md). |
 | [Noodle](https://github.com/poteto/noodle/tree/82d2921c52370f23f29086de81ccfb600939c037) | Go tests exist for pending review, crash replay and merge recovery. No successful test workflow verified at the pinned head. | N1 adapts the scenarios to SQLite. A reopened connection does not simulate every process crash. |
-| [Paperclip](https://github.com/paperclipai/paperclip/tree/bc1c45f85e38d2458fe77c01d87f59968886265c) | The [timeout change](https://github.com/paperclipai/paperclip/pull/28657) reports 233 TypeScript test passes. This is upstream evidence only. | Five local tests cover PC3, PC4 and parts of PC1 and PC2. No dashboard, service or provider integration. |
+| [Paperclip](https://github.com/paperclipai/paperclip/tree/bc1c45f85e38d2458fe77c01d87f59968886265c) | The [timeout change](https://github.com/paperclipai/paperclip/pull/28657) reports 233 TypeScript test passes. This is upstream evidence only. | Five tests cover PC3, PC4 and parts of PC1 and PC2. A [later hiring test](https://github.com/paperclipai/paperclip/blob/a0f09c67ff90cca140901c0ca62f617cb6d30f21/tests/runner-e2e/product-journeys/hire-delegate-flow.test.ts#L278-L296) inspired an exact campaign identity check. The [runner progress and tool access changes](https://github.com/paperclipai/paperclip/compare/a0f09c67ff90cca140901c0ca62f617cb6d30f21...e8e5ed5e7ea23013707c7142d3b0a74002de6127) are deferred to PC1 and PC2. |
 
 ## Scoring
 
@@ -56,3 +56,4 @@ Use the parent commit as the base when checking after commit. Each revision reco
 | Version | Revision | Scope and upstream decision | Evidence and gaps | Score decision |
 |---|---|---|---|---|
 | 0.8.37 | 1 | PS1, PS2, N1, PC3 and PC4. Reviewed all three upstream pins and retained the existing dependencies. | Ten adapted tests passed. Four initial reviews repaired one seeded defect. Three follow-ups repaired the historical rounding error and caught one incorrect reviewer assumption. No fresh solo comparison. | 97/120 unchanged. E37 O37 T23. |
+| 0.8.38 | 1 | PS3 partial, PS4 local behavior tested. pstack and Noodle unchanged at the observed revisions. Adapted the Paperclip identity check without adding dependencies. | Seven of eight deliveries passed. One rejected response was reconstructed after an edit. The comparison stays on hold. No human split, verified token parity or gain over solo. | 97/120 unchanged. E37 O37 T23. |
