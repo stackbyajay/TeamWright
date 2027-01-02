@@ -1093,3 +1093,8 @@ A single coordinator holds a local lock. A replacement checks the active assignm
 The [offline reviewer](docs/paired-review.md) reconstructs each handoff with the previous role's exact files and an explicit byte allowance. A team tester sees only the contract. No stage can truncate the handoff or replace a frozen test. A reviewer checks the public reference before comparing the submitted assertions with it.
 
 Two narrow proposals are possible. A damaged final module can be restored from an exact prior draft. A reproducible JSON recursion failure can be handled at a direct parse assignment. Both preserve the original answer and require complete rechecking. A reviewable proposal still needs independent acceptance. The handoff records establish serialized size and content. They cannot establish inference cost or relative team quality.
+## Predicting a failure before a repair
+
+The [offline repair cycle](docs/repair-cycle.md) records an exact source line, a causal explanation, a falsifying control and the predicted outcome on a separate input. The coordinator measures that input after recording the forecast. A wrong prediction stops the attempt. One changed module is eligible for independent replay against the original contract and a separate case set. Failure or regression holds the result.
+
+The reviewer supplies a decision on the pinned result. Only accepted evidence can contribute an advisory lesson to a new source. A lesson never grants a review decision. The local operator owns adapter review, role assignment, storage and the independent record of digests. The threshold example uses a deterministic comparison rule. It exercises the protocol without claiming general autonomous debugging.

@@ -45,7 +45,8 @@ print(json.dumps([sorted(attempted), sorted(passed), result.wasSuccessful()]))
 def _suite(files):
     with TemporaryDirectory() as tmp:
         home = Path(tmp)
-        for key, name in [('core', 'core.py'), ('cli', 'cli.py'), ('tests', 'test_delivery.py')]:
+        for key, name in [('core', 'core.py'), ('cli', 'cli.py'),
+                          ('tests', 'test_delivery.py'), ('readme', 'README.md')]:
             (home / name).write_bytes(files[key].encode())
         status, out, _ = trial_sandbox.run(home, ['-c', _SUITE])
     require(status == 0, 'incomplete submitted suite')

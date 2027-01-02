@@ -1195,6 +1195,22 @@
       "start": 1091,
       "end": 1095,
       "sha256": "9c07b61824c881686f4f00981a6ed0118f5ee0f11e89b2e2db239104aeb73394"
+    },
+    {
+      "heading": "## Predicting a failure before a repair",
+      "checks": [
+        "E3",
+        "E4",
+        "E5",
+        "E8",
+        "O4",
+        "O10",
+        "T3",
+        "T4"
+      ],
+      "start": 1096,
+      "end": 1100,
+      "sha256": "599c8c92338e96e2629a3c8ae167ec968452e7a58b9b233ad73355ec50d20457"
     }
   ]
 }
